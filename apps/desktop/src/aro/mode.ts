@@ -44,7 +44,9 @@ export function setAroProductMode(mode: AroProductMode): void {
   const paneId = paneIds[mode]
   restoreTreePane(paneId)
 
-  if (!isPaneVisible(paneId)) { return }
+  if (!isPaneVisible(paneId)) {
+    return
+  }
 
   $aroProductMode.set(mode)
 
@@ -66,7 +68,9 @@ export function setAroProductMode(mode: AroProductMode): void {
 }
 
 $layoutTree.subscribe(tree => {
-  if (!tree) { return }
+  if (!tree) {
+    return
+  }
 
   const bots = findGroupOfPane(tree, paneIds.bots)
 
@@ -76,7 +80,9 @@ $layoutTree.subscribe(tree => {
     } else {
       // Adoption can publish the tree before its current mutation is done.
       queueMicrotask(() => {
-        if (!restoreBotsOnStartup) { return }
+        if (!restoreBotsOnStartup) {
+          return
+        }
 
         restoreBotsOnStartup = false
         restoreTreePane(paneIds.bots)

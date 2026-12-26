@@ -1,12 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import {
-  $trustedFolders,
-  isFolderTrusted,
-  resetTrustedFolders,
-  trustFolder,
-  untrustFolder
-} from './folder-trust'
+import { $trustedFolders, isFolderTrusted, resetTrustedFolders, trustFolder, untrustFolder } from './folder-trust'
 
 describe('folder-trust', () => {
   beforeEach(() => {

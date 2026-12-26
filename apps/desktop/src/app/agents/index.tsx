@@ -386,9 +386,7 @@ export function SubagentRow({ node, depth = 0, nowMs }: { node: SubagentNode; de
             {node.goal}
           </span>
           {subtitle.length > 0 ? (
-            <FadeText className="text-aro-2xs leading-[1.05rem] text-muted-foreground">
-              {subtitle.join(' · ')}
-            </FadeText>
+            <FadeText className="text-aro-2xs leading-[1.05rem] text-muted-foreground">{subtitle.join(' · ')}</FadeText>
           ) : null}
         </span>
         {running ? <ActivityTimerText className="mt-1 shrink-0 text-aro-2xs" seconds={durationSeconds} /> : null}
@@ -410,9 +408,7 @@ export function SubagentRow({ node, depth = 0, nowMs }: { node: SubagentNode; de
 
       {open && fileLines.length > 0 ? (
         <div className="grid min-w-0 gap-0.5 pl-6" data-selectable-text="true">
-          <p className="text-aro-2xs font-medium text-muted-foreground">
-            {t.agents.files}
-          </p>
+          <p className="text-aro-2xs font-medium text-muted-foreground">{t.agents.files}</p>
           {fileLines.slice(0, 8).map(line => (
             <p className="wrap-break-word font-mono text-aro-2xs leading-relaxed text-muted-foreground" key={line}>
               {line}

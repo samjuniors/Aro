@@ -67,7 +67,10 @@ export function freeSlug(base: string, taken: Iterable<string>): string {
  *  so a name that maps to a taken slug ("My App" vs "my-app", any non-Latin name) gets a numbered one. */
 export async function createAutopilotProject(name: string, folder: string, goal = ''): Promise<AutopilotProject> {
   const existing = await pluginRest<{ boards?: AutopilotProject[] }>(AUTOPILOT_PLUGIN, '/boards').catch(() => null)
-  const slug = freeSlug(projectSlug(name), (existing?.boards ?? []).map(b => b.slug))
+  const slug = freeSlug(
+    projectSlug(name),
+    (existing?.boards ?? []).map(b => b.slug)
+  )
 
   const { board } = await pluginRest<{ board: AutopilotProject }>(AUTOPILOT_PLUGIN, '/boards', {
     method: 'POST',

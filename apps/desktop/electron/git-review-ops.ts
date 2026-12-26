@@ -65,7 +65,13 @@ async function githubRepos(ghBin): Promise<{ ready: boolean; repos: { name: stri
     throw new Error(list.stderr.trim() || 'GitHub did not answer.')
   }
 
-  return { ready: true, repos: list.stdout.split('\n').filter(Boolean).map(line => JSON.parse(line)) }
+  return {
+    ready: true,
+    repos: list.stdout
+      .split('\n')
+      .filter(Boolean)
+      .map(line => JSON.parse(line))
+  }
 }
 
 function gitFor(cwd, gitBin) {

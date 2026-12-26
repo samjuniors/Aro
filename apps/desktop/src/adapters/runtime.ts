@@ -87,7 +87,9 @@ export const ARO_DIRECT_STDIO_CAPABILITIES: AroRuntimeCapabilities = Object.free
 })
 
 function activeProfileIsRemote(profile?: string | null): boolean {
-  return Boolean(typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime?.isProfileRemote?.(profile || 'default'))
+  return Boolean(
+    typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime?.isProfileRemote?.(profile || 'default')
+  )
 }
 
 /** This window is served by the direct-stdio worker: preferred locally and not pointed at a remote backend. */
@@ -101,12 +103,22 @@ export { $directRuntimeReady }
 export const $directRuntimeError = atom<string | null>(null)
 
 export const $aroRuntimeStatus = computed(
-  [$gatewayState, $desktopBoot, $connection, $activeGatewayProfile, $preferredLocalTransport, $directRuntimeReady, $directRuntimeError],
+  [
+    $gatewayState,
+    $desktopBoot,
+    $connection,
+    $activeGatewayProfile,
+    $preferredLocalTransport,
+    $directRuntimeReady,
+    $directRuntimeError
+  ],
   (gatewayState, boot, connection, profile, preferredTransport, directReady, directError): AroRuntimeStatus => {
     const offlineMode = Boolean(boot.offlineMode)
     const connectionMode = connection?.mode === 'local' ? 'local' : connection?.mode === 'remote' ? 'remote' : 'none'
+
     const usingDirect =
       preferredTransport === 'direct-stdio' && connectionIsLocal(connection) && !activeProfileIsRemote(profile)
+
     const transport: AroRuntimeTransportId = usingDirect ? 'aro-direct-stdio' : 'aro-hermes-serve'
 
     let state: AroRuntimeState
@@ -263,7 +275,12 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
     return () => {}
   }
 
-  const applyDiagnostics = (diag: { state: string; lastError: string | null; preferredLocalTransport?: AroLocalTransportMode; profile?: string }) => {
+  const applyDiagnostics = (diag: {
+    state: string
+    lastError: string | null
+    preferredLocalTransport?: AroLocalTransportMode
+    profile?: string
+  }) => {
     const activeProfile = $activeGatewayProfile.get() || 'default'
 
     if (diag.preferredLocalTransport) {

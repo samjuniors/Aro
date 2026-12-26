@@ -297,9 +297,7 @@ export function McpSetupButton({ profile, entry, onDone, ensureProfile }: McpSet
 
   if (supported === false) {
     return (
-      <span className="ml-1.5 text-aro-xs text-(--ui-text-quaternary)">
-        {b.tools.needsSetup(requires.join(', '))}
-      </span>
+      <span className="ml-1.5 text-aro-xs text-(--ui-text-quaternary)">{b.tools.needsSetup(requires.join(', '))}</span>
     )
   }
 

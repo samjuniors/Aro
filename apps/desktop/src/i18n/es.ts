@@ -1843,8 +1843,7 @@ export const esOverrides = {
         'Un ajuste de inicio externo a la app eligió esta conexión, así que las opciones de abajo son de solo lectura. Reinicia OLYQA sin ese ajuste (o pregunta a quien lo configuró) para cambiarla aquí.',
       modeTitle: 'Modo de conexión',
       localTitle: 'Gateway local',
-      localDesc:
-        'Inicia un backend privado de OLYQA en localhost. Es el valor predeterminado y funciona sin conexión.',
+      localDesc: 'Inicia un backend privado de OLYQA en localhost. Es el valor predeterminado y funciona sin conexión.',
       remoteTitle: 'Gateway remoto',
       remoteDesc: 'Conecta esta shell de escritorio a un backend remoto de OLYQA.',
       remoteAuthHint:
@@ -3946,11 +3945,13 @@ export const esOverrides = {
     nextSession: ' (próxima sesión)',
     yoloDesc: 'Omitir las solicitudes de aprobación en esta sesión',
     toggleYolo: 'Alternar omisión YOLO',
-    hardline: 'Las reglas de denegación estrictas y tu lista de denegación siempre se aplican, incluso con YOLO activado.',
+    hardline:
+      'Las reglas de denegación estrictas y tu lista de denegación siempre se aplican, incluso con YOLO activado.',
     updateFailed: 'No se pudo actualizar el modo de aprobación',
     yoloFailed: 'No se pudo alternar la omisión YOLO',
     triggerLabel: (mode: string, yolo: boolean) => `Modo de aprobación: ${mode}${yolo ? ' (omisión YOLO activa)' : ''}`,
-    triggerTip: (mode: string, yolo: boolean) => `Modo de aprobación: ${mode}${yolo ? ' · omisión YOLO activa' : ''} · clic para cambiar`
+    triggerTip: (mode: string, yolo: boolean) =>
+      `Modo de aprobación: ${mode}${yolo ? ' · omisión YOLO activa' : ''} · clic para cambiar`
   },
   aroLaunchpad: {
     changesLabel: 'Cambios',
@@ -3969,7 +3970,8 @@ export const esOverrides = {
   },
   aroAgents: {
     pageTitle: 'Adaptadores de agentes de código',
-    pageDescription: 'Catálogo de referencia de definiciones de agentes de código y subagentes de sesión de OLYQA en vivo. Las entradas del catálogo son especificaciones de referencia; los registros personalizados solo guardan metadatos locales.',
+    pageDescription:
+      'Catálogo de referencia de definiciones de agentes de código y subagentes de sesión de OLYQA en vivo. Las entradas del catálogo son especificaciones de referencia; los registros personalizados solo guardan metadatos locales.',
     executionNotice: 'Aviso de ejecución del agente',
     catalogStatistics: 'Estadísticas del catálogo',
     totalAdapters: 'Total de adaptadores',
@@ -4162,7 +4164,8 @@ export const esOverrides = {
   },
   aroReview: {
     title: 'Revisar cambios',
-    cleanHint: 'Árbol de trabajo limpio. No hay cambios sin confirmar en el repositorio. Cuando se modifiquen archivos, aparecerán aquí como fragmentos revisables.',
+    cleanHint:
+      'Árbol de trabajo limpio. No hay cambios sin confirmar en el repositorio. Cuando se modifiquen archivos, aparecerán aquí como fragmentos revisables.',
     restoreCheckpoint: 'Restaurar punto de control',
     comment: 'Comentar',
     openInEditor: 'Abrir en el editor',
@@ -4260,7 +4263,8 @@ export const esOverrides = {
     configureVoice: 'Configurar la voz del compañero de OLYQA'
   },
   aroLive: {
-    localTitle: 'Tus propias tareas, guardadas en este dispositivo (conductor.workspace.v3.tasks). No son tareas del agente y nunca salen de la aplicación.',
+    localTitle:
+      'Tus propias tareas, guardadas en este dispositivo (conductor.workspace.v3.tasks). No son tareas del agente y nunca salen de la aplicación.',
     offlineTitle: 'No hay ningún flujo de datos en vivo conectado.',
     switchSession: 'Cambiar de sesión',
     searchSessions: 'Buscar sesiones',
@@ -4323,7 +4327,8 @@ export const esOverrides = {
     noSources: 'No hay fuentes adjuntas a este chat.',
     savedSecurity: 'Preferencias de seguridad guardadas',
     billedByPrefix: 'Las suscripciones, saldos y cargos de abajo los factura',
-    billedBySuffix: 'por la inferencia de Nous Portal, no OLYQA. Los créditos de Nous son créditos de un proveedor externo y nunca son créditos de OLYQA.',
+    billedBySuffix:
+      'por la inferencia de Nous Portal, no OLYQA. Los créditos de Nous son créditos de un proveedor externo y nunca son créditos de OLYQA.',
     loadingMemoryProvider: 'Cargando ajustes del proveedor de memoria…',
     toggleThinking: 'Activar o desactivar el razonamiento',
     directResponseModel: 'Modelo de respuesta directa',
@@ -4332,7 +4337,8 @@ export const esOverrides = {
     moaPresets: 'Preajustes MoA',
     timelineScrubber: 'Control de la línea de tiempo',
     agentsBuiltInTitle: 'Las entradas del catálogo integrado',
-    agentsBuiltInBody: 'son especificaciones de referencia del catálogo del prototipo, no instalaciones locales verificadas.',
+    agentsBuiltInBody:
+      'son especificaciones de referencia del catálogo del prototipo, no instalaciones locales verificadas.',
     agentsCustomTitle: 'El registro de agentes personalizados',
     agentsCustomBody: 'guarda los metadatos del adaptador localmente en las preferencias del espacio de trabajo',
     agentsCustomTail: 'no crea un proceso ejecutable ni registra una herramienta en el backend de OLYQA.',
@@ -4356,9 +4362,11 @@ export const esOverrides = {
     startTask: 'Iniciar',
     noTasks: 'Sin tareas',
     restoreCheckpointShort: 'Restaurar',
-    splitPrompt: (title: string) => `Divide esta tarea en subtareas más pequeñas y actualiza tu lista de tareas: ${title}`,
+    splitPrompt: (title: string) =>
+      `Divide esta tarea en subtareas más pequeñas y actualiza tu lista de tareas: ${title}`,
     chatUnavailable: 'No se pudo abrir el campo de mensaje. Pide al agente en el chat.',
-    fixPrompt: (path: string, hunk: string, comment: string) => `Corrige este comentario de revisión en ${path} (bloque ${hunk}): ${comment}`,
+    fixPrompt: (path: string, hunk: string, comment: string) =>
+      `Corrige este comentario de revisión en ${path} (bloque ${hunk}): ${comment}`,
     deleteTask: 'Eliminar tarea',
     removedFromTodos: 'Eliminada de tu lista de tareas local',
     unknownStep: 'Paso desconocido',
@@ -4374,12 +4382,15 @@ export const esOverrides = {
     runInTerminal: 'Ejecutar en la terminal',
     loadingAro: 'Cargando OLYQA',
     nothingConnectsTitle: 'Todavía no se conecta ni se instala nada.',
-    nothingConnectsBody: 'OLYQA ofrecerá vincularlas, o instalar un plugin, cuando una tarea las necesite, y preguntará antes.',
+    nothingConnectsBody:
+      'OLYQA ofrecerá vincularlas, o instalar un plugin, cuando una tarea las necesite, y preguntará antes.',
     hatchingProgress: 'Progreso de eclosión',
     moreActions: 'Más acciones',
     closeDialog: 'Cerrar diálogo',
-    hunksRejected: (count: number) => `${count} bloque${count === 1 ? '' : 's'} marcado${count === 1 ? '' : 's'} como rechazado${count === 1 ? '' : 's'}: veredicto guardado localmente`,
-    reviewVerdict: (accepted: number, total: number, rejected: number) => `Veredicto: ${accepted}/${total} bloques aceptados · ${rejected} rechazados`,
+    hunksRejected: (count: number) =>
+      `${count} bloque${count === 1 ? '' : 's'} marcado${count === 1 ? '' : 's'} como rechazado${count === 1 ? '' : 's'}: veredicto guardado localmente`,
+    reviewVerdict: (accepted: number, total: number, rejected: number) =>
+      `Veredicto: ${accepted}/${total} bloques aceptados · ${rejected} rechazados`,
     acceptHunks: (accepted: number, total: number) => `Aceptar ${accepted}/${total} bloques`,
     embedTitle: (name: string) => `Inserción de ${name}`
   },
@@ -4403,7 +4414,8 @@ export const esOverrides = {
     stepOf: (n: number, total: number) => `Paso ${n} de ${total}`
   },
   aroPrivacy: {
-    uploadsClosed: 'Compartir uso y enviar diagnósticos están desactivados en esta versión. Nada sale de tu equipo; los registros siguen siendo locales y aún se pueden copiar o abrir.'
+    uploadsClosed:
+      'Compartir uso y enviar diagnósticos están desactivados en esta versión. Nada sale de tu equipo; los registros siguen siendo locales y aún se pueden copiar o abrir.'
   },
   aroTour: {
     composerTitle: 'Pregunta lo que quieras aquí',
@@ -4539,8 +4551,7 @@ export const esOverrides = {
       title: 'La base de datos de sesiones está dañada',
       body: (profiles: string) =>
         `OLYQA no puede leer todo el historial de sesiones de ${profiles}. Los chats que faltan en esta lista no se eliminaron; el archivo donde se guardan está dañado.`,
-      action:
-        'Sal de OLYQA en este perfil y luego inspecciona el archivo sin modificarlo, o restaura una instantánea:',
+      action: 'Sal de OLYQA en este perfil y luego inspecciona el archivo sin modificarlo, o restaura una instantánea:',
       guide: 'Guía de recuperación'
     },
     noFilterMatches: 'Ninguna sesión coincide con estos filtros',
@@ -5906,16 +5917,16 @@ export const esOverrides = {
       address: 'Dirección',
       addressPlaceholder: 'Introduce una dirección',
       blankPageBody: 'Escribe una dirección arriba para navegar o pide a OLYQA que abra una página.',
-      browserOptions: "Opciones del navegador",
-      showFullUrl: "Mostrar la URL completa",
-      showFullUrlDescription: "Incluir la ruta, la consulta y el fragmento en la barra de direcciones",
+      browserOptions: 'Opciones del navegador',
+      showFullUrl: 'Mostrar la URL completa',
+      showFullUrlDescription: 'Incluir la ruta, la consulta y el fragmento en la barra de direcciones',
       settings: 'Configuración del navegador',
-      pageZoom: "Zoom de la página",
-      devicePreview: "Vista de dispositivo",
-      capturePage: "Guardar captura de página",
-      fullWidth: "Ancho completo",
-      mobileViewport: "Móvil",
-      tabletViewport: "Tableta",
+      pageZoom: 'Zoom de la página',
+      devicePreview: 'Vista de dispositivo',
+      capturePage: 'Guardar captura de página',
+      fullWidth: 'Ancho completo',
+      mobileViewport: 'Móvil',
+      tabletViewport: 'Tableta',
       finishedRestarting: message =>
         `OLYQA terminó de reiniciar el servidor de vista previa${message ? `: ${message}` : ''}`,
       failedRestarting: message => `Falló el reinicio del servidor: ${message}`,

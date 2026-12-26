@@ -398,9 +398,7 @@ export function PluginInstallModal() {
         {request?.repo && (
           <div className="space-y-4">
             <div>
-              <div className="mb-1 text-aro-xs font-medium text-foreground">
-                {m.repoLabel}
-              </div>
+              <div className="mb-1 text-aro-xs font-medium text-foreground">{m.repoLabel}</div>
               <div className="rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-3 py-2 font-mono text-aro-xs break-all text-foreground">
                 {request.repo}
               </div>
@@ -423,11 +421,7 @@ export function PluginInstallModal() {
                 <div className="space-y-2 border-t border-(--ui-stroke-tertiary) pt-3">
                   <div className="font-medium text-foreground">{m.sourceHeading}</div>
                   {sourceLinks.browseUrl && (
-                    <ExternalLink
-                      className="text-aro-xs"
-                      href={sourceLinks.browseUrl}
-                      showExternalIcon
-                    >
+                    <ExternalLink className="text-aro-xs" href={sourceLinks.browseUrl} showExternalIcon>
                       {sourceLinks.subdir ? m.viewPluginFiles : m.viewRepository}
                     </ExternalLink>
                   )}
@@ -441,11 +435,7 @@ export function PluginInstallModal() {
               )}
             </div>
 
-            {phase === 'probing' && (
-              <p className="text-aro-xs text-(--ui-text-tertiary)">
-                {m.probing}
-              </p>
-            )}
+            {phase === 'probing' && <p className="text-aro-xs text-(--ui-text-tertiary)">{m.probing}</p>}
 
             {phase === 'error' && probe?.error && (
               <p className="rounded-panel border border-destructive/30 bg-destructive/10 px-3 py-2 text-aro-xs text-destructive">
@@ -455,9 +445,7 @@ export function PluginInstallModal() {
 
             {phase === 'ready' && probe && (
               <div className="space-y-3">
-                <div className="text-aro-xs font-medium text-foreground">
-                  {m.includesHeading}
-                </div>
+                <div className="text-aro-xs font-medium text-foreground">{m.includesHeading}</div>
 
                 {probe.agent && (
                   <div className="space-y-2 rounded-panel border border-(--ui-stroke-tertiary) px-3 py-2">
@@ -476,9 +464,7 @@ export function PluginInstallModal() {
                       </span>
                     </label>
                     <label className="block space-y-1 pl-7">
-                      <span className="text-aro-xs text-foreground">
-                        {m.profileLabel}
-                      </span>
+                      <span className="text-aro-xs text-foreground">{m.profileLabel}</span>
                       <Select disabled={busy || !installAgent} onValueChange={setTargetProfile} value={targetProfile}>
                         <SelectTrigger aria-label={m.profileLabel} className="w-full">
                           <SelectValue />
@@ -513,9 +499,7 @@ export function PluginInstallModal() {
                 )}
 
                 {probe.desktop && !probe.agent && (
-                  <p className="text-aro-xs text-(--ui-text-tertiary)">
-                    {m.desktopOnlyNote}
-                  </p>
+                  <p className="text-aro-xs text-(--ui-text-tertiary)">{m.desktopOnlyNote}</p>
                 )}
 
                 {(probe.insecure || (probe.warnings?.length ?? 0) > 0) && (
@@ -534,27 +518,21 @@ export function PluginInstallModal() {
 
                 {probe.agent && (
                   <label className="flex items-center justify-between gap-3">
-                    <span className="text-aro-xs text-foreground">
-                      {m.enableAgent}
-                    </span>
+                    <span className="text-aro-xs text-foreground">{m.enableAgent}</span>
                     <Switch checked={enableAgent} disabled={busy || !installAgent} onCheckedChange={setEnableAgent} />
                   </label>
                 )}
 
                 {!request.catalogName && (
                   <label className="flex items-center justify-between gap-3">
-                    <span className="text-aro-xs text-foreground">
-                      {m.forceReinstall}
-                    </span>
+                    <span className="text-aro-xs text-foreground">{m.forceReinstall}</span>
                     <Switch checked={forceReinstall} disabled={busy} onCheckedChange={setForceReinstall} />
                   </label>
                 )}
 
                 {!request.catalogName && probe.agent && (
                   <label className="block space-y-1">
-                    <span className="text-aro-xs text-foreground">
-                      {m.pinToCommit}
-                    </span>
+                    <span className="text-aro-xs text-foreground">{m.pinToCommit}</span>
                     <Input
                       aria-invalid={pinRefInvalid || undefined}
                       aria-label={m.pinToCommit}
@@ -580,10 +558,7 @@ export function PluginInstallModal() {
               </p>
             )}
             {installUncertain && (
-              <p
-                className="text-aro-xs text-(--ui-text-secondary)"
-                role="status"
-              >
+              <p className="text-aro-xs text-(--ui-text-secondary)" role="status">
                 {m.installUncertain}
               </p>
             )}

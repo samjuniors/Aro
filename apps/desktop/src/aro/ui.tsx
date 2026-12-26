@@ -16,7 +16,7 @@ import {
   AlertDialogClose as UiAlertDialogClose,
   AlertDialogContent as UiAlertDialogContent,
   AlertDialogDescription as UiAlertDialogDescription,
-  AlertDialogTitle as UiAlertDialogTitle,
+  AlertDialogTitle as UiAlertDialogTitle
 } from '@ui-sdk/react/alert-dialog'
 import { Checkbox as UiCheckbox, CheckboxIndicator as UiCheckboxIndicator } from '@ui-sdk/react/checkbox'
 import {
@@ -25,7 +25,7 @@ import {
   DialogClose as UiDialogClose,
   DialogContent as UiDialogContent,
   DialogDescription as UiDialogDescription,
-  DialogTitle as UiDialogTitle,
+  DialogTitle as UiDialogTitle
 } from '@ui-sdk/react/dialog'
 import {
   Menu as UiMenu,
@@ -33,12 +33,12 @@ import {
   MenuItem as UiMenuItem,
   MenuItemIcon as UiMenuItemIcon,
   MenuSeparator as UiMenuSeparator,
-  MenuTrigger as UiMenuTrigger,
+  MenuTrigger as UiMenuTrigger
 } from '@ui-sdk/react/menu'
 import {
   Progress as UiProgress,
   ProgressIndicator as UiProgressIndicator,
-  ProgressTrack as UiProgressTrack,
+  ProgressTrack as UiProgressTrack
 } from '@ui-sdk/react/progress'
 import {
   Select as UiSelect,
@@ -46,13 +46,17 @@ import {
   SelectItem as UiSelectItem,
   SelectItemIndicator as UiSelectItemIndicator,
   SelectTrigger as UiSelectTrigger,
-  SelectValue as UiSelectValue,
+  SelectValue as UiSelectValue
 } from '@ui-sdk/react/select'
 import { Separator as UiSeparator } from '@ui-sdk/react/separator'
 import { Switch as UiSwitch, SwitchThumb as UiSwitchThumb } from '@ui-sdk/react/switch'
 import { Tabs as UiTabs, TabsList as UiTabsList, TabsTab as UiTabsTab } from '@ui-sdk/react/tabs'
 import { Toggle as UiToggle, ToggleGroup as UiToggleGroup, ToggleIcon as UiToggleIcon } from '@ui-sdk/react/toggle'
-import { Tooltip as UiTooltip, TooltipContent as UiTooltipContent, TooltipTrigger as UiTooltipTrigger } from '@ui-sdk/react/tooltip'
+import {
+  Tooltip as UiTooltip,
+  TooltipContent as UiTooltipContent,
+  TooltipTrigger as UiTooltipTrigger
+} from '@ui-sdk/react/tooltip'
 import { isValidElement, useState } from 'react'
 import type {
   ButtonHTMLAttributes,
@@ -61,7 +65,7 @@ import type {
   HTMLAttributes,
   InputHTMLAttributes,
   ReactNode,
-  TextareaHTMLAttributes,
+  TextareaHTMLAttributes
 } from 'react'
 
 import { DialogPortalContainerContext } from '@/components/ui/dialog-portal-context'
@@ -81,14 +85,14 @@ const variantMap: Record<Variant, string> = {
   outline:
     'border border-aro-line text-aro-ink-2 bg-transparent hover:border-aro-line-strong hover:text-aro-ink hover:bg-aro-hover/60',
   danger: 'bg-aro-rose-tint text-aro-rose-fg border border-aro-rose/25 hover:brightness-110',
-  success: 'bg-aro-mint-tint text-aro-mint-fg border border-aro-mint/25 hover:brightness-110',
+  success: 'bg-aro-mint-tint text-aro-mint-fg border border-aro-mint/25 hover:brightness-110'
 }
 
 const sizeMap: Record<Size, string> = {
   xs: 'h-6 px-2 text-aro-xs gap-1 rounded-control',
   sm: 'h-7 px-3 text-aro-sm gap-1.5 rounded-control',
   md: 'h-8 px-3 text-aro-sm gap-2 rounded-control',
-  lg: 'h-10 px-5 text-aro-md gap-2 rounded-control',
+  lg: 'h-10 px-5 text-aro-md gap-2 rounded-control'
 }
 
 export function Button({
@@ -112,7 +116,7 @@ export function Button({
         'inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap transition-[background-color,border-color,color,filter] duration-(--aro-dur-fast) ease-(--aro-ease-standard) select-none focus-visible:aro-ring-focus active:duration-0 disabled:pointer-events-none disabled:opacity-40 [&>svg]:shrink-0',
         variantMap[variant],
         sizeMap[size],
-        className,
+        className
       )}
       type={rest.type ?? 'button'}
     >
@@ -143,7 +147,7 @@ export function IconButton({
       className={cn(
         'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus active:bg-aro-raise active:duration-0 disabled:pointer-events-none disabled:opacity-40',
         active && 'bg-aro-iris-tint text-aro-iris-fg',
-        className,
+        className
       )}
       style={{ width: size, height: size }}
       type={rest.type ?? 'button'}
@@ -164,7 +168,7 @@ export const toneText: Record<Tone, string> = {
   amber: 'text-aro-amber',
   rose: 'text-aro-rose',
   sky: 'text-aro-sky',
-  plum: 'text-aro-plum',
+  plum: 'text-aro-plum'
 }
 
 export const toneBg: Record<Tone, string> = {
@@ -175,7 +179,7 @@ export const toneBg: Record<Tone, string> = {
   amber: 'bg-aro-amber-tint text-aro-amber-fg',
   rose: 'bg-aro-rose-tint text-aro-rose-fg',
   sky: 'bg-aro-sky-tint text-aro-sky-fg',
-  plum: 'bg-aro-plum-tint text-aro-plum-fg',
+  plum: 'bg-aro-plum-tint text-aro-plum-fg'
 }
 
 export const toneDot: Record<Tone, string> = {
@@ -186,7 +190,7 @@ export const toneDot: Record<Tone, string> = {
   amber: 'bg-aro-amber',
   rose: 'bg-aro-rose',
   sky: 'bg-aro-sky',
-  plum: 'bg-aro-plum',
+  plum: 'bg-aro-plum'
 }
 
 /** Raw CSS color for a tone (inline styles: bars, rings, sparklines). */
@@ -196,7 +200,7 @@ export function Badge({
   tone = 'neutral',
   children,
   className,
-  dot,
+  dot
 }: {
   tone?: Tone
   children: ReactNode
@@ -208,7 +212,7 @@ export function Badge({
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-[2px] text-aro-xs font-medium',
         toneBg[tone],
-        className,
+        className
       )}
     >
       {dot && <i className="size-[5px] rounded-full bg-current" />}
@@ -222,7 +226,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
     <kbd
       className={cn(
         'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-control border border-aro-line-strong/80 bg-aro-well px-1 text-aro-xs leading-none font-medium text-aro-ink-3',
-        className,
+        className
       )}
     >
       {children}
@@ -239,7 +243,15 @@ export function Panel({ className, children, ...rest }: HTMLAttributes<HTMLDivEl
   )
 }
 
-export function SectionLabel({ children, className, right }: { children: ReactNode; className?: string; right?: ReactNode }) {
+export function SectionLabel({
+  children,
+  className,
+  right
+}: {
+  children: ReactNode
+  className?: string
+  right?: ReactNode
+}) {
   return (
     <div className={cn('flex items-center justify-between gap-2 px-2.5 pt-2.5 pb-1.5', className)}>
       <span className="text-aro-xs font-medium text-aro-ink-4">{children}</span>
@@ -251,7 +263,7 @@ export function SectionLabel({ children, className, right }: { children: ReactNo
 export function Divider({
   className,
   orientation = 'horizontal',
-  decorative,
+  decorative
 }: {
   className?: string
   orientation?: 'horizontal' | 'vertical'
@@ -261,7 +273,7 @@ export function Divider({
     <UiSeparator
       className={cn(
         orientation === 'vertical' ? 'w-px self-stretch bg-aro-line-soft' : 'h-px w-full bg-aro-line-soft',
-        className,
+        className
       )}
       decorative={decorative}
       orientation={orientation}
@@ -276,7 +288,7 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
       {...rest}
       className={cn(
         'h-[32px] w-full rounded-control border border-aro-line bg-aro-sunken px-2.5 text-aro-sm text-aro-ink transition-shadow placeholder:text-aro-ink-4 focus:border-aro-iris/50 focus:aro-ring-focus focus:outline-none',
-        className,
+        className
       )}
     />
   )
@@ -289,7 +301,7 @@ export function Menu({
   width = 220,
   className,
   open: controlled,
-  onOpenChange,
+  onOpenChange
 }: {
   trigger: (open: boolean) => ReactNode
   children: (close: () => void) => ReactNode
@@ -337,7 +349,7 @@ export function MenuItem({
   active,
   onClick,
   danger,
-  disabled,
+  disabled
 }: {
   icon?: ReactNode
   label: ReactNode
@@ -355,18 +367,14 @@ export function MenuItem({
           ? 'bg-aro-iris-tint text-aro-iris-fg'
           : danger
             ? 'text-aro-rose data-highlighted:bg-aro-rose-tint'
-            : 'text-aro-ink-2 data-highlighted:bg-aro-hover data-highlighted:text-aro-ink',
+            : 'text-aro-ink-2 data-highlighted:bg-aro-hover data-highlighted:text-aro-ink'
       )}
       destructive={danger}
       disabled={disabled}
       label={typeof label === 'string' ? label : undefined}
       onSelect={() => onClick?.()}
     >
-      {icon && (
-        <UiMenuItemIcon className="flex w-4 shrink-0 items-center justify-center">
-          {icon}
-        </UiMenuItemIcon>
-      )}
+      {icon && <UiMenuItemIcon className="flex w-4 shrink-0 items-center justify-center">{icon}</UiMenuItemIcon>}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {hint && <span className="shrink-0 text-aro-xs text-aro-ink-4">{hint}</span>}
     </UiMenuItem>
@@ -392,7 +400,7 @@ export function Select({
   disabled,
   placeholder,
   id,
-  'aria-label': ariaLabel,
+  'aria-label': ariaLabel
 }: {
   value: string
   onChange: (v: string) => void
@@ -406,14 +414,14 @@ export function Select({
   id?: string
   'aria-label'?: string
 }) {
-  const items = options.map((o) => ({ value: o.value, label: o.label, disabled: o.disabled }))
+  const items = options.map(o => ({ value: o.value, label: o.label, disabled: o.disabled }))
 
   return (
     <div className={cn('relative inline-flex', className)}>
       <UiSelect
         disabled={disabled}
         items={items}
-        onValueChange={(next) => {
+        onValueChange={next => {
           if (typeof next === 'string') {
             onChange(next)
           }
@@ -425,8 +433,9 @@ export function Select({
           aria-label={ariaLabel ?? 'Select option'}
           className={cn(
             'group inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-control text-aro-ink-2 transition-colors hover:text-aro-ink focus-visible:aro-ring-focus focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-40',
-            !bare && 'border border-aro-line bg-aro-raise hover:border-aro-line-strong data-open:border-aro-line-strong',
-            size === 'xs' ? 'h-[24px] px-1.5 text-aro-xs' : 'h-[30px] px-2 text-aro-sm',
+            !bare &&
+              'border border-aro-line bg-aro-raise hover:border-aro-line-strong data-open:border-aro-line-strong',
+            size === 'xs' ? 'h-[24px] px-1.5 text-aro-xs' : 'h-[30px] px-2 text-aro-sm'
           )}
           id={id}
         >
@@ -438,7 +447,7 @@ export function Select({
           className="aro-scroll-thin z-(--z-over-modal-content) max-h-[320px] min-w-[200px] overflow-y-auto rounded-panel border border-aro-line-strong bg-aro-overlay p-1 shadow-aro-e4 focus:outline-none"
           sideOffset={6}
         >
-          {options.map((o) => (
+          {options.map(o => (
             <UiSelectItem
               className="flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-start text-aro-sm text-aro-ink-2 outline-none transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) data-disabled:cursor-not-allowed data-disabled:opacity-40 data-highlighted:bg-aro-hover data-highlighted:text-aro-ink data-selected:bg-aro-iris-tint data-selected:text-aro-iris-soft"
               disabled={o.disabled}
@@ -465,7 +474,7 @@ export function Toggle({
   size = 'md',
   disabled,
   className,
-  'aria-label': ariaLabel,
+  'aria-label': ariaLabel
 }: {
   checked: boolean
   onChange: (v: boolean) => void
@@ -485,7 +494,7 @@ export function Toggle({
       checked={checked}
       className={cn(
         'relative inline-flex shrink-0 cursor-pointer items-center rounded-full bg-aro-line-strong p-0.5 transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus data-checked:bg-aro-iris data-disabled:pointer-events-none data-disabled:opacity-40',
-        className,
+        className
       )}
       disabled={disabled}
       onCheckedChange={next => onChange(next)}
@@ -493,11 +502,13 @@ export function Toggle({
     >
       <UiSwitchThumb
         className="pointer-events-none block rounded-full bg-(--aro-switch-thumb) shadow-(--aro-shadow-thumb) transition-transform duration-(--aro-dur-base) ease-(--aro-ease-out) data-checked:translate-x-(--aro-toggle-offset) rtl:data-checked:-translate-x-(--aro-toggle-offset)"
-        style={{
-          width: k,
-          height: k,
-          '--aro-toggle-offset': `${travel}px`,
-        } as CSSProperties}
+        style={
+          {
+            width: k,
+            height: k,
+            '--aro-toggle-offset': `${travel}px`
+          } as CSSProperties
+        }
       />
     </UiSwitch>
   )
@@ -509,7 +520,7 @@ export function Segmented<T extends string>({
   items,
   className,
   size = 'sm',
-  'aria-label': ariaLabel = 'Options',
+  'aria-label': ariaLabel = 'Options'
 }: {
   value: T
   onChange: (v: T) => void
@@ -521,7 +532,10 @@ export function Segmented<T extends string>({
   return (
     <UiToggleGroup
       aria-label={ariaLabel}
-      className={cn('inline-flex items-center gap-0.5 rounded-control border border-aro-line bg-aro-sunken p-0.5', className)}
+      className={cn(
+        'inline-flex items-center gap-0.5 rounded-control border border-aro-line bg-aro-sunken p-0.5',
+        className
+      )}
       deselectable={false}
       onValueChange={next => {
         const picked = next[0]
@@ -532,7 +546,7 @@ export function Segmented<T extends string>({
       }}
       value={[value]}
     >
-      {items.map((it) => {
+      {items.map(it => {
         const on = it.value === value
 
         return (
@@ -540,7 +554,7 @@ export function Segmented<T extends string>({
             className={cn(
               'inline-flex min-h-6 cursor-pointer items-center gap-1.5 rounded-control font-medium text-aro-ink-3 transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:text-aro-ink-2 focus-visible:aro-ring-focus data-pressed:bg-aro-raise data-pressed:text-aro-ink data-pressed:shadow-aro-e1 [&>svg]:shrink-0',
               size === 'md' ? 'px-3 py-[6px] text-aro-sm' : 'px-2.5 py-[4px] text-aro-xs',
-              on && it.tone && toneText[it.tone],
+              on && it.tone && toneText[it.tone]
             )}
             key={it.value}
             value={it.value}
@@ -563,7 +577,7 @@ export function Tabs<T extends string>({
   onChange,
   items,
   className,
-  'aria-label': ariaLabel = 'Tabs',
+  'aria-label': ariaLabel = 'Tabs'
 }: {
   value: T
   onChange: (v: T) => void
@@ -581,7 +595,7 @@ export function Tabs<T extends string>({
       value={value}
     >
       <UiTabsList aria-label={ariaLabel} className={cn('flex items-center gap-0.5', className)}>
-        {items.map((it) => {
+        {items.map(it => {
           const on = it.value === value
 
           return (
@@ -593,7 +607,12 @@ export function Tabs<T extends string>({
               <span className="flex items-center gap-1.5">
                 {it.label}
                 {it.count !== undefined && (
-                  <span className={cn('rounded-full px-1.5 text-aro-xs', on ? 'bg-aro-iris-tint text-aro-iris-fg' : 'bg-aro-hover text-aro-ink-4')}>
+                  <span
+                    className={cn(
+                      'rounded-full px-1.5 text-aro-xs',
+                      on ? 'bg-aro-iris-tint text-aro-iris-fg' : 'bg-aro-hover text-aro-ink-4'
+                    )}
+                  >
                     {it.count}
                   </span>
                 )}
@@ -614,7 +633,7 @@ export function Bar({
   className,
   indeterminate,
   height = 4,
-  'aria-label': ariaLabel,
+  'aria-label': ariaLabel
 }: {
   value?: number
   tone?: Tone
@@ -629,20 +648,13 @@ export function Bar({
       className={cn('w-full', className)}
       value={indeterminate ? null : (value ?? 0)}
     >
-      <UiProgressTrack
-        className="w-full overflow-hidden rounded-full bg-aro-track"
-        style={{ height }}
-      >
+      <UiProgressTrack className="w-full overflow-hidden rounded-full bg-aro-track" style={{ height }}>
         <UiProgressIndicator
           className={cn(
             'h-full rounded-full',
-            indeterminate ? 'w-1/3 animate-aro-sweep' : 'transition-[width] duration-aro-hero',
+            indeterminate ? 'w-1/3 animate-aro-sweep' : 'transition-[width] duration-aro-hero'
           )}
-          style={
-            indeterminate
-              ? { background: toneHex(tone) }
-              : { width: `${value ?? 0}%`, background: toneHex(tone) }
-          }
+          style={indeterminate ? { background: toneHex(tone) } : { width: `${value ?? 0}%`, background: toneHex(tone) }}
         />
       </UiProgressTrack>
     </UiProgress>
@@ -654,7 +666,7 @@ export function Ring({
   size = 56,
   stroke = 5,
   tone = 'var(--aro-iris)',
-  children,
+  children
 }: {
   value: number
   size?: number
@@ -687,10 +699,23 @@ export function Ring({
   )
 }
 
-export function Sparkline({ data, color = 'var(--aro-iris)', w = 64, h = 20 }: { data: number[]; color?: string; w?: number; h?: number }) {
+export function Sparkline({
+  data,
+  color = 'var(--aro-iris)',
+  w = 64,
+  h = 20
+}: {
+  data: number[]
+  color?: string
+  w?: number
+  h?: number
+}) {
   const max = Math.max(...data, 1)
   const min = Math.min(...data, 0)
-  const pts = data.map((d, i) => `${((i / (data.length - 1)) * w).toFixed(1)},${(h - ((d - min) / (max - min || 1)) * (h - 2) - 1).toFixed(1)}`)
+  const pts = data.map(
+    (d, i) =>
+      `${((i / (data.length - 1)) * w).toFixed(1)},${(h - ((d - min) / (max - min || 1)) * (h - 2) - 1).toFixed(1)}`
+  )
 
   return (
     <svg className="overflow-visible" height={h} width={w}>
@@ -705,7 +730,7 @@ export function Stat({
   value,
   sub,
   tone = 'neutral',
-  chart,
+  chart
 }: {
   label: string
   value: ReactNode
@@ -717,7 +742,14 @@ export function Stat({
     <div className="flex flex-col gap-1 rounded-panel border border-aro-line-soft bg-aro-raise p-3">
       <span className="text-aro-xs font-medium text-aro-ink-4">{label}</span>
       <div className="flex items-end justify-between gap-2">
-        <span className={cn('text-aro-xl leading-none font-semibold ', tone === 'neutral' ? 'text-aro-ink' : toneText[tone])}>{value}</span>
+        <span
+          className={cn(
+            'text-aro-xl leading-none font-semibold ',
+            tone === 'neutral' ? 'text-aro-ink' : toneText[tone]
+          )}
+        >
+          {value}
+        </span>
         {chart && <Sparkline data={chart} h={18} w={54} />}
       </div>
       {sub && <span className="text-aro-xs text-aro-ink-3">{sub}</span>}
@@ -726,7 +758,15 @@ export function Stat({
 }
 
 /* ================================ MISC ================================ */
-export function Tip({ label, children, side = 'top' }: { label: string; children: ReactNode; side?: 'top' | 'bottom' }) {
+export function Tip({
+  label,
+  children,
+  side = 'top'
+}: {
+  label: string
+  children: ReactNode
+  side?: 'top' | 'bottom'
+}) {
   return (
     <span className="inline-flex">
       <UiTooltip delay={400}>
@@ -752,7 +792,7 @@ export function EmptyState({
   icon: Icon,
   title,
   body,
-  action,
+  action
 }: {
   icon: ComponentType<{ size?: number; className?: string }>
   title: string
@@ -779,7 +819,7 @@ export function Modal({
   title,
   sub,
   width = 620,
-  children,
+  children
 }: {
   open: boolean
   onClose: () => void
@@ -793,7 +833,7 @@ export function Modal({
 
   return (
     <UiDialog
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) {
           onClose()
         }
@@ -808,9 +848,7 @@ export function Modal({
       >
         <div className="flex items-start justify-between gap-4 rounded-t-overlay border-b border-aro-line-soft bg-aro-raise/60 px-4 py-3">
           <div>
-            <UiDialogTitle className="text-aro-lg font-semibold text-aro-ink">
-              {title}
-            </UiDialogTitle>
+            <UiDialogTitle className="text-aro-lg font-semibold text-aro-ink">{title}</UiDialogTitle>
             {sub && (
               <UiDialogDescription className="mt-0.5 text-aro-sm leading-normal text-aro-ink-3">
                 {sub}
@@ -839,7 +877,7 @@ export function Toasts({ items }: { items: { id: number; msg: string; tone: stri
       className="pointer-events-none fixed bottom-10 left-1/2 z-(--z-over-modal) flex -translate-x-1/2 flex-col items-center gap-2"
       role="status"
     >
-      {items.map((t) => (
+      {items.map(t => (
         <div
           className={cn(
             'animate-aro-slide-up rounded-control border bg-aro-overlay px-3 py-2 text-aro-sm text-aro-ink shadow-aro-e3',
@@ -849,7 +887,7 @@ export function Toasts({ items }: { items: { id: number; msg: string; tone: stri
                 ? 'border-aro-rose/30'
                 : t.tone === 'amber'
                   ? 'border-aro-amber/30'
-                  : 'border-aro-iris/30',
+                  : 'border-aro-iris/30'
           )}
           key={t.id}
         >
@@ -867,7 +905,7 @@ export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
       {...rest}
       className={cn(
         'w-full rounded-control border border-aro-line bg-aro-well px-3 py-2 text-aro-sm text-aro-ink placeholder:text-aro-ink-4 outline-none transition-[border-color,background-color,box-shadow] duration-aro-mid focus:border-aro-line-strong focus:bg-aro-bg focus:ring-1 focus:ring-aro-iris disabled:pointer-events-none disabled:opacity-40',
-        className,
+        className
       )}
     />
   )
@@ -879,7 +917,7 @@ export function Checkbox({
   label,
   className,
   disabled = false,
-  'aria-label': ariaLabel,
+  'aria-label': ariaLabel
 }: {
   checked: boolean
   onChange: (checked: boolean) => void
@@ -893,7 +931,7 @@ export function Checkbox({
       className={cn(
         'inline-flex cursor-pointer select-none items-center gap-2 text-aro-sm text-aro-ink',
         disabled && 'pointer-events-none opacity-40',
-        className,
+        className
       )}
     >
       <UiCheckbox
@@ -901,7 +939,7 @@ export function Checkbox({
         checked={checked}
         className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-control border border-aro-line bg-aro-well transition-colors duration-aro-mid hover:border-aro-line-strong focus-visible:aro-ring-focus focus-visible:outline-none data-checked:border-aro-iris data-checked:bg-aro-iris data-checked:text-aro-on-iris data-disabled:cursor-not-allowed"
         disabled={disabled}
-        onCheckedChange={(next) => onChange(next === true)}
+        onCheckedChange={next => onChange(next === true)}
       >
         <UiCheckboxIndicator className="flex items-center justify-center">
           <svg aria-hidden="true" className="size-3 fill-none stroke-current stroke-2" viewBox="0 0 16 16">
@@ -915,12 +953,7 @@ export function Checkbox({
 }
 
 export function Skeleton({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      {...rest}
-      className={cn('aro-skeleton rounded-control', className)}
-    />
-  )
+  return <div {...rest} className={cn('aro-skeleton rounded-control', className)} />
 }
 
 export function Loader({ size = 16, className }: { size?: number; className?: string }) {
@@ -940,7 +973,7 @@ export function Loader({ size = 16, className }: { size?: number; className?: st
 export function FieldMessage({
   children,
   className,
-  tone = 'error',
+  tone = 'error'
 }: {
   children: ReactNode
   className?: string
@@ -950,7 +983,7 @@ export function FieldMessage({
     error: 'text-aro-rose',
     warn: 'text-aro-amber',
     success: 'text-aro-mint',
-    info: 'text-aro-ink-3',
+    info: 'text-aro-ink-3'
   }
 
   return (
@@ -990,15 +1023,20 @@ export function ListRow({
       className={cn(
         'group flex items-center justify-between gap-3 rounded-panel border border-transparent px-3 py-2.5 transition-colors duration-aro-mid',
         isInteractive &&
-        'cursor-pointer hover:bg-aro-hover/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-aro-iris',
+          'cursor-pointer hover:bg-aro-hover/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-aro-iris',
         disabled && 'pointer-events-none opacity-40',
-        className,
+        className
       )}
       onClick={disabled ? undefined : onClick}
       onKeyDown={event => {
         rest.onKeyDown?.(event)
 
-        if (!event.defaultPrevented && isInteractive && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+        if (
+          !event.defaultPrevented &&
+          isInteractive &&
+          event.target === event.currentTarget &&
+          (event.key === 'Enter' || event.key === ' ')
+        ) {
           event.preventDefault()
           event.currentTarget.click()
         }
@@ -1017,9 +1055,7 @@ export function ListRow({
             <span className="truncate text-aro-md font-medium text-aro-ink">{title}</span>
             {badge}
           </div>
-          {description && (
-            <p className="truncate text-aro-sm text-aro-ink-3">{description}</p>
-          )}
+          {description && <p className="truncate text-aro-sm text-aro-ink-3">{description}</p>}
         </div>
       </div>
       {action && <div className="shrink-0 pl-2">{action}</div>}
@@ -1031,7 +1067,7 @@ export function ErrorState({
   title = 'Something went wrong',
   description,
   retry,
-  className,
+  className
 }: {
   title?: string
   description?: string
@@ -1060,18 +1096,12 @@ export function ErrorState({
   )
 }
 
-export function LogView({
-  lines,
-  className,
-}: {
-  lines: string[]
-  className?: string
-}) {
+export function LogView({ lines, className }: { lines: string[]; className?: string }) {
   return (
     <div
       className={cn(
         'aro-scroll-thin max-h-[300px] overflow-auto rounded-control border border-aro-line bg-aro-code p-3 font-aro-mono text-aro-mono leading-relaxed text-aro-ink-2',
-        className,
+        className
       )}
     >
       {lines.map((l, i) => (
@@ -1092,7 +1122,7 @@ export function ConfirmDialog({
   danger = false,
   confirmPrompt,
   onConfirm,
-  onClose,
+  onClose
 }: {
   open: boolean
   title: string
@@ -1125,9 +1155,7 @@ export function ConfirmDialog({
         style={{ width: 420, maxWidth: '94vw' }}
       >
         <div className="flex items-start justify-between gap-4 border-b border-aro-line-soft bg-aro-raise/60 px-4 py-3">
-          <UiAlertDialogTitle className="text-aro-lg font-semibold text-aro-ink">
-            {title}
-          </UiAlertDialogTitle>
+          <UiAlertDialogTitle className="text-aro-lg font-semibold text-aro-ink">{title}</UiAlertDialogTitle>
           <UiAlertDialogClose
             aria-label={t.common.close}
             className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink active:bg-aro-raise focus-visible:aro-ring-focus focus-visible:outline-none"
@@ -1145,7 +1173,7 @@ export function ConfirmDialog({
             <UiAlertDialogClose
               className={cn(
                 'inline-flex h-7 cursor-pointer select-none items-center justify-center gap-1.5 rounded-control px-3 text-aro-sm font-medium transition-[background,border-color,color,transform,filter] duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus focus-visible:outline-none',
-                variantMap.ghost,
+                variantMap.ghost
               )}
             >
               {cancelLabel}
@@ -1153,7 +1181,7 @@ export function ConfirmDialog({
             <UiAlertDialogClose
               className={cn(
                 'inline-flex h-7 cursor-pointer select-none items-center justify-center gap-1.5 rounded-control px-3 text-aro-sm font-medium transition-[background,border-color,color,transform,filter] duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus focus-visible:outline-none',
-                danger ? variantMap.danger : variantMap.primary,
+                danger ? variantMap.danger : variantMap.primary
               )}
               data-agent-confirm={confirmPrompt}
               value="confirm"
@@ -1166,4 +1194,3 @@ export function ConfirmDialog({
     </UiAlertDialog>
   )
 }
-

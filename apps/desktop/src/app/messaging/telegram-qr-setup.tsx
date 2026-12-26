@@ -255,9 +255,7 @@ export function TelegramQrSetup({ onApplied, platform, scopeProfile }: TelegramQ
             <span className="text-aro-sm font-medium">{q.quickSetup}</span>
             <Badge variant="success">{q.recommended}</Badge>
           </div>
-          <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-            {q.quickHelp}
-          </p>
+          <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{q.quickHelp}</p>
         </div>
         {phase === 'idle' && (
           <Button onClick={() => void start()} size="sm">
@@ -280,9 +278,7 @@ export function TelegramQrSetup({ onApplied, platform, scopeProfile }: TelegramQ
       )}
 
       {platform.configured && phase === 'idle' && !connectedBot && (
-        <p className="mt-2 text-aro-xs text-muted-foreground">
-          {q.replaceWarning}
-        </p>
+        <p className="mt-2 text-aro-xs text-muted-foreground">{q.replaceWarning}</p>
       )}
 
       {error && <ErrorBanner className="mt-3">{error}</ErrorBanner>}
@@ -306,9 +302,7 @@ export function TelegramQrSetup({ onApplied, platform, scopeProfile }: TelegramQ
 
                 <div className="grid gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-aro-2xs font-medium text-muted-foreground">
-                      {q.allowedUsers}
-                    </span>
+                    <span className="text-aro-2xs font-medium text-muted-foreground">{q.allowedUsers}</span>
                     {detectedOwnerId && allowedIds.includes(detectedOwnerId) && (
                       <Badge variant="success">{q.ownerDetected}</Badge>
                     )}

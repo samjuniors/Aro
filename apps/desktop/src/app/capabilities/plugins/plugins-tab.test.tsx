@@ -601,5 +601,4 @@ describe('PluginsTab catalog UX', () => {
     await new Promise(resolve => setTimeout(resolve, 20))
     expect($pluginInstallRequest.get()).toBeNull()
   })
-
 })

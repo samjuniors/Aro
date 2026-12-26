@@ -185,7 +185,11 @@ async function createCaptureNode(
 
   // Fallback for environments lacking AudioWorkletNode (legacy browsers, mock test runners)
   const legacyContext = context as unknown as {
-    createScriptProcessor?: (bufferSize: number, numberOfInputChannels: number, numberOfOutputChannels: number) => ScriptProcessorNode
+    createScriptProcessor?: (
+      bufferSize: number,
+      numberOfInputChannels: number,
+      numberOfOutputChannels: number
+    ) => ScriptProcessorNode
   }
 
   if (typeof legacyContext.createScriptProcessor === 'function') {

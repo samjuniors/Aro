@@ -147,20 +147,12 @@ function PlanCard({ flow, tier }: { flow: DowngradeFlow; tier: BillingPlanTierVi
       <div className="flex min-w-0 items-center gap-3">
         <TierArt name={tier.name} />
         <div className="min-w-0">
-          <div className="truncate text-aro-sm font-medium text-foreground">
-            {tier.name}
-          </div>
-          <div className="text-aro-xs text-(--ui-text-tertiary)">
-            {t.settings.billing.perMonth(tier.priceDisplay)}
-          </div>
+          <div className="truncate text-aro-sm font-medium text-foreground">{tier.name}</div>
+          <div className="text-aro-xs text-(--ui-text-tertiary)">{t.settings.billing.perMonth(tier.priceDisplay)}</div>
         </div>
       </div>
 
-      {tier.creditsDisplay && (
-        <div className="text-aro-xs text-(--ui-text-tertiary)">
-          {tier.creditsDisplay}
-        </div>
-      )}
+      {tier.creditsDisplay && <div className="text-aro-xs text-(--ui-text-tertiary)">{tier.creditsDisplay}</div>}
 
       <div className="mt-auto min-w-0 pt-1">
         {isCurrent && <Pill tone="primary">{bp.current}</Pill>}

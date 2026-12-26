@@ -7,4 +7,3 @@
 
 export * from './windows-hermes-path'
 export { resolveVenvHermesCommand as resolveVenvAroCommand } from './windows-hermes-path'
-

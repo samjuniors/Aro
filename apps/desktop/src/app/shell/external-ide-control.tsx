@@ -37,7 +37,9 @@ export function ExternalIdeControl({ compact = false }: { compact?: boolean }) {
   const projectPath = currentCwd?.trim() || null
 
   const openInIde = (ideId: SupportedIde) => {
-    if (!projectPath) { return }
+    if (!projectPath) {
+      return
+    }
 
     // The editors adapter owns the catalog, the persisted preference, and
     // the OS protocol launch (behavior identical to the previous inline
@@ -82,9 +84,7 @@ export function ExternalIdeControl({ compact = false }: { compact?: boolean }) {
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-44" side="top">
-          <DropdownMenuLabel className="text-aro-xs text-(--ui-text-quaternary)">
-            Connected IDEs
-          </DropdownMenuLabel>
+          <DropdownMenuLabel className="text-aro-xs text-(--ui-text-quaternary)">Connected IDEs</DropdownMenuLabel>
           {EDITOR_CATALOG.map(ide => (
             <DropdownMenuItem
               className="flex items-center justify-between text-aro-sm cursor-pointer"

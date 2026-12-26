@@ -310,7 +310,9 @@ describe('PendingApprovalStack', () => {
     act(() => {
       handleApprovalKey(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }))
     })
-    await waitFor(() => expect((screen.getByRole('button', { name: /Allow once/ }) as HTMLButtonElement).disabled).toBe(false))
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Allow once/ }) as HTMLButtonElement).disabled).toBe(false)
+    )
     act(() => {
       handleApprovalKey(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, cancelable: true }))
     })
@@ -362,7 +364,9 @@ describe('PendingApprovalStack', () => {
           undefined
         )
       )
-      await waitFor(() => expect(screen.queryAllByRole('button', { name: /Allow once/ })).toHaveLength(index === 2 ? 0 : 1))
+      await waitFor(() =>
+        expect(screen.queryAllByRole('button', { name: /Allow once/ })).toHaveLength(index === 2 ? 0 : 1)
+      )
     }
 
     releaseApprovalKey()
@@ -405,7 +409,9 @@ describe('PendingApprovalStack', () => {
       }
 
       await waitFor(() =>
-        expect(screen.queryAllByRole('button', { name: /Allow once/ })).toHaveLength(index === responses.length - 1 ? 0 : 1)
+        expect(screen.queryAllByRole('button', { name: /Allow once/ })).toHaveLength(
+          index === responses.length - 1 ? 0 : 1
+        )
       )
     }
 

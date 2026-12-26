@@ -96,9 +96,7 @@ export function ManagedUpdatesSection() {
   return (
     <section className={hasBreadcrumb ? undefined : 'mt-8'}>
       <SectionHeading icon={Download} page title={m.title} />
-      <p className="mb-1 text-aro-xs text-(--ui-text-tertiary)">
-        {m.intro}
-      </p>
+      <p className="mb-1 text-aro-xs text-(--ui-text-tertiary)">{m.intro}</p>
 
       <div className="grid gap-1">
         {sshConnections.map(connection => {

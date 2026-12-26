@@ -439,21 +439,24 @@ export function PreviewPane({
     [consoleHeight, consoleState]
   )
 
-  const reloadPreview = useCallback((ignoreCache = true) => {
-    setLoadError(null)
+  const reloadPreview = useCallback(
+    (ignoreCache = true) => {
+      setLoadError(null)
 
-    if (!isWebPreview) {
-      setLocalReloadKey(key => key + 1)
+      if (!isWebPreview) {
+        setLocalReloadKey(key => key + 1)
 
-      return
-    }
+        return
+      }
 
-    if (ignoreCache && webviewRef.current?.reloadIgnoringCache) {
-      webviewRef.current.reloadIgnoringCache()
-    } else {
-      webviewRef.current?.reload?.()
-    }
-  }, [isWebPreview])
+      if (ignoreCache && webviewRef.current?.reloadIgnoringCache) {
+        webviewRef.current.reloadIgnoringCache()
+      } else {
+        webviewRef.current?.reload?.()
+      }
+    },
+    [isWebPreview]
+  )
 
   const reloadBrowserPage = useCallback(() => reloadPreview(false), [reloadPreview])
 

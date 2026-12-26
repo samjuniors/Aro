@@ -1010,10 +1010,8 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
 }) => {
   const messageRunning = useAuiState(selectMessageRunning)
 
-  const { completedAt, count, entryIds, key, leadTool, live, settledSummary, startedAt, summary, awaitingOnly } = useToolRun(
-    startIndex,
-    endIndex
-  )
+  const { completedAt, count, entryIds, key, leadTool, live, settledSummary, startedAt, summary, awaitingOnly } =
+    useToolRun(startIndex, endIndex)
 
   const sessionId = useStore(useSessionView().$runtimeId)
   const approval = useStore(useMemo(() => sessionApprovalRequest(sessionId), [sessionId]))

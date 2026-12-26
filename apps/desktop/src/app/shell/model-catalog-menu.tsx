@@ -156,6 +156,7 @@ export function isModelFree(family: ModelFamily, provider: ModelOptionProvider):
 
     const inFree =
       !inStr || inStr === 'free' || inStr === '0' || inStr === '$0' || inStr === '0.00' || inStr === '$0.00'
+
     const outFree =
       !outStr || outStr === 'free' || outStr === '0' || outStr === '$0' || outStr === '0.00' || outStr === '$0.00'
 
@@ -455,6 +456,7 @@ export function ModelCatalogMenu({
     if (q) {
       return []
     }
+
     const all = resolveFavoriteRows(pickerProviders, favoriteKeys)
 
     if (tierFilter === 'free') {
@@ -1485,8 +1487,7 @@ function caretAtEnd(input: HTMLInputElement): boolean {
 }
 
 // Heading for every row group in the list (Favorites, providers, downloads).
-const catalogGroupLabel =
-  'px-2 pb-0.5 pt-0.5 text-aro-xs font-medium text-(--ui-text-tertiary)'
+const catalogGroupLabel = 'px-2 pb-0.5 pt-0.5 text-aro-xs font-medium text-(--ui-text-tertiary)'
 
 // A provider inside a mixed Favorites section: the group heading's ink, set
 // in normal case and indented to the model names it labels, so it reads as

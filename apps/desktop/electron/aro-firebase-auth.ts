@@ -47,7 +47,6 @@ export interface StoredAroSecret {
   value: string
 }
 
-
 /** Default Firebase Web config for OLYQA (public client identifiers, not secrets). */
 export function getDefaultFirebaseConfig(): FirebaseClientConfig {
   return { projectId: aroCloudFile.projectId, authDomain: aroCloudFile.authDomain }
@@ -55,7 +54,10 @@ export function getDefaultFirebaseConfig(): FirebaseClientConfig {
 
 /** Redact JWT and API keys from error messages, URLs and logs. */
 export function redactAuthSecrets(input: string): string {
-  if (typeof input !== 'string') {return ''}
+  if (typeof input !== 'string') {
+    return ''
+  }
+
   return input
     .replace(/(Bearer\s+)[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/gi, '$1[REDACTED_JWT]')
     .replace(/(key=)[A-Za-z0-9_-]+/gi, '$1[REDACTED_KEY]')
@@ -66,23 +68,35 @@ export function redactAuthSecrets(input: string): string {
 
 /** Check if session has expired or is about to expire within threshold seconds (default 300s = 5m). */
 export function isSessionExpired(session: AroAccountSession, thresholdSeconds = 300): boolean {
-  if (!session || typeof session.expiresAt !== 'number') {return true}
+  if (!session || typeof session.expiresAt !== 'number') {
+    return true
+  }
+
   return Date.now() >= session.expiresAt - thresholdSeconds * 1000
 }
 
 /** Base64url decoder without external dependencies. */
 export function b64urlDecode(value: string): string {
-  if (typeof value !== 'string') {throw new Error('Invalid base64url input')}
+  if (typeof value !== 'string') {
+    throw new Error('Invalid base64url input')
+  }
   const base64 = value.replace(/-/g, '+').replace(/_/g, '/')
   const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4)
+
   return Buffer.from(padded, 'base64').toString('utf8')
 }
 
 /** Decodes JWT payload without verifying signature (signature is strictly verified by Cloudflare Worker). */
 export function decodeJwtPayload(token: string): Record<string, any> {
-  if (typeof token !== 'string') {throw new Error('Invalid token')}
+  if (typeof token !== 'string') {
+    throw new Error('Invalid token')
+  }
   const parts = token.split('.')
-  if (parts.length !== 3) {throw new Error('Malformed JWT structure')}
+
+  if (parts.length !== 3) {
+    throw new Error('Malformed JWT structure')
+  }
+
   try {
     return JSON.parse(b64urlDecode(parts[1]))
   } catch {
@@ -98,8 +112,13 @@ export function buildRefreshRequest(
   refreshToken: string,
   apiKey: string
 ): { url: string; method: string; headers: Record<string, string>; body: string } {
-  if (!refreshToken) {throw new Error('Missing refresh token')}
-  if (!apiKey) {throw new Error('Firebase API key is required to refresh session')}
+  if (!refreshToken) {
+    throw new Error('Missing refresh token')
+  }
+
+  if (!apiKey) {
+    throw new Error('Firebase API key is required to refresh session')
+  }
 
   return {
     url: `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(apiKey)}`,
@@ -147,6 +166,7 @@ export function parseRefreshResponse(responseBody: any, currentSession: AroAccou
 export function generatePkcePair(): PkcePair {
   const verifier = crypto.randomBytes(32).toString('base64url')
   const challenge = crypto.createHash('sha256').update(verifier, 'ascii').digest('base64url')
+
   return { verifier, challenge, method: 'S256' }
 }
 
@@ -168,6 +188,7 @@ export function buildGoogleAuthorizeUrl(params: {
     access_type: 'offline',
     prompt: 'select_account'
   })
+
   return `https://accounts.google.com/o/oauth2/v2/auth?${q.toString()}`
 }
 
@@ -189,6 +210,7 @@ export async function exchangeGoogleCodeForTokens(
     grant_type: 'authorization_code',
     redirect_uri: params.redirectUri
   })
+
   if (params.clientSecret) {
     body.set('client_secret', params.clientSecret)
   }
@@ -202,10 +224,13 @@ export async function exchangeGoogleCodeForTokens(
 
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}))
-    throw new Error(`Google token exchange failed: ${redactAuthSecrets(errBody.error_description || errBody.error || `HTTP ${res.status}`)}`)
+    throw new Error(
+      `Google token exchange failed: ${redactAuthSecrets(errBody.error_description || errBody.error || `HTTP ${res.status}`)}`
+    )
   }
 
   const data = await res.json()
+
   if (!data.id_token) {
     throw new Error('Google token response missing id_token')
   }
@@ -258,9 +283,11 @@ export async function exchangeGoogleCredentialForFirebaseSession(
   // Validate the Firebase-issued ID token claims
   const payload = decodeJwtPayload(idToken)
   const expectedIssuer = `https://securetoken.google.com/${expectedProjectId}`
+
   if (payload.iss !== expectedIssuer) {
     throw new Error(`Unexpected token issuer: expected ${expectedIssuer}`)
   }
+
   if (payload.aud !== expectedProjectId) {
     throw new Error(`Unexpected token audience: expected ${expectedProjectId}`)
   }
@@ -278,4 +305,3 @@ export async function exchangeGoogleCredentialForFirebaseSession(
     projectId: expectedProjectId
   }
 }
-

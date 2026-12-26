@@ -52,15 +52,21 @@ function isViewportId(value: unknown): value is ViewportId {
 }
 
 export function sanitizeTabs(value: unknown): BrowserTab[] {
-  if (!Array.isArray(value)) {return []}
+  if (!Array.isArray(value)) {
+    return []
+  }
 
   const out: BrowserTab[] = []
 
   for (const item of value) {
-    if (item == null || typeof item !== 'object') {continue}
+    if (item == null || typeof item !== 'object') {
+      continue
+    }
     const t = item as Record<string, unknown>
 
-    if (typeof t.id !== 'string') {continue}
+    if (typeof t.id !== 'string') {
+      continue
+    }
 
     out.push({
       id: t.id,
@@ -113,7 +119,9 @@ export const localBrowserPreviewAdapter: BrowserPreviewAdapter = {
   },
 
   setViewport(viewport) {
-    if (!isViewportId(viewport)) {return}
+    if (!isViewportId(viewport)) {
+      return
+    }
 
     $previewViewport.set(viewport)
   },
@@ -143,11 +151,11 @@ function safeHost(href: string): string {
 /* ============================== stores ============================== */
 
 export const $previewTabs = atom<BrowserTab[]>(readLocalRecord(WORKSPACE_KEY.browserTabs, [], sanitizeTabs))
-export const $previewViewport = atom<ViewportId>(readLocalRecord(
-  WORKSPACE_KEY.browserViewport,
-  'desktop',
-  (value): ViewportId => (isViewportId(value) ? value : 'desktop')
-))
+export const $previewViewport = atom<ViewportId>(
+  readLocalRecord(WORKSPACE_KEY.browserViewport, 'desktop', (value): ViewportId =>
+    isViewportId(value) ? value : 'desktop'
+  )
+)
 
 $previewTabs.subscribe(tabs => {
   // BACKEND-TODO(browser-preview): [D-10, research/11 §3] replace with real

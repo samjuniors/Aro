@@ -41,10 +41,12 @@ describe('OLYQA Companion appearance', () => {
 
   it('updates companion appearance when another OLYQA window changes this device-local preference', () => {
     localStorage.setItem(COMPANION_APPEARANCE_KEY, 'orb')
-    window.dispatchEvent(new StorageEvent('storage', {
-      key: COMPANION_APPEARANCE_KEY,
-      newValue: 'orb'
-    }))
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: COMPANION_APPEARANCE_KEY,
+        newValue: 'orb'
+      })
+    )
     expect($companionAppearance.get()).toBe('orb')
   })
 

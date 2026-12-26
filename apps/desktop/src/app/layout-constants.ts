@@ -50,4 +50,3 @@ export const CONTAINER_BREAKPOINTS = {
   lg: 1024, // wide: multi-pane expanded, secondary tool tabs open
   xl: 1280 // full desktop: all panes docked, maximum breathing room
 } as const
-

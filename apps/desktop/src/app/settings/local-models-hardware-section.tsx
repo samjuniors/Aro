@@ -39,9 +39,7 @@ export function LocalModelsHardwareSection({ hardware }: LocalModelsHardwareSect
           {hardware.uma && <Pill>{copy.unifiedMemory}</Pill>}
         </div>
       ) : (
-        <p className="py-1 text-aro-xs text-muted-foreground">
-          {copy.hardwareLoading}
-        </p>
+        <p className="py-1 text-aro-xs text-muted-foreground">{copy.hardwareLoading}</p>
       )}
     </SettingsSection>
   )

@@ -122,8 +122,7 @@ function writeChat(id: string, value: ChatTabs) {
   writeJson(CHAT_TABS_STORAGE_KEY, Object.fromEntries([...chats].filter(([key]) => key !== DRAFT)))
 }
 
-const saveChat = () =>
-  writeChat(chat, { offered, section: $rightSidebarSection.get(), tabs: $workspaceOpenTabs.get() })
+const saveChat = () => writeChat(chat, { offered, section: $rightSidebarSection.get(), tabs: $workspaceOpenTabs.get() })
 
 function showChat({ offered: nextOffered, section, tabs }: ChatTabs) {
   offered = nextOffered
@@ -142,7 +141,10 @@ $selectedStoredSessionId.listen(id => {
   chat = next
 
   // Same chat under a new id: the draft just became a chat, or compaction gave the chat a new one.
-  if ((from === DRAFT && sessionCreatedThisRun(next) && !chats.has(next)) || (from !== DRAFT && chatKey(from) === next)) {
+  if (
+    (from === DRAFT && sessionCreatedThisRun(next) && !chats.has(next)) ||
+    (from !== DRAFT && chatKey(from) === next)
+  ) {
     chats.delete(from)
     saveChat()
 

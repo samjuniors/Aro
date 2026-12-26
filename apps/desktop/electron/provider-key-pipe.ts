@@ -16,7 +16,9 @@ export function isProviderKeySlot(slot: unknown): slot is string {
 }
 
 export function isProviderKeyValue(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0 && Buffer.byteLength(value) <= LIMIT && !/[\p{Cc}\p{Cs}]/u.test(value)
+  return (
+    typeof value === 'string' && value.length > 0 && Buffer.byteLength(value) <= LIMIT && !/[\p{Cc}\p{Cs}]/u.test(value)
+  )
 }
 
 /** Only the worker's launch spec provides the resolver; the frame cannot name a home or profile. */
@@ -26,9 +28,18 @@ export function answerProviderKeyRequest(
 ): Record<string, unknown> | null {
   const { id, params } = frame
 
-  if (frame.jsonrpc !== '2.0' || frame.method !== PROVIDER_KEY_PIPE_METHOD || typeof id !== 'string' ||
-      !REQUEST_ID.test(id) || !params || typeof params !== 'object' || Array.isArray(params) ||
-      Object.keys(params).length !== 1 || !('slot' in params) || !isProviderKeySlot(params.slot)) {
+  if (
+    frame.jsonrpc !== '2.0' ||
+    frame.method !== PROVIDER_KEY_PIPE_METHOD ||
+    typeof id !== 'string' ||
+    !REQUEST_ID.test(id) ||
+    !params ||
+    typeof params !== 'object' ||
+    Array.isArray(params) ||
+    Object.keys(params).length !== 1 ||
+    !('slot' in params) ||
+    !isProviderKeySlot(params.slot)
+  ) {
     return null
   }
 
@@ -45,7 +56,6 @@ export function answerProviderKeyRequest(
   return { jsonrpc: '2.0', id, error: { code: -32001, message: 'Protected provider credential is unavailable.' } }
 }
 
-
 export const PROVIDER_KEY_IMPORT_METHOD = 'aro.private.provider_key.import'
 const IMPORT_ID = /^aro-import:[a-f0-9]{32}$/u
 const IMPORT_LINE_LIMIT = 144 * 1024
@@ -56,7 +66,9 @@ export function answerProviderKeyImport(
   line: string,
   verifyPersisted: (entries: ReadonlyMap<string, string>) => void
 ): Record<string, unknown> | null {
-  if (Buffer.byteLength(line) > IMPORT_LINE_LIMIT) {return null}
+  if (Buffer.byteLength(line) > IMPORT_LINE_LIMIT) {
+    return null
+  }
 
   let frame: Record<string, unknown>
 
@@ -66,17 +78,35 @@ export function answerProviderKeyImport(
     return null
   }
 
-  if (!frame || typeof frame !== 'object' || Array.isArray(frame) || Object.keys(frame).length !== 4) {return null}
+  if (!frame || typeof frame !== 'object' || Array.isArray(frame) || Object.keys(frame).length !== 4) {
+    return null
+  }
   const { id, params } = frame
 
-  if (frame.jsonrpc !== '2.0' || frame.method !== PROVIDER_KEY_IMPORT_METHOD || typeof id !== 'string' ||
-      !IMPORT_ID.test(id) || !Array.isArray(params) || !params.length || params.length > IMPORT_SLOT_LIMIT) {return null}
+  if (
+    frame.jsonrpc !== '2.0' ||
+    frame.method !== PROVIDER_KEY_IMPORT_METHOD ||
+    typeof id !== 'string' ||
+    !IMPORT_ID.test(id) ||
+    !Array.isArray(params) ||
+    !params.length ||
+    params.length > IMPORT_SLOT_LIMIT
+  ) {
+    return null
+  }
 
   const entries = new Map<string, string>()
 
   for (const entry of params) {
-    if (!Array.isArray(entry) || entry.length !== 2 || !isProviderKeySlot(entry[0]) ||
-        !isProviderKeyValue(entry[1]) || entries.has(entry[0])) {return null}
+    if (
+      !Array.isArray(entry) ||
+      entry.length !== 2 ||
+      !isProviderKeySlot(entry[0]) ||
+      !isProviderKeyValue(entry[1]) ||
+      entries.has(entry[0])
+    ) {
+      return null
+    }
 
     entries.set(entry[0], entry[1])
   }

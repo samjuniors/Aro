@@ -54,7 +54,11 @@ export function ProjectStep({ onDone }: { onDone: (dir?: string) => void }) {
         finish(cloned.path)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err))
+      setError(
+        err instanceof Error
+          ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+          : String(err)
+      )
     } finally {
       setBusy(false)
     }

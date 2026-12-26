@@ -22,7 +22,13 @@ import {
 } from './autopilot'
 import { ThreadsSetup } from './ThreadsSection'
 
-const leaf = (path?: null | string) => (path ? path.replace(/[/\\]+$/, '').split(/[/\\]/).pop() || path : '')
+const leaf = (path?: null | string) =>
+  path
+    ? path
+        .replace(/[/\\]+$/, '')
+        .split(/[/\\]/)
+        .pop() || path
+    : ''
 
 /** Autopilot home, like Claude Projects: a card per project (a Kanban board with
  *  its own folder, lead chat and threads), search, sort and New project. */
@@ -95,7 +101,16 @@ function ProjectList() {
             onClick={() => setByName(v => !v)}
             type="button"
           >
-            <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" viewBox="0 0 16 16" width="16">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeWidth="1.6"
+              viewBox="0 0 16 16"
+              width="16"
+            >
               <path d="M5 2.5v11M2.5 5 5 2.5 7.5 5M11 13.5v-11M8.5 11l2.5 2.5 2.5-2.5" />
             </svg>
           </button>
@@ -118,7 +133,12 @@ function ProjectList() {
       <ul className="aro-ap-grid">
         {projects.map(project => (
           <li key={project.slug}>
-            <button className="aro-ap-card" data-aro-ap-project={project.slug} onClick={() => open(project)} type="button">
+            <button
+              className="aro-ap-card"
+              data-aro-ap-project={project.slug}
+              onClick={() => open(project)}
+              type="button"
+            >
               <span aria-hidden="true" className="aro-ap-card-icon">
                 <IconFolder size={16} />
               </span>

@@ -529,7 +529,8 @@ export const en: Translations = {
       microphonePermission: 'Microphone permission was denied.',
       openaiRejectedApiKey: "OpenAI didn't accept your API key. Update it in Settings → Keys, then try again.",
       openaiTtsNeedsKey: 'Voice needs an OpenAI key. Add one in Settings → Keys.',
-      codeSkewRestartRequired: 'OLYQA was updated but is still running the old version. Restart it to finish the update.',
+      codeSkewRestartRequired:
+        'OLYQA was updated but is still running the old version. Restart it to finish the update.',
       rpcOutOfSync: 'The app and the backend are on different versions. Update both.',
       restartHermesFailed: "Couldn't restart OLYQA"
     },
@@ -1279,7 +1280,8 @@ export const en: Translations = {
         },
         lite: {
           title: 'Uninstall GUI + agent, keep my data',
-          description: 'Remove the app and the OLYQA agent, but keep config, chats, and secrets for a future reinstall.',
+          description:
+            'Remove the app and the OLYQA agent, but keep config, chats, and secrets for a future reinstall.',
           consequence: 'the Chat GUI and the OLYQA agent (config, chats, and secrets are kept)'
         },
         full: {
@@ -1393,7 +1395,8 @@ export const en: Translations = {
         'Allow OLYQA in System Settings → Privacy & Security → Input Monitoring, then retry. This gesture does not record keystrokes or capture your screen.',
       unavailable:
         'The HUD gesture helper could not start or stopped unexpectedly. Retry, or restart OLYQA. The existing HUD shortcut still works inside OLYQA.',
-      missingHelper: 'This OLYQA installation is missing the HUD gesture helper. Update or reinstall OLYQA, then retry.',
+      missingHelper:
+        'This OLYQA installation is missing the HUD gesture helper. Update or reinstall OLYQA, then retry.',
       unsupportedSession:
         'This desktop session does not support global modifier taps. Linux requires X11; Wayland is not supported.'
     },
@@ -3307,7 +3310,8 @@ export const en: Translations = {
   cron: {
     close: 'Close Routines',
     title: 'Routines',
-    aroIntro: 'Routines run on their own, on a schedule, and report back here. Each run gets its own worktree, and nothing is merged or pushed to main without you.',
+    aroIntro:
+      'Routines run on their own, on a schedule, and report back here. Each run gets its own worktree, and nothing is merged or pushed to main without you.',
     runNowShort: 'Run now',
     latestReports: 'Latest reports',
     pausedShort: 'Paused',
@@ -3558,7 +3562,8 @@ export const en: Translations = {
     updateFailed: 'Failed to update approval mode',
     yoloFailed: 'Failed to toggle YOLO bypass',
     triggerLabel: (mode: string, yolo: boolean) => `Approval mode: ${mode}${yolo ? ' (YOLO bypass on)' : ''}`,
-    triggerTip: (mode: string, yolo: boolean) => `Approval mode: ${mode}${yolo ? ' · YOLO bypass on' : ''} · click to change`
+    triggerTip: (mode: string, yolo: boolean) =>
+      `Approval mode: ${mode}${yolo ? ' · YOLO bypass on' : ''} · click to change`
   },
   aroCompose: {
     chooseModel: 'Choose model',
@@ -3621,7 +3626,8 @@ export const en: Translations = {
   },
   aroAgents: {
     pageTitle: 'Coding Agent Adapters',
-    pageDescription: 'Reference catalog of coding agent definitions and live OLYQA session subagents. Catalog entries represent reference specifications; custom registrations store local metadata only.',
+    pageDescription:
+      'Reference catalog of coding agent definitions and live OLYQA session subagents. Catalog entries represent reference specifications; custom registrations store local metadata only.',
     executionNotice: 'Agent Execution Notice',
     catalogStatistics: 'Catalog Statistics',
     totalAdapters: 'Total Adapters',
@@ -3883,7 +3889,8 @@ export const en: Translations = {
   },
   aroReview: {
     title: 'Review changes',
-    cleanHint: 'Working tree clean. No uncommitted changes in the repository. When files are modified, they appear here as reviewable hunks.',
+    cleanHint:
+      'Working tree clean. No uncommitted changes in the repository. When files are modified, they appear here as reviewable hunks.',
     restoreCheckpoint: 'Restore checkpoint',
     comment: 'Comment',
     openInEditor: 'Open in editor',
@@ -3916,7 +3923,8 @@ export const en: Translations = {
     badge: 'New',
     gotIt: 'Got it',
     autopilotTitle: 'Autopilot now works like projects',
-    autopilotText: 'Start a project, describe the goal, and OLYQA splits the work into threads you can follow in the side panel.'
+    autopilotText:
+      'Start a project, describe the goal, and OLYQA splits the work into threads you can follow in the side panel.'
   },
   aroReviewPane: {
     scopeUncommittedDesc: 'Staged index changes and working tree changes',
@@ -4020,7 +4028,8 @@ export const en: Translations = {
     configureVoice: 'Configure OLYQA Companion voice'
   },
   aroLive: {
-    localTitle: 'Your own tasks, persisted on this device (conductor.workspace.v3.tasks). They are not agent todos and never leave the app.',
+    localTitle:
+      'Your own tasks, persisted on this device (conductor.workspace.v3.tasks). They are not agent todos and never leave the app.',
     offlineTitle: 'No active live data stream connected.',
     switchSession: 'Switch session',
     searchSessions: 'Search sessions',
@@ -4102,7 +4111,8 @@ export const en: Translations = {
     noSources: 'No sources attached to this chat.',
     savedSecurity: 'Saved security preferences',
     billedByPrefix: 'Subscriptions, balances, and charges below are billed by',
-    billedBySuffix: 'for Nous Portal inference, not by OLYQA. Nous credits are external provider credits and are never OLYQA credits.',
+    billedBySuffix:
+      'for Nous Portal inference, not by OLYQA. Nous credits are external provider credits and are never OLYQA credits.',
     loadingMemoryProvider: 'Loading memory provider settings…',
     toggleThinking: 'Toggle thinking',
     directResponseModel: 'Direct response model',
@@ -4111,7 +4121,8 @@ export const en: Translations = {
     moaPresets: 'MoA presets',
     timelineScrubber: 'Timeline scrubber',
     agentsBuiltInTitle: 'Built-in catalog entries',
-    agentsBuiltInBody: 'are reference specifications from the prototype catalog, not verified local host installations.',
+    agentsBuiltInBody:
+      'are reference specifications from the prototype catalog, not verified local host installations.',
     agentsCustomTitle: 'Custom agent registration',
     agentsCustomBody: 'saves adapter metadata locally to workspace preferences',
     agentsCustomTail: 'it does not create an executable process or register a tool with the OLYQA backend.',
@@ -4140,7 +4151,8 @@ export const en: Translations = {
     restoreCheckpointShort: 'Restore',
     splitPrompt: (title: string) => `Split this task into smaller subtasks and update your todo list: ${title}`,
     chatUnavailable: 'Could not open the chat composer. Ask the agent in chat instead.',
-    fixPrompt: (path: string, hunk: string, comment: string) => `Fix this review comment in ${path} (hunk ${hunk}): ${comment}`,
+    fixPrompt: (path: string, hunk: string, comment: string) =>
+      `Fix this review comment in ${path} (hunk ${hunk}): ${comment}`,
     deleteTask: 'Delete task',
     removedFromTodos: 'Removed from your local task list',
     unknownStep: 'Unknown step',
@@ -4160,8 +4172,10 @@ export const en: Translations = {
     hatchingProgress: 'Hatching progress',
     moreActions: 'More actions',
     closeDialog: 'Close dialog',
-    hunksRejected: (count: number) => `${count} hunk${count === 1 ? '' : 's'} marked as rejected — review verdict saved locally`,
-    reviewVerdict: (accepted: number, total: number, rejected: number) => `Review verdict: ${accepted}/${total} hunks accepted · ${rejected} rejected`,
+    hunksRejected: (count: number) =>
+      `${count} hunk${count === 1 ? '' : 's'} marked as rejected — review verdict saved locally`,
+    reviewVerdict: (accepted: number, total: number, rejected: number) =>
+      `Review verdict: ${accepted}/${total} hunks accepted · ${rejected} rejected`,
     acceptHunks: (accepted: number, total: number) => `Accept ${accepted}/${total} hunks`,
     embedTitle: (name: string) => `${name} embed`
   },
@@ -4188,7 +4202,8 @@ export const en: Translations = {
     stepOf: (n: number, total: number) => `Step ${n} of ${total}`
   },
   aroPrivacy: {
-    uploadsClosed: 'Usage sharing and diagnostics upload are turned off in this build. Nothing leaves your machine; logs stay local and can still be copied or opened.'
+    uploadsClosed:
+      'Usage sharing and diagnostics upload are turned off in this build. Nothing leaves your machine; logs stay local and can still be copied or opened.'
   },
   aroTour: {
     composerTitle: 'Ask anything here',
@@ -4203,9 +4218,11 @@ export const en: Translations = {
     title: 'What should we build?',
     greeting: (name: string) => (name ? `What's up next, ${name}?` : "What's up next?"),
     startTitle: 'Start with a project',
-    startBody: 'OLYQA works inside a folder on this computer or a Git repository. Pick one, then describe what you want done.',
+    startBody:
+      'OLYQA works inside a folder on this computer or a Git repository. Pick one, then describe what you want done.',
     openFolder: 'Open a folder',
-    openFolderBody: 'A project already on this computer. Git is optional; OLYQA can set it up so every change can be undone.',
+    openFolderBody:
+      'A project already on this computer. Git is optional; OLYQA can set it up so every change can be undone.',
     cloneRepo: 'Clone a Git repository',
     cloneRepoBody: 'From GitHub, GitLab or any Git URL. Each task can run in its own worktree.',
     waitingOnYou: 'Waiting on you',
@@ -4227,7 +4244,8 @@ export const en: Translations = {
     },
     nav: 'Autopilot',
     leadTitle: 'Autopilot',
-    leadIntro: 'You talk to one lead here. It answers questions itself and opens a thread for each piece of work, each in its own worktree.',
+    leadIntro:
+      'You talk to one lead here. It answers questions itself and opens a thread for each piece of work, each in its own worktree.',
     leadPlaceholder: 'Ask for something bigger than one change…',
     projects: {
       title: 'Autopilot',
@@ -4260,13 +4278,15 @@ export const en: Translations = {
       openFailed: 'Could not open the project'
     },
     setupTitle: 'Set up Autopilot',
-    setupText: 'Autopilot lets this chat split work into threads. Each thread runs on its own branch and checks back here when it needs you.',
+    setupText:
+      'Autopilot lets this chat split work into threads. Each thread runs on its own branch and checks back here when it needs you.',
     enable: 'Turn on Autopilot',
     enabling: 'Turning on…',
     enableFailed: 'Could not turn on Autopilot',
     loadFailed: 'Could not load threads. Is the gateway running?',
     emptyTitle: 'No threads yet',
-    emptyText: 'Ask the lead chat for something bigger than one change. It will start a thread for each piece and list them here.',
+    emptyText:
+      'Ask the lead chat for something bigger than one change. It will start a thread for each piece and list them here.',
     groups: { review: 'Ready for review', waiting: 'Waiting on you', working: 'Working', resolved: 'Resolved' },
     progress: (done: number, total: number) => `${done}/${total}`,
     link: { starting: (title: string) => `↳ Starting a thread: ${title}` },
@@ -5022,7 +5042,8 @@ export const en: Translations = {
 
   updates: {
     discontinuedTitle: 'This build of OLYQA is no longer supported',
-    discontinuedBody: 'This build of OLYQA is no longer supported and may break — uninstall it. Your data stays on disk.',
+    discontinuedBody:
+      'This build of OLYQA is no longer supported and may break — uninstall it. Your data stays on disk.',
     channels: { stable: 'Stable', canary: 'Canary' },
     bundleSwapPending: 'Restart to finish the update',
     bundleSwapPendingDesc:
@@ -5207,7 +5228,8 @@ export const en: Translations = {
     installTo: 'Will install to',
     retryAfterRun: 'I’ve run it -- retry',
     setupChoiceTitle: 'Set up OLYQA on this computer',
-    setupChoiceDesc: 'OLYQA works in your project folders right here. Setup downloads what it needs once and takes a few minutes.',
+    setupChoiceDesc:
+      'OLYQA works in your project folders right here. Setup downloads what it needs once and takes a few minutes.',
     setupChoiceDescLocal: 'OLYQA is already on this computer. Start it with one click.',
     connectElsewhere: 'Connect to OLYQA on another machine',
     connectExistingTitle: 'Connect to existing OLYQA',
@@ -5339,13 +5361,15 @@ export const en: Translations = {
     welcomeLocal: 'Run on this computer',
     welcomeCloud: 'Use a cloud account',
     welcomeApiKey: 'Paste an API key',
-    signInDesc: 'Sign in with a plan you already have, or bring a key. OLYQA runs on this computer and talks to your model provider directly.',
+    signInDesc:
+      'Sign in with a plan you already have, or bring a key. OLYQA runs on this computer and talks to your model provider directly.',
     planRows: {
       anthropic: { title: 'Continue with Claude', description: 'Pro or Max plan · opens your browser' },
       'openai-codex': { title: 'Continue with ChatGPT', description: 'Plus or Pro plan · opens your browser' }
     },
     moreProviders: 'More providers',
-    moreProvidersDesc: 'Nous Portal, OpenRouter free models, Copilot, Grok, Kimi, Qwen and more. Add others later in Settings.',
+    moreProvidersDesc:
+      'Nous Portal, OpenRouter free models, Copilot, Grok, Kimi, Qwen and more. Add others later in Settings.',
     projectTitle: 'Pick a project',
     projectDesc: 'OLYQA works inside one folder at a time and asks before it changes files.',
     projectOpenFolder: 'Open folder…',
@@ -5838,16 +5862,16 @@ export const en: Translations = {
       address: 'Address',
       addressPlaceholder: 'Enter address',
       blankPageBody: 'Type an address above to browse, or ask OLYQA to open a page.',
-      browserOptions: "Browser options",
-      showFullUrl: "Show full URL",
-      showFullUrlDescription: "Include the path, query, and fragment in the address bar",
+      browserOptions: 'Browser options',
+      showFullUrl: 'Show full URL',
+      showFullUrlDescription: 'Include the path, query, and fragment in the address bar',
       settings: 'Browser settings',
-      pageZoom: "Page zoom",
-      devicePreview: "Device preview",
-      capturePage: "Save page screenshot",
-      fullWidth: "Full width",
-      mobileViewport: "Mobile",
-      tabletViewport: "Tablet",
+      pageZoom: 'Page zoom',
+      devicePreview: 'Device preview',
+      capturePage: 'Save page screenshot',
+      fullWidth: 'Full width',
+      mobileViewport: 'Mobile',
+      tabletViewport: 'Tablet',
       finishedRestarting: message => `OLYQA finished restarting the preview server${message ? `: ${message}` : ''}`,
       failedRestarting: message => `Server restart failed: ${message}`,
       unknownError: 'unknown error',

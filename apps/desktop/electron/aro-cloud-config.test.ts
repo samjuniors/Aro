@@ -60,13 +60,17 @@ describe('OLYQA Cloud client config', () => {
     expect(resolveAroCloudConfig(configured, hostile, { allowEnvOverrides: false })).toEqual(
       resolveAroCloudConfig(configured, {})
     )
-    expect(resolveAroCloudConfig({ ...configured, gatewayUrl: '' }, hostile, { allowEnvOverrides: false }).gatewayUrl)
-      .toBeUndefined()
+    expect(
+      resolveAroCloudConfig({ ...configured, gatewayUrl: '' }, hostile, { allowEnvOverrides: false }).gatewayUrl
+    ).toBeUndefined()
   })
 
   it('dev runs layer a gitignored .env.local under the real environment, without touching process.env', () => {
     const appRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aro-dev-env-'))
-    fs.writeFileSync(path.join(appRoot, '.env.local'), 'ARO_CLOUD_GATEWAY_URL=http://127.0.0.1:8787\nARO_FIREBASE_API_KEY=from-file\n')
+    fs.writeFileSync(
+      path.join(appRoot, '.env.local'),
+      'ARO_CLOUD_GATEWAY_URL=http://127.0.0.1:8787\nARO_FIREBASE_API_KEY=from-file\n'
+    )
 
     try {
       const env = devEnvironment(appRoot, { ARO_FIREBASE_API_KEY: 'from-shell' })

@@ -87,7 +87,9 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
 
   useEffect(() => {
     if (gateway) {
-      void syncApprovalModeForProfile((method, params) => gateway.request(method, params), profile).catch(() => undefined)
+      void syncApprovalModeForProfile((method, params) => gateway.request(method, params), profile).catch(
+        () => undefined
+      )
     }
   }, [gateway, profile])
 
@@ -166,14 +168,14 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
     },
     ...(localModelsAvailable
       ? [
-        {
-          label: t.settings.nav.providerLocalModels,
-          description: 'Configure local models available on this device.',
-          icon: Cpu,
-          view: 'providers' as SettingsView,
-          page: 'local'
-        }
-      ]
+          {
+            label: t.settings.nav.providerLocalModels,
+            description: 'Configure local models available on this device.',
+            icon: Cpu,
+            view: 'providers' as SettingsView,
+            page: 'local'
+          }
+        ]
       : []),
     {
       label: t.settings.sections.advanced,
@@ -194,9 +196,7 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
   return (
     <SettingsContent>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-(--ui-text-secondary)">
-          Manage your workspace, preferences, and connections.
-        </p>
+        <p className="text-(--ui-text-secondary)">Manage your workspace, preferences, and connections.</p>
         <MinimalThemeModeToggle />
       </div>
 

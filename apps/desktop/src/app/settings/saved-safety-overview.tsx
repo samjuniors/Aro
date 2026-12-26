@@ -19,6 +19,7 @@ interface PolicyLine {
  */
 export function summarizeSavedAroSafety(config: HermesConfigRecord): PolicyLine[] {
   const rawMode = getNested(config, 'approvals.mode')
+
   const approval =
     rawMode === 'manual'
       ? 'Manual confirmation configured'
@@ -30,6 +31,7 @@ export function summarizeSavedAroSafety(config: HermesConfigRecord): PolicyLine[
 
   const describeBoolean = (path: string, yes: string, no: string) => {
     const raw = getNested(config, path)
+
     return raw === true ? yes : raw === false ? no : 'Not specified in this profile'
   }
 
@@ -63,9 +65,8 @@ export function AroSavedSafetyOverview({ config }: { config: HermesConfigRecord 
       <div className="space-y-1">
         <h3 className="text-sm font-semibold text-foreground">{t.aroUi.savedSecurity}</h3>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Values recorded in the selected configuration profile. Runtime policy,
-          managed restrictions and tool-specific approvals may be different.
-          These are not a live security verdict.
+          Values recorded in the selected configuration profile. Runtime policy, managed restrictions and tool-specific
+          approvals may be different. These are not a live security verdict.
         </p>
       </div>
       <dl className="grid gap-3 sm:grid-cols-3">

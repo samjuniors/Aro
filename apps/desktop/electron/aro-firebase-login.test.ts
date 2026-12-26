@@ -12,6 +12,7 @@ function createFakeJwt(claims: Record<string, any>): string {
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url')
   const payload = Buffer.from(JSON.stringify(claims)).toString('base64url')
   const sig = Buffer.from('fakesig123').toString('base64url')
+
   return `${header}.${payload}.${sig}`
 }
 
@@ -30,11 +31,15 @@ function makeFakeServerFactory(port = 48999) {
       state.listening = true
       cb()
     }
+
     server.address = () => ({ address: '127.0.0.1', family: 'IPv4', port })
+
     server.close = () => {
       state.closed = true
     }
+
     state.server = server
+
     return server
   }
 
@@ -64,6 +69,7 @@ describe('aro-firebase-login', () => {
     const postReq: any = { method: 'POST', url: '/callback' }
     let postResStatus = 0
     let postResBody = ''
+
     const postRes: any = {
       writeHead: (status: number) => {
         postResStatus = status
@@ -123,6 +129,7 @@ describe('aro-firebase-login', () => {
           json: async () => ({ id_token: 'google_id_99', access_token: 'google_at_99' })
         }
       }
+
       if (url.includes('identitytoolkit.googleapis.com/v1/accounts:signInWithIdp')) {
         return {
           ok: true,
@@ -136,6 +143,7 @@ describe('aro-firebase-login', () => {
           })
         }
       }
+
       throw new Error(`Unexpected url: ${url}`)
     }
 
@@ -171,8 +179,10 @@ describe('aro-firebase-login', () => {
       method: 'GET',
       url: `/callback?code=test_auth_code&state=${extractedState}`
     }
+
     let resStatus = 0
     let resBody = ''
+
     const getRes: any = {
       writeHead: (status: number) => {
         resStatus = status
@@ -232,8 +242,10 @@ describe('aro-firebase-login', () => {
       method: 'GET',
       url: `/callback?code=bad_code&state=${extractedState}`
     }
+
     let resStatus = 0
     let resBody = ''
+
     const getRes: any = {
       writeHead: (status: number) => {
         resStatus = status

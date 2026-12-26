@@ -22,7 +22,12 @@ import {
 } from './aro-runtime-adapter'
 import type { AroRuntimeDiagnostics, AroWorkerState } from './aro-runtime-types'
 import { stopBackendChild, waitForBackendExit } from './backend-child'
-import { answerProviderKeyRequest, isProviderKeyPipeId, PROVIDER_KEY_PIPE_ARG, PROVIDER_KEY_PIPE_METHOD } from './provider-key-pipe'
+import {
+  answerProviderKeyRequest,
+  isProviderKeyPipeId,
+  PROVIDER_KEY_PIPE_ARG,
+  PROVIDER_KEY_PIPE_METHOD
+} from './provider-key-pipe'
 import { hiddenWindowsChildOptions } from './windows-child-options'
 
 export type { AroRuntimeDiagnostics, AroWorkerState }
@@ -415,17 +420,21 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         session_id?: unknown
         seq?: unknown
       }
+
       const eventType = typeof params.type === 'string' ? params.type : ''
+
       const payload =
         params.payload && typeof params.payload === 'object' && !Array.isArray(params.payload)
           ? (params.payload as Record<string, unknown>)
           : {}
+
       const rawSessionId =
         typeof params.session_id === 'string'
           ? params.session_id
           : typeof payload.session_id === 'string'
             ? (payload.session_id as string)
             : undefined
+
       const rawSeq = typeof params.seq === 'number' ? params.seq : undefined
 
       if (eventType === 'gateway.ready') {
@@ -519,17 +528,21 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         reply(
           token
             ? { result: { id_token: token.idToken, gateway_origin: token.gatewayOrigin } }
-            : { error: { code: 4401, message: `Sign in to OLYQA Cloud for profile "${worker.profile}" to use this model.` } }
+            : {
+                error: {
+                  code: 4401,
+                  message: `Sign in to OLYQA Cloud for profile "${worker.profile}" to use this model.`
+                }
+              }
         )
       )
       .catch(() => reply({ error: { code: 5001, message: 'Could not refresh the OLYQA Cloud sign-in.' } }))
   }
 
   function handleUnexpectedExit(worker: ManagedWorker, code: number | null, signal: NodeJS.Signals | null) {
-    const reason =
-      signal
-        ? `OLYQA agent worker (${worker.profile}) terminated by signal ${signal}`
-        : `OLYQA agent worker (${worker.profile}) exited unexpectedly with code ${code ?? 'unknown'}`
+    const reason = signal
+      ? `OLYQA agent worker (${worker.profile}) terminated by signal ${signal}`
+      : `OLYQA agent worker (${worker.profile}) exited unexpectedly with code ${code ?? 'unknown'}`
 
     worker.child = null
     worker.lastExitCode = code
@@ -576,7 +589,9 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
 
         if (!worker.stopping) {
           void startWorker(worker).catch(err => {
-            log(`auto-restart failed for profile=${worker.profile}: ${err instanceof Error ? err.message : String(err)}`)
+            log(
+              `auto-restart failed for profile=${worker.profile}: ${err instanceof Error ? err.message : String(err)}`
+            )
           })
         }
       }, delay)
@@ -603,10 +618,12 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
     }
 
     if (worker.stopPromise) {
-      return Promise.reject(new AroRuntimeWorkerError(
-        'Cannot start a worker while its stop operation is still in progress.',
-        'ARO_WORKER_STOP_IN_PROGRESS'
-      ))
+      return Promise.reject(
+        new AroRuntimeWorkerError(
+          'Cannot start a worker while its stop operation is still in progress.',
+          'ARO_WORKER_STOP_IN_PROGRESS'
+        )
+      )
     }
 
     if (worker.state === 'ready' && worker.child && !worker.child.killed) {
@@ -617,12 +634,13 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
       return worker.startPromise
     }
 
-    if (worker.stopping && worker.child &&
-        worker.child.exitCode === null && worker.child.signalCode === null) {
-      return Promise.reject(new AroRuntimeWorkerError(
-        'Cannot start a replacement while the previous worker is still running after an unverified shutdown.',
-        'ARO_WORKER_STOP_FAILED'
-      ))
+    if (worker.stopping && worker.child && worker.child.exitCode === null && worker.child.signalCode === null) {
+      return Promise.reject(
+        new AroRuntimeWorkerError(
+          'Cannot start a replacement while the previous worker is still running after an unverified shutdown.',
+          'ARO_WORKER_STOP_FAILED'
+        )
+      )
     }
 
     worker.stopping = false
@@ -681,9 +699,9 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
           let child: ChildProcess
 
           try {
-            const args = spec.readProviderKey && process.platform === 'win32'
-              ? [...plan.args, PROVIDER_KEY_PIPE_ARG]
-              : plan.args
+            const args =
+              spec.readProviderKey && process.platform === 'win32' ? [...plan.args, PROVIDER_KEY_PIPE_ARG] : plan.args
+
             child = spawnChild(plan.command, args, {
               cwd: spec.cwd,
               env: plan.env,
@@ -696,6 +714,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
               `Failed to spawn OLYQA agent worker: ${err instanceof Error ? err.message : String(err)}`,
               'ARO_WORKER_SPAWN_FAILED'
             )
+
             worker.resolveReady = null
             worker.rejectReady = null
             worker.startPromise = null
@@ -714,11 +733,13 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
 
           worker.readyTimer = setTimeout(() => {
             worker.readyTimer = null
+
             const timeoutErr = new AroRuntimeWorkerError(
               `OLYQA agent worker (${worker.profile}) did not emit gateway.ready within ${readyTimeoutMs}ms`,
               'ARO_WORKER_READY_TIMEOUT',
               { stderr: worker.stderrLines.slice(-10) }
             )
+
             worker.stopping = true
             terminateChildTree(child)
             worker.child = null
@@ -742,6 +763,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
                 `OLYQA agent worker (${worker.profile}) exceeded stdout buffer limit (${maxStdoutBufferBytes} bytes).`,
                 'ARO_STDOUT_BUFFER_OVERFLOW'
               )
+
               worker.stdoutBuffer = ''
               worker.stopping = true
               clearTimers(worker)
@@ -775,13 +797,22 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
 
                   if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
                     const frame = parsed as Record<string, unknown>
+
                     if (frame.method === PROVIDER_KEY_PIPE_METHOD || isProviderKeyPipeId(frame.id)) {
                       const stdin = child.stdin
+
                       // This closure belongs to the exact child that emitted the request, not a successor.
-                      if (process.platform === 'win32' && spec.readProviderKey && worker.child === child &&
-                          worker.state === 'ready' && !worker.stopping && stdin?.writable &&
-                          stdin.writableLength < 64 * 1024) {
+                      if (
+                        process.platform === 'win32' &&
+                        spec.readProviderKey &&
+                        worker.child === child &&
+                        worker.state === 'ready' &&
+                        !worker.stopping &&
+                        stdin?.writable &&
+                        stdin.writableLength < 64 * 1024
+                      ) {
                         const reply = answerProviderKeyRequest(frame, spec.readProviderKey)
+
                         if (reply) {
                           try {
                             stdin.write(`${JSON.stringify(reply)}\n`)
@@ -818,6 +849,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
               `OLYQA agent worker process error: ${err.message}`,
               'ARO_WORKER_PROCESS_ERROR'
             )
+
             worker.child = null
             clearTimers(worker)
             rejectAllPending(worker, procErr)
@@ -962,11 +994,13 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
     })
 
     worker.stopPromise = stopPromise
-    void stopPromise.finally(() => {
-      if (worker.stopPromise === stopPromise) {
-        worker.stopPromise = null
-      }
-    }).catch(() => undefined)
+    void stopPromise
+      .finally(() => {
+        if (worker.stopPromise === stopPromise) {
+          worker.stopPromise = null
+        }
+      })
+      .catch(() => undefined)
 
     return stopPromise
   }
@@ -1013,6 +1047,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
       if (method === PROVIDER_KEY_PIPE_METHOD) {
         throw new AroRuntimeWorkerError('This method is private to the owned worker.', 'ARO_INVALID_REQUEST')
       }
+
       const worker = getOrCreateWorker(opts?.profile)
 
       if (worker.state !== 'ready' || !worker.child) {
@@ -1021,6 +1056,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
 
       const id = worker.nextId++
       const rawTimeout = opts?.timeoutMs
+
       const timeoutMs =
         typeof rawTimeout === 'number' && Number.isFinite(rawTimeout) && rawTimeout > 0
           ? Math.min(Math.max(Math.floor(rawTimeout), MIN_REQUEST_TIMEOUT_MS), MAX_TIMER_MS)
@@ -1030,10 +1066,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         const timer = setTimeout(() => {
           worker.pending.delete(id)
           reject(
-            new AroRuntimeWorkerError(
-              `OLYQA runtime RPC '${method}' timed out after ${timeoutMs}ms`,
-              'ARO_RPC_TIMEOUT'
-            )
+            new AroRuntimeWorkerError(`OLYQA runtime RPC '${method}' timed out after ${timeoutMs}ms`, 'ARO_RPC_TIMEOUT')
           )
         }, timeoutMs)
 
@@ -1062,6 +1095,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
       if (isProviderKeyPipeId(id)) {
         return false
       }
+
       const worker = getOrCreateWorker(profile)
 
       if (!worker.child) {

@@ -9,7 +9,12 @@ import { PrChecksChip } from './pr-checks-chip'
 const pr = { branch: 'b', draft: false, number: 7, state: 'open', title: 'Fix it', url: 'https://example.test/pr/7' }
 
 const answer = (...buckets: string[]): HermesPrChecks => ({
-  checks: buckets.map(bucket => ({ bucket, name: `${bucket} job`, url: `https://example.test/${bucket}`, workflow: 'CI' })),
+  checks: buckets.map(bucket => ({
+    bucket,
+    name: `${bucket} job`,
+    url: `https://example.test/${bucket}`,
+    workflow: 'CI'
+  })),
   pr
 })
 

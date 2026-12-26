@@ -12,6 +12,7 @@ const withRuntime = (
   isProfileRemote?: (profile?: string) => boolean
 ) => {
   const start = vi.fn().mockResolvedValue({ state, lastError })
+
   const getConnection = vi.fn().mockResolvedValue({ mode: 'local', url: '', token: '', profile: 'default' })
 
   ;(window as any).hermesDesktop = {

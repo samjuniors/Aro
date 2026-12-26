@@ -289,9 +289,7 @@ export function LocalModelsBrowseSection(): ReactElement {
                           <>
                             <ProgressBar paused={dJob.status === 'paused'} percent={dJob.percent} />
 
-                            <span className="text-aro-xs text-muted-foreground">
-                              {downloadStatusText(dJob, copy)}
-                            </span>
+                            <span className="text-aro-xs text-muted-foreground">{downloadStatusText(dJob, copy)}</span>
 
                             <LocalModelDownloadActions job={dJob} owner={owner} />
                           </>

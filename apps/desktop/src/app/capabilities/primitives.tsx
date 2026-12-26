@@ -25,9 +25,7 @@ export function DetailHeader({
         <h3 className="min-w-0 truncate text-sm font-semibold">{title}</h3>
         {pills}
       </div>
-      <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-        {description}
-      </p>
+      <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{description}</p>
     </header>
   )
 }

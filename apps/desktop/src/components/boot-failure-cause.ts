@@ -46,7 +46,8 @@ export const DEFAULT_CAUSE_RESOLUTIONS: Record<LocalBootCause, CauseResolution> 
   },
   antivirusQuarantine: {
     headline: 'Antivirus software quarantined or blocked an application component.',
-    nextAction: 'Restore the quarantined file in your antivirus settings or add an exception for OLYQA, then click Retry.'
+    nextAction:
+      'Restore the quarantined file in your antivirus settings or add an exception for OLYQA, then click Retry.'
   },
   corruptedState: {
     headline: 'Application state or database file is corrupted.',
@@ -96,8 +97,14 @@ const CAUSE_PATTERNS: readonly [LocalBootCause, RegExp][] = [
   ['ipcBridge', /error invoking remote method/i],
   ['brokenVenv', /broken virtual environment|pyvenv\.cfg|uv trampoline failed|entity not found \(os error 2\)/i],
   ['windowsStoreAlias', /9009|microsoft store|manage app execution aliases/i],
-  ['antivirusQuarantine', /quarantine|threat detected|blocked by administrator|operation did not complete successfully because the file contains a virus/i],
-  ['corruptedState', /database disk image is malformed|sqlite3\.DatabaseError|corrupt|database is locked|file is not a database/i],
+  [
+    'antivirusQuarantine',
+    /quarantine|threat detected|blocked by administrator|operation did not complete successfully because the file contains a virus/i
+  ],
+  [
+    'corruptedState',
+    /database disk image is malformed|sqlite3\.DatabaseError|corrupt|database is locked|file is not a database/i
+  ],
   ['crashLoop', /crash loop|crashed repeatedly|restarting too quickly|exited repeatedly|restart count exceeded/i],
   ['diskFull', /no space left on device|database or disk is full|\bENOSPC\b|disk full/i],
   ['permission', /permission denied|\bEACCES\b|\bEPERM\b|read-only file system|\bEROFS\b|operation not permitted/i],

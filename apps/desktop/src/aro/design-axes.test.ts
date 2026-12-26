@@ -1,6 +1,19 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { applyDesignAxes, DESIGN_AXIS_KEYS, getAmbientStarsEnabled, getDensity, getMergeStrategy, getMotion, getVoiceOrbVisible, setAmbientStarsEnabled, setDensity, setMergeStrategy, setMotion, setVoiceOrbVisible } from './design-axes'
+import {
+  applyDesignAxes,
+  DESIGN_AXIS_KEYS,
+  getAmbientStarsEnabled,
+  getDensity,
+  getMergeStrategy,
+  getMotion,
+  getVoiceOrbVisible,
+  setAmbientStarsEnabled,
+  setDensity,
+  setMergeStrategy,
+  setMotion,
+  setVoiceOrbVisible
+} from './design-axes'
 
 describe('Codex layout and independent appearance preferences', () => {
   beforeEach(() => window.localStorage.clear())

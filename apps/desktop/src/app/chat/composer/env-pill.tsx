@@ -2,7 +2,13 @@ import { useStore } from '@nanostores/react'
 import { useEffect, useState } from 'react'
 
 import { IconCheck, IconChevronDown, IconGit, IconLaptop, IconPlus } from '@/aro/Icons'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { samePath } from '@/lib/same-path'
@@ -31,7 +37,9 @@ export function EnvPill({
   const worktrees = useStore($worktrees)
 
   useEffect(() => {
-    if (!cwd) {return}
+    if (!cwd) {
+      return
+    }
     const unregister = registerRepoStatusCwd(cwd)
 
     return () => {
@@ -61,7 +69,15 @@ export function EnvPill({
 
   return (
     <DropdownMenu onOpenChange={setOpen} open={open}>
-      <Tip label={hasGit ? (isWorktree ? `Active worktree (${currentBranch})` : `Local repo (${currentBranch})`) : 'Environment: Local'}>
+      <Tip
+        label={
+          hasGit
+            ? isWorktree
+              ? `Active worktree (${currentBranch})`
+              : `Local repo (${currentBranch})`
+            : 'Environment: Local'
+        }
+      >
         <DropdownMenuTrigger asChild>
           <button
             aria-label={`Environment: ${label}`}
@@ -87,9 +103,7 @@ export function EnvPill({
         </DropdownMenuTrigger>
       </Tip>
       <DropdownMenuContent align="end" className="w-[240px] p-1.5">
-        <div className="px-2 py-1 text-aro-xs font-medium text-aro-ink-3">
-          Environment & Worktrees
-        </div>
+        <div className="px-2 py-1 text-aro-xs font-medium text-aro-ink-3">Environment & Worktrees</div>
 
         <DropdownMenuItem
           className={cn(
@@ -104,7 +118,9 @@ export function EnvPill({
         >
           <IconLaptop className="shrink-0 text-aro-ink-3" size={14} />
           <div className="min-w-0 flex-1 truncate">{t.aroShell.localWorkingTree}</div>
-          {isWorktree && mainTree?.branch ? <span className="max-w-[90px] truncate text-aro-ink-4">{mainTree.branch}</span> : null}
+          {isWorktree && mainTree?.branch ? (
+            <span className="max-w-[90px] truncate text-aro-ink-4">{mainTree.branch}</span>
+          ) : null}
           {!isWorktree && <IconCheck className="shrink-0 text-aro-ink-2" size={14} />}
         </DropdownMenuItem>
 

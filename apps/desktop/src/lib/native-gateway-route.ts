@@ -5,7 +5,11 @@
 // and test mocks of '@/hermes' do not have to supply it.
 
 /** Sends one JSON-RPC call to a native (direct-stdio) profile worker. */
-export type NativeGatewayRequest = <T>(method: string, params: Record<string, unknown>, timeoutMs?: number) => Promise<T>
+export type NativeGatewayRequest = <T>(
+  method: string,
+  params: Record<string, unknown>,
+  timeoutMs?: number
+) => Promise<T>
 
 type Resolver = (gateway: object) => NativeGatewayRequest | null
 

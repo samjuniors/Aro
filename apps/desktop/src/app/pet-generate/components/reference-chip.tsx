@@ -24,7 +24,9 @@ export function ReferenceChip({ name, onRemove, src }: ReferenceChipProps) {
         <img alt={name} className="size-4 rounded-control object-cover" src={src} />
       </button>
 
-      <span className="max-w-40 truncate text-aro-xs font-medium text-(--ui-text-secondary)">{name || 'Reference'}</span>
+      <span className="max-w-40 truncate text-aro-xs font-medium text-(--ui-text-secondary)">
+        {name || 'Reference'}
+      </span>
       <button
         aria-label={t.aroUi.removeReference}
         className="text-(--ui-text-tertiary) transition not-hover:opacity-50"

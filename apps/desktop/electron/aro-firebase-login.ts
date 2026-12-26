@@ -85,6 +85,7 @@ export async function runAroFirebaseLogin(
           res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
           res.end(ERROR_HTML)
           fail(new Error(`Google authorization rejected: ${redactAuthSecrets(error)}`))
+
           return
         }
 
@@ -92,6 +93,7 @@ export async function runAroFirebaseLogin(
           res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
           res.end(ERROR_HTML)
           fail(new Error('State mismatch in Google OAuth callback'))
+
           return
         }
 
@@ -99,25 +101,34 @@ export async function runAroFirebaseLogin(
           if (!config.googleClientId) {
             throw new Error('Missing Google Client ID for code exchange')
           }
+
           if (!config.apiKey) {
             throw new Error('Missing Firebase API key for ID token exchange')
           }
 
           log('[aro-auth] Exchanging authorization code with Google token endpoint...')
-          const googleTokens = await exchangeGoogleCodeForTokens({
-            code,
-            verifier,
-            clientId: config.googleClientId,
-            clientSecret: config.googleClientSecret,
-            redirectUri
-          }, fetcher)
+
+          const googleTokens = await exchangeGoogleCodeForTokens(
+            {
+              code,
+              verifier,
+              clientId: config.googleClientId,
+              clientSecret: config.googleClientSecret,
+              redirectUri
+            },
+            fetcher
+          )
 
           log('[aro-auth] Exchanging Google credential for Firebase ID token...')
-          const session = await exchangeGoogleCredentialForFirebaseSession({
-            googleIdToken: googleTokens.id_token,
-            apiKey: config.apiKey,
-            expectedProjectId: config.projectId
-          }, fetcher)
+
+          const session = await exchangeGoogleCredentialForFirebaseSession(
+            {
+              googleIdToken: googleTokens.id_token,
+              apiKey: config.apiKey,
+              expectedProjectId: config.projectId
+            },
+            fetcher
+          )
 
           if (deps.onSessionAcquired) {
             log('[aro-auth] Persisting session to secure encrypted storage...')
@@ -135,6 +146,7 @@ export async function runAroFirebaseLogin(
         } catch (err: any) {
           const cleanErr = redactAuthSecrets(err instanceof Error ? err.message : String(err))
           log(`[aro-auth] Authentication exchange or storage failed: ${cleanErr}`)
+
           try {
             res.writeHead(500, {
               'Content-Type': 'text/html; charset=utf-8',
@@ -144,8 +156,10 @@ export async function runAroFirebaseLogin(
           } catch {
             // response already ended
           }
+
           fail(new Error(cleanErr))
         }
+
         return
       }
 
@@ -155,8 +169,13 @@ export async function runAroFirebaseLogin(
           'Content-Type': 'application/json',
           'Cache-Control': 'no-store'
         })
-        res.end(JSON.stringify({ error: { message: 'Web SDK POST callback is disabled. Use native RFC 8252 Google OAuth PKCE flow.' } }))
+        res.end(
+          JSON.stringify({
+            error: { message: 'Web SDK POST callback is disabled. Use native RFC 8252 Google OAuth PKCE flow.' }
+          })
+        )
         fail(new Error('Web SDK POST callback is disabled. Use native Google OAuth PKCE flow.'))
+
         return
       }
 
@@ -168,10 +187,11 @@ export async function runAroFirebaseLogin(
         })
         res.end(
           '<!doctype html><meta charset="utf-8"><title>OLYQA Sign-In</title>' +
-          '<body style="font:15px system-ui;background:#0d0f12;color:#e6edf3;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center">' +
-          '<div><h2 style="color:#58a6ff;margin-bottom:0.5rem">OLYQA Sign-In</h2>' +
-          '<p style="color:#8b949e">Please complete authentication in your Google account browser window.</p></div></body>'
+            '<body style="font:15px system-ui;background:#0d0f12;color:#e6edf3;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center">' +
+            '<div><h2 style="color:#58a6ff;margin-bottom:0.5rem">OLYQA Sign-In</h2>' +
+            '<p style="color:#8b949e">Please complete authentication in your Google account browser window.</p></div></body>'
         )
+
         return
       }
 
@@ -185,6 +205,7 @@ export async function runAroFirebaseLogin(
         clearTimeout(timer)
         timer = null
       }
+
       try {
         server.close()
       } catch {
@@ -193,14 +214,18 @@ export async function runAroFirebaseLogin(
     }
 
     const fail = (error: Error) => {
-      if (settled) {return}
+      if (settled) {
+        return
+      }
       settled = true
       cleanup()
       reject(error)
     }
 
     const finishWith = (session: AroAccountSession) => {
-      if (settled) {return}
+      if (settled) {
+        return
+      }
       settled = true
       cleanup()
       resolve(session)
@@ -211,8 +236,10 @@ export async function runAroFirebaseLogin(
     // Bind strictly to loopback interface on an ephemeral port
     server.listen(0, '127.0.0.1', () => {
       const addr = server.address() as AddressInfo | null
+
       if (!addr || typeof addr === 'string') {
         fail(new Error('Failed to bind loopback listener for OLYQA Firebase login'))
+
         return
       }
 
@@ -225,6 +252,7 @@ export async function runAroFirebaseLogin(
 
       if (!config.googleClientId) {
         fail(new Error('Google Client ID is required for native OAuth login'))
+
         return
       }
 

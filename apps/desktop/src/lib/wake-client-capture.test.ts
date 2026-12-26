@@ -57,7 +57,10 @@ class FakeAudioWorkletNode {
   connect = vi.fn()
   disconnect = vi.fn()
 
-  constructor(public context: unknown, public name: string) {
+  constructor(
+    public context: unknown,
+    public name: string
+  ) {
     workletInstances.push(this)
   }
 

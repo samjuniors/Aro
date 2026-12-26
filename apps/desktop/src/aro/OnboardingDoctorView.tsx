@@ -155,7 +155,9 @@ export function AroDoctorPage() {
                 <p className="text-aro-sm leading-5 text-aro-ink">{labelFor(check)}</p>
                 <p className="truncate text-aro-xs leading-4 text-aro-ink-3">{detailFor(check)}</p>
               </div>
-              <span className={cn('shrink-0 text-aro-xs', check.state === 'warn' ? 'text-aro-amber' : 'text-aro-ink-4')}>
+              <span
+                className={cn('shrink-0 text-aro-xs', check.state === 'warn' ? 'text-aro-amber' : 'text-aro-ink-4')}
+              >
                 {statusFor(check)}
               </span>
             </div>

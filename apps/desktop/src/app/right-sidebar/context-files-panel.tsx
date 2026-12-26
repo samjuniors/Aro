@@ -45,7 +45,9 @@ export function ContextFilesPanel({ files }: { files: readonly ContextFileSource
               return (
                 <li className="flex flex-col gap-0.5" data-status={file.status} key={file.path} title={file.path}>
                   <span className="flex items-center gap-1.5">
-                    <i className={cn('size-[5px] shrink-0 rounded-full', toneDot[STATUS_TONE[file.status] ?? 'neutral'])} />
+                    <i
+                      className={cn('size-[5px] shrink-0 rounded-full', toneDot[STATUS_TONE[file.status] ?? 'neutral'])}
+                    />
                     <span className={cn('truncate text-aro-xs', file.loaded ? 'text-aro-ink-2' : 'text-aro-ink-4')}>
                       {file.label}
                     </span>

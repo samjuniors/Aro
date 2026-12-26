@@ -34,11 +34,7 @@ const FOCUS_TREE = split(
 // surface rather than taking over the first screen.
 export const BASIC_TREE = split(
   'row',
-  [
-    group(['sessions']),
-    split('column', [group(['workspace']), group(['terminal'])], [3, 1]),
-    group(['files'])
-  ],
+  [group(['sessions']), split('column', [group(['workspace']), group(['terminal'])], [3, 1]), group(['files'])],
   [1, 3.8, 1.2]
 )
 
@@ -46,10 +42,7 @@ const BASIC_RESTING = ['terminal', 'files'] as const
 
 const TERMINAL_TREE = split(
   'column',
-  [
-    split('row', [group(['sessions']), group(['workspace']), group(['files'])], [1, 3.2, 1.2]),
-    group(['terminal'])
-  ],
+  [split('row', [group(['sessions']), group(['workspace']), group(['files'])], [1, 3.2, 1.2]), group(['terminal'])],
   [3, 1]
 )
 

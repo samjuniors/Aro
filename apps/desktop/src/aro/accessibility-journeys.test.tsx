@@ -29,13 +29,7 @@ import { CompanionPresentationSettings } from '@/app/settings/companion-presenta
 
 import { AroAppearanceSettings } from './AroAppearanceSettings'
 import { DiffView } from './DiffCard'
-import {
-  Button,
-  IconButton,
-  Input,
-  Modal,
-  Textarea
-} from './ui'
+import { Button, IconButton, Input, Modal, Textarea } from './ui'
 
 describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
   it('Journey 2 (New Chat & Send): Textarea accessible name, send button, keyboard triggers', () => {
@@ -90,7 +84,9 @@ describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
 
     render(
       <Modal onClose={onDeny} open title="Confirm Shell Command Execution">
-        <p>The agent wants to run: <code>rm -rf build/</code></p>
+        <p>
+          The agent wants to run: <code>rm -rf build/</code>
+        </p>
         <div className="flex gap-2">
           <Button onClick={onDeny} variant="danger">
             Deny
@@ -205,11 +201,7 @@ describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
     const items = ['Open Settings', 'Create New Project', 'Switch Theme']
     render(
       <div aria-expanded="true" aria-haspopup="listbox" role="combobox">
-        <Input
-          aria-label="Command search"
-          placeholder="Type a command or search..."
-          role="searchbox"
-        />
+        <Input aria-label="Command search" placeholder="Type a command or search..." role="searchbox" />
         <ul aria-label="Available commands" role="listbox">
           {items.map((cmd, i) => (
             <li aria-selected={i === 0} key={cmd} role="option">

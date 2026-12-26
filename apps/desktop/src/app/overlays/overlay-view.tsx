@@ -42,7 +42,6 @@ export function OverlayView({
   rootClassName,
   titlebarActions
 }: OverlayViewProps) {
-  // eslint-disable-next-line no-restricted-syntax -- captures the focused DOM element, not an atom mirror
   useEffect(() => {
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
 
@@ -156,7 +155,14 @@ export function OverlayView({
         {/* Sibling of the card, not a child: the card clips its own overflow
             (rounded corners), and the badge deliberately straddles the top
             border — half above, half below. */}
-        {edgeBadge && <div className="absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2" data-slot="overlay-edge-badge">{edgeBadge}</div>}
+        {edgeBadge && (
+          <div
+            className="absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2"
+            data-slot="overlay-edge-badge"
+          >
+            {edgeBadge}
+          </div>
+        )}
       </div>
     </div>
   )

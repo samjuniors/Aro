@@ -439,9 +439,7 @@ function Column({
         <span className="grid h-5 shrink-0 place-items-center">
           <span className="size-1.5 rounded-full" style={{ backgroundColor: meta.tone }} />
         </span>
-        <span className="text-aro-xs font-medium text-(--ui-text-tertiary) [writing-mode:vertical-rl]">
-          {label}
-        </span>
+        <span className="text-aro-xs font-medium text-(--ui-text-tertiary) [writing-mode:vertical-rl]">{label}</span>
         {column.tasks.length > 0 && (
           <span className="text-aro-xs tabular-nums text-(--ui-text-quaternary)">{column.tasks.length}</span>
         )}
@@ -457,9 +455,7 @@ function Column({
       <header className="mb-1.5 flex h-5 items-center gap-1.5 px-1">
         <span className="size-1.5 rounded-full" style={{ backgroundColor: meta.tone }} />
         <Tip label={columnHelp(k, column.name)}>
-          <span className="cursor-help text-aro-xs font-medium text-(--ui-text-tertiary)">
-            {label}
-          </span>
+          <span className="cursor-help text-aro-xs font-medium text-(--ui-text-tertiary)">{label}</span>
         </Tip>
         <span className="text-aro-xs tabular-nums text-(--ui-text-quaternary)">{column.tasks.length}</span>
         <button

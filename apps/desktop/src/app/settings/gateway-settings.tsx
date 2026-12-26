@@ -162,9 +162,7 @@ function ModeCard({
         ) : null}
         {active ? <Check className="ml-auto size-3.5 shrink-0 text-primary" /> : null}
       </div>
-      <p className="mt-1.5 flex-1 text-aro-xs text-(--ui-text-tertiary)">
-        {description}
-      </p>
+      <p className="mt-1.5 flex-1 text-aro-xs text-(--ui-text-tertiary)">{description}</p>
     </button>
   )
 }
@@ -1068,9 +1066,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
             {g.title}
             {state.envOverride ? <Pill tone="primary">{g.envOverride}</Pill> : null}
           </div>
-          <p className="mt-2 max-w-2xl text-aro-xs text-(--ui-text-tertiary)">
-            {g.intro}
-          </p>
+          <p className="mt-2 max-w-2xl text-aro-xs text-(--ui-text-tertiary)">{g.intro}</p>
         </div>
       )}
 
@@ -1085,9 +1081,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
       ) : null}
 
       <div className="mb-5 grid gap-2" id={settingElementId(SETTING_IDS.gateway.connectionMode)}>
-        <div className="text-aro-xs font-medium text-(--ui-text-secondary)">
-          {g.modeTitle}
-        </div>
+        <div className="text-aro-xs font-medium text-(--ui-text-secondary)">{g.modeTitle}</div>
         <div className="grid auto-rows-fr grid-cols-1 gap-2 sm:grid-cols-2 min-[72rem]:grid-cols-4">
           <ModeCard
             active={state.mode === 'local'}
@@ -1133,9 +1127,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
         <div className="mt-5 grid gap-1">
           {savedCloudConnections.length > 0 ? (
             <div className="mb-4 grid gap-1">
-              <div className="text-aro-xs font-medium text-(--ui-text-secondary)">
-                {g.cloudSavedTitle}
-              </div>
+              <div className="text-aro-xs font-medium text-(--ui-text-secondary)">{g.cloudSavedTitle}</div>
               <p className="mb-2 text-xs text-muted-foreground">{g.cloudSavedDesc}</p>
               {savedCloudConnections.map(connection => (
                 <div data-slot="saved-cloud-gateway" key={connection.id}>
@@ -1194,9 +1186,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
               // instead of the agent list. Selecting one re-runs discovery
               // scoped to it.
               <div className="mt-3">
-                <div className="mb-2 text-aro-xs font-medium text-(--ui-text-secondary)">
-                  {g.cloudOrgPickerTitle}
-                </div>
+                <div className="mb-2 text-aro-xs font-medium text-(--ui-text-secondary)">{g.cloudOrgPickerTitle}</div>
                 <div className="grid gap-1">
                   {cloudOrgs.map(orgEntry => (
                     <ListRow
@@ -1215,9 +1205,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
             ) : (
               <div className="mt-3">
                 <div className="mb-2 flex items-center justify-between">
-                  <div className="text-aro-xs font-medium text-(--ui-text-secondary)">
-                    {g.cloudAgentsTitle}
-                  </div>
+                  <div className="text-aro-xs font-medium text-(--ui-text-secondary)">{g.cloudAgentsTitle}</div>
                   <div className="flex items-center gap-2">
                     {cloudOrg ? (
                       // Let the user switch orgs. Gating on cloudOrgs.length would

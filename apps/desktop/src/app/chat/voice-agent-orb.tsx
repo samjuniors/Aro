@@ -11,11 +11,7 @@ import { ArrowUp } from '@/lib/icons'
 import { persistBoolean } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { $companionAppearance, resolveCompanionSkin } from '@/store/companion-appearance'
-import {
-  $companionHostVisible,
-  $companionOpenRequest,
-  consumeCompanionPanelRequest
-} from '@/store/companion-host'
+import { $companionHostVisible, $companionOpenRequest, consumeCompanionPanelRequest } from '@/store/companion-host'
 import { resolveCompanionStatus } from '@/store/companion-status'
 import { $petActivity, $petInfo } from '@/store/pet'
 import { $petOverlayActive, popInPet } from '@/store/pet-overlay'
@@ -145,6 +141,7 @@ export function VoiceAgentOrb({
     conversationStatus,
     voiceStatus
   })
+
   const orbState = status.visual
 
   // A separately popped-out Petdex window is the single Companion when the
@@ -175,6 +172,7 @@ export function VoiceAgentOrb({
 
     if (Date.now() - panelRequestAt > 30_000) {
       consumeCompanionPanelRequest()
+
       return
     }
 
@@ -276,7 +274,7 @@ export function VoiceAgentOrb({
     }
 
     dragRef.current = { x: event.clientX, y: event.clientY, px: position.x, py: position.y, moved: false }
-      ; (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+    ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
   }
 
   const moveDrag = (event: React.PointerEvent) => {
@@ -323,9 +321,8 @@ export function VoiceAgentOrb({
 
   const elapsed = voiceActivity?.elapsedSeconds ?? 0
 
-  const transcript = elapsed > 0 || isListening
-    ? `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`
-    : ''
+  const transcript =
+    elapsed > 0 || isListening ? `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}` : ''
 
   const companionPet = (height: number) => (
     <span
@@ -348,8 +345,10 @@ export function VoiceAgentOrb({
     switch (companionSkin) {
       case 'pet':
         return companionPet(petSize)
+
       case 'wisp':
         return <AroWisp size={orbSize} state={status.label === 'Needs input' ? 'attention' : status.visual} />
+
       case 'orb':
         return <Orb levelRef={micLevel} size={orbSize} state={orbState} />
     }
@@ -436,7 +435,9 @@ export function VoiceAgentOrb({
               aria-label={t.aroShell.dictateOnce}
               className={cn(
                 'flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-control transition-colors',
-                voiceStatus === 'idle' ? 'bg-aro-raise text-aro-ink-2 hover:bg-aro-hover' : 'bg-aro-rose-tint text-aro-rose-fg'
+                voiceStatus === 'idle'
+                  ? 'bg-aro-raise text-aro-ink-2 hover:bg-aro-hover'
+                  : 'bg-aro-rose-tint text-aro-rose-fg'
               )}
               disabled={conversationActive}
               onClick={() => dictate()}

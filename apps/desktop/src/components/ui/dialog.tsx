@@ -291,11 +291,7 @@ function DialogTitle({
 }) {
   return (
     <DialogPrimitive.Title
-      className={cn(
-        'text-aro-lg font-semibold text-foreground',
-        Icon && 'flex items-center gap-2',
-        className
-      )}
+      className={cn('text-aro-lg font-semibold text-foreground', Icon && 'flex items-center gap-2', className)}
       data-slot="dialog-title"
       {...props}
     >
@@ -308,10 +304,7 @@ function DialogTitle({
 function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description
-      className={cn(
-        'text-aro-xs text-(--ui-text-tertiary)',
-        className
-      )}
+      className={cn('text-aro-xs text-(--ui-text-tertiary)', className)}
       data-slot="dialog-description"
       {...props}
     />

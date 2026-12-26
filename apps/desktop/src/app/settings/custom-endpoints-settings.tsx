@@ -350,7 +350,10 @@ export function CustomEndpointsSettings({ onConfigSaved, onMainModelChanged }: C
           <div className="divide-y divide-border/40 rounded-control border border-border/50">
             {endpoints.length ? (
               endpoints.map(endpoint => (
-                <div className="grid gap-3 p-3 transition-colors duration-aro-mid motion-reduce:transition-none sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center hover:bg-(--ui-control-hover-background)/50" key={endpoint.id}>
+                <div
+                  className="grid gap-3 p-3 transition-colors duration-aro-mid motion-reduce:transition-none sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center hover:bg-(--ui-control-hover-background)/50"
+                  key={endpoint.id}
+                >
                   <button
                     className="min-w-0 text-left cursor-pointer"
                     onClick={() => {
@@ -373,9 +376,7 @@ export function CustomEndpointsSettings({ onConfigSaved, onMainModelChanged }: C
                       )}
                       {endpoint.source === 'direct-config' && <Pill>config.yaml</Pill>}
                     </div>
-                    <div className="mt-1 truncate font-mono text-aro-xs text-muted-foreground">
-                      {endpoint.base_url}
-                    </div>
+                    <div className="mt-1 truncate font-mono text-aro-xs text-muted-foreground">{endpoint.base_url}</div>
                     <div className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
                       <span>{endpoint.model}</span>
                       {endpoint.has_api_key && <span>{endpoint.api_key_preview ?? ce.apiKeySet}</span>}

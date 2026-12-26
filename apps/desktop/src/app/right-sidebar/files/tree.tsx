@@ -324,7 +324,7 @@ function ProjectTreeRow({
         }
 
         if (event.shiftKey) {
-          ; (isFolder ? onAttachFolder : onAttachFile)(node.data.id)
+          ;(isFolder ? onAttachFolder : onAttachFile)(node.data.id)
 
           return
         }

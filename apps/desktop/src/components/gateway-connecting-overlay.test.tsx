@@ -46,7 +46,7 @@ afterEach(() => {
 const isConnectingShown = () =>
   Boolean(
     screen.queryByRole('status', { name: /loading olyqa/i }) ||
-      document.querySelector('[data-slot="gateway-connecting-overlay"]')
+    document.querySelector('[data-slot="gateway-connecting-overlay"]')
   )
 
 const isRecoveryShown = () =>
@@ -283,9 +283,7 @@ describe('AroStartupMark', () => {
   })
 
   it('supports custom size and responsive classNames', () => {
-    const { container } = render(
-      <AroStartupMark className="w-28 sm:w-32 md:w-36 h-auto" size={140} />
-    )
+    const { container } = render(<AroStartupMark className="w-28 sm:w-32 md:w-36 h-auto" size={140} />)
 
     const svg = container.querySelector('svg[data-slot="aro-startup-mark"]')
     expect(svg?.getAttribute('width')).toBe('140')

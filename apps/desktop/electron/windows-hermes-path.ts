@@ -187,11 +187,7 @@ export async function resolveVenvHermesCommand(
  * Detect whether a candidate python path, probe output, or exit code indicates
  * the Windows Microsoft Store execution alias stub (Finding 1 / exit code 9009).
  */
-export function isWindowsStorePythonAlias(
-  candidatePath: string,
-  stderrOrOutput?: string,
-  exitCode?: number
-): boolean {
+export function isWindowsStorePythonAlias(candidatePath: string, stderrOrOutput?: string, exitCode?: number): boolean {
   if (exitCode === 9009) {
     return true
   }
@@ -208,4 +204,3 @@ export function isWindowsStorePythonAlias(
 
   return false
 }
-

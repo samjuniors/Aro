@@ -41,14 +41,14 @@ export function summaryHasWork(
 ): boolean {
   return Boolean(
     counts.added > 0 ||
-      counts.removed > 0 ||
-      data.pullRequest ||
-      data.processes.length ||
-      summaryActiveTodo(data) ||
-      data.goal ||
-      counts.running ||
-      counts.completed ||
-      data.sources.length
+    counts.removed > 0 ||
+    data.pullRequest ||
+    data.processes.length ||
+    summaryActiveTodo(data) ||
+    data.goal ||
+    counts.running ||
+    counts.completed ||
+    data.sources.length
   )
 }
 
@@ -274,7 +274,13 @@ function EnvironmentSection({
   const status = useStore(repoStatusForCwd(cwd))
   const active = registry?.connections?.find(c => c.id === activeId)
   const remote = Boolean(active && active.kind !== 'local')
-  const folder = cwd ? projectNameForCwd(cwd) || cwd.replace(/[/\\]+$/, '').split(/[/\\]/).pop() : null
+  const folder = cwd
+    ? projectNameForCwd(cwd) ||
+      cwd
+        .replace(/[/\\]+$/, '')
+        .split(/[/\\]/)
+        .pop()
+    : null
 
   return (
     <>
@@ -287,7 +293,12 @@ function EnvironmentSection({
         </button>
         {folder ? (
           <div className="aro-summary-repo">
-            <button aria-label={cwd ?? folder} className="aro-summary-row" onClick={() => openSection('files')} type="button">
+            <button
+              aria-label={cwd ?? folder}
+              className="aro-summary-row"
+              onClick={() => openSection('files')}
+              type="button"
+            >
               <Codicon name="repo" />
               <span className="aro-summary-label">{folder}</span>
             </button>

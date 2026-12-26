@@ -23,18 +23,10 @@ export function CurrentPlanCard({ onViewPlans, plan }: { onViewPlans: () => void
           <TierArt name={plan.tierName} />
           <div className="min-w-0">
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-              <span className="truncate text-aro-sm font-medium text-foreground">
-                {plan.tierName}
-              </span>
-              {plan.price && (
-                <span className="text-aro-xs text-(--ui-text-tertiary)">
-                  {b.perMonth(plan.price)}
-                </span>
-              )}
+              <span className="truncate text-aro-sm font-medium text-foreground">{plan.tierName}</span>
+              {plan.price && <span className="text-aro-xs text-(--ui-text-tertiary)">{b.perMonth(plan.price)}</span>}
             </div>
-            <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-              {plan.caption}
-            </div>
+            <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{plan.caption}</div>
           </div>
         </div>
         <div className="flex min-w-0 flex-wrap items-center justify-start gap-2 @lg:justify-end">

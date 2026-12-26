@@ -9,4 +9,3 @@ describe('aro barrel', () => {
     expect(typeof getHermesConfigRecord).toBe('function')
   })
 })
-

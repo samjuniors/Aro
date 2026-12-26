@@ -11,7 +11,6 @@ import { atom } from 'nanostores'
  */
 export const $companionHostVisible = atom(false)
 
-
 /**
  * One-shot, short-lived intent from a pet pop-out or other OLYQA surface to open
  * the Companion conversation panel. This only opens the UI; it NEVER starts

@@ -19,16 +19,42 @@ describe('agents adapter (local)', () => {
 
   it('registers and persists user entries; duplicate ids are rejected', () => {
     const entry = localAgentsAdapter.register({
-      id: 'my-agent', name: 'My Agent', vendor: 'me', glyph: 'MA', from: '#111111', to: '#222222', kind: 'cloud',
-      status: 'not-installed', version: '', models: [], strengths: [], weakSpots: [], invocations: 0, successRate: 0, p50: ''
+      id: 'my-agent',
+      name: 'My Agent',
+      vendor: 'me',
+      glyph: 'MA',
+      from: '#111111',
+      to: '#222222',
+      kind: 'cloud',
+      status: 'not-installed',
+      version: '',
+      models: [],
+      strengths: [],
+      weakSpots: [],
+      invocations: 0,
+      successRate: 0,
+      p50: ''
     })
 
     expect(entry).not.toBeNull()
     expect(entry?.custom).toBe(true)
 
     const duplicate = localAgentsAdapter.register({
-      id: 'my-agent', name: 'Again', vendor: 'me', glyph: 'MA', from: '#111111', to: '#222222', kind: 'cloud',
-      status: 'not-installed', version: '', models: [], strengths: [], weakSpots: [], invocations: 0, successRate: 0, p50: ''
+      id: 'my-agent',
+      name: 'Again',
+      vendor: 'me',
+      glyph: 'MA',
+      from: '#111111',
+      to: '#222222',
+      kind: 'cloud',
+      status: 'not-installed',
+      version: '',
+      models: [],
+      strengths: [],
+      weakSpots: [],
+      invocations: 0,
+      successRate: 0,
+      p50: ''
     })
 
     expect(duplicate).toBeNull()
@@ -42,8 +68,22 @@ describe('agents adapter (local)', () => {
 
   it('re-hydrates persisted custom entries on cold re-read', () => {
     const entry: AgentAdapterEntry = {
-      id: 'cold', name: 'Cold Boot', vendor: 'me', glyph: 'CB', from: '#111111', to: '#222222', kind: 'cloud',
-      status: 'not-installed', version: '', models: [], strengths: [], weakSpots: [], invocations: 0, successRate: 0, p50: '', custom: true
+      id: 'cold',
+      name: 'Cold Boot',
+      vendor: 'me',
+      glyph: 'CB',
+      from: '#111111',
+      to: '#222222',
+      kind: 'cloud',
+      status: 'not-installed',
+      version: '',
+      models: [],
+      strengths: [],
+      weakSpots: [],
+      invocations: 0,
+      successRate: 0,
+      p50: '',
+      custom: true
     }
 
     window.localStorage.setItem(WORKSPACE_KEY.agents, JSON.stringify([entry]))

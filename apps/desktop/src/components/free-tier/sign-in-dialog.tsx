@@ -127,9 +127,7 @@ export function FreeTierSignInDialog({ onSelectModel }: FreeTierSignInDialogProp
                 {state.urlCopied ? t.common.copied : copy.copyLink}
               </Button>
             </div>
-            <p className="text-aro-xs text-(--ui-text-tertiary)">
-              {copy.doNotShare}
-            </p>
+            <p className="text-aro-xs text-(--ui-text-tertiary)">{copy.doNotShare}</p>
             <div className="flex items-center justify-between gap-3">
               <Spinner>{copy.waiting}</Spinner>
               <Button onClick={() => closeFreeTierSignIn()} size="sm" type="button" variant="ghost">
@@ -153,12 +151,8 @@ export function FreeTierSignInDialog({ onSelectModel }: FreeTierSignInDialogProp
           >
             {state.model && (
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <span className="text-aro-xs text-muted-foreground">
-                  {copy.defaultModel}
-                </span>
-                <span className="min-w-0 truncate font-mono text-aro-sm">
-                  {state.model}
-                </span>
+                <span className="text-aro-xs text-muted-foreground">{copy.defaultModel}</span>
+                <span className="min-w-0 truncate font-mono text-aro-sm">{state.model}</span>
                 <Button
                   onClick={() => finish(state.model, () => setModelPickerOpen(true))}
                   size="inline"
@@ -284,10 +278,7 @@ function Screen({
 
 function Spinner({ children }: { children: ReactNode }) {
   return (
-    <span
-      className="flex items-center gap-2 text-aro-xs text-(--ui-text-tertiary)"
-      role="status"
-    >
+    <span className="flex items-center gap-2 text-aro-xs text-(--ui-text-tertiary)" role="status">
       <Loader2 className="size-3 animate-spin" />
       {children}
     </span>

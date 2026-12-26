@@ -637,8 +637,11 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
   const effortValue = rawEffort === 'false' || rawEffort === 'disabled' ? 'none' : rawEffort || DEFAULT_REASONING_EFFORT
 
   const fastOn = isFastTier(getNested(config ?? {}, 'agent.service_tier'))
-  const speedPolicy = String(getNested(config ?? {}, 'agent.service_tier') ?? '').trim().toLowerCase()
-  const boundedSpeedLabel = speedPolicy === 'auto' ? m.fastAutomaticPolicy : speedPolicy === 'cold' ? m.fastFirstTurnPolicy : undefined
+  const speedPolicy = String(getNested(config ?? {}, 'agent.service_tier') ?? '')
+    .trim()
+    .toLowerCase()
+  const boundedSpeedLabel =
+    speedPolicy === 'auto' ? m.fastAutomaticPolicy : speedPolicy === 'cold' ? m.fastFirstTurnPolicy : undefined
 
   // Persist a single agent.* default as a sparse patch (PUT /api/config
   // deep-merges onto disk). Never send the whole cached record: it is a
@@ -1129,17 +1132,19 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                     </Link>
                   </Button>
                 </div>
-              ) : fastSupported && (
-                <label className="flex items-center gap-2 text-xs">
-                  {t.shell.modelOptions.fast}
-                  <Switch
-                    checked={fastOn}
-                    onCheckedChange={checked =>
-                      void writeAgentDefault('agent.service_tier', checked ? 'fast' : 'normal')
-                    }
-                    size="xs"
-                  />
-                </label>
+              ) : (
+                fastSupported && (
+                  <label className="flex items-center gap-2 text-xs">
+                    {t.shell.modelOptions.fast}
+                    <Switch
+                      checked={fastOn}
+                      onCheckedChange={checked =>
+                        void writeAgentDefault('agent.service_tier', checked ? 'fast' : 'normal')
+                      }
+                      size="xs"
+                    />
+                  </label>
+                )
               )}
             </div>
           )}
@@ -1254,7 +1259,10 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                           <AuxiliaryReasoningField
                             key={JSON.stringify([meta.key, auxDraft.provider, auxDraft.model])}
                             onChange={value => setAuxDraft(prev => ({ ...prev, reasoningEffort: value }))}
-                            reasoningSupported={findCatalogProvider(providers, auxDraft.provider)?.capabilities?.[auxDraft.model]?.reasoning}
+                            reasoningSupported={
+                              findCatalogProvider(providers, auxDraft.provider)?.capabilities?.[auxDraft.model]
+                                ?.reasoning
+                            }
                             taskLabel={copy.label}
                             value={auxDraft.reasoningEffort}
                           />

@@ -1576,8 +1576,7 @@ export const deOverrides = {
           title: 'Oberfläche + Agent deinstallieren, Daten behalten',
           description:
             'Entfernt die App und den OLYQA-Agent, behält aber Konfiguration, Chats und Geheimnisse für eine spätere Neuinstallation.',
-          consequence:
-            'die Chat-Oberfläche und den OLYQA-Agent (Konfiguration, Chats und Geheimnisse bleiben erhalten)'
+          consequence: 'die Chat-Oberfläche und den OLYQA-Agent (Konfiguration, Chats und Geheimnisse bleiben erhalten)'
         },
         full: {
           title: 'Alles deinstallieren',
@@ -3959,7 +3958,8 @@ export const deOverrides = {
     updateFailed: 'Genehmigungsmodus konnte nicht aktualisiert werden',
     yoloFailed: 'YOLO-Umgehung konnte nicht umgeschaltet werden',
     triggerLabel: (mode: string, yolo: boolean) => `Genehmigungsmodus: ${mode}${yolo ? ' (YOLO-Umgehung an)' : ''}`,
-    triggerTip: (mode: string, yolo: boolean) => `Genehmigungsmodus: ${mode}${yolo ? ' · YOLO-Umgehung an' : ''} · zum Ändern klicken`
+    triggerTip: (mode: string, yolo: boolean) =>
+      `Genehmigungsmodus: ${mode}${yolo ? ' · YOLO-Umgehung an' : ''} · zum Ändern klicken`
   },
   aroLaunchpad: {
     changesLabel: 'Änderungen',
@@ -3978,7 +3978,8 @@ export const deOverrides = {
   },
   aroAgents: {
     pageTitle: 'Coding-Agent-Adapter',
-    pageDescription: 'Referenzkatalog für Coding-Agent-Definitionen und aktive OLYQA-Sitzungs-Subagenten. Katalogeinträge sind Referenzspezifikationen; eigene Registrierungen speichern nur lokale Metadaten.',
+    pageDescription:
+      'Referenzkatalog für Coding-Agent-Definitionen und aktive OLYQA-Sitzungs-Subagenten. Katalogeinträge sind Referenzspezifikationen; eigene Registrierungen speichern nur lokale Metadaten.',
     executionNotice: 'Hinweis zur Agent-Ausführung',
     catalogStatistics: 'Katalogstatistik',
     totalAdapters: 'Adapter gesamt',
@@ -4114,7 +4115,8 @@ export const deOverrides = {
     resultsAria: 'Skill-Ergebnisse',
     reviewUpdate: 'Update prüfen',
     reviewRemoval: 'Entfernung prüfen',
-    cancelTitle: 'Nur Aufgaben in der Warteschlange können abgebrochen werden; laufende Installationen lassen sich nicht unterbrechen',
+    cancelTitle:
+      'Nur Aufgaben in der Warteschlange können abgebrochen werden; laufende Installationen lassen sich nicht unterbrechen',
     blocked: 'Die Installation ist bis zur Sicherheitsprüfung gesperrt.',
     selectPrompt: 'Wähle eine Skill, um Anweisungen anzusehen und die Sicherheit zu prüfen.',
     bulkUnavailable: 'Sammelupdate ist im direkten Modus nicht verfügbar; prüfe die einzelnen Skills unten'
@@ -4171,7 +4173,8 @@ export const deOverrides = {
   },
   aroReview: {
     title: 'Änderungen prüfen',
-    cleanHint: 'Arbeitsbaum sauber. Keine nicht committeten Änderungen im Repository. Geänderte Dateien erscheinen hier als prüfbare Abschnitte.',
+    cleanHint:
+      'Arbeitsbaum sauber. Keine nicht committeten Änderungen im Repository. Geänderte Dateien erscheinen hier als prüfbare Abschnitte.',
     restoreCheckpoint: 'Checkpoint wiederherstellen',
     comment: 'Kommentieren',
     openInEditor: 'Im Editor öffnen',
@@ -4269,7 +4272,8 @@ export const deOverrides = {
     configureVoice: 'Sprache des OLYQA-Begleiters konfigurieren'
   },
   aroLive: {
-    localTitle: 'Deine eigenen Aufgaben, auf diesem Gerät gespeichert (conductor.workspace.v3.tasks). Es sind keine Agenten-Todos und sie verlassen die App nie.',
+    localTitle:
+      'Deine eigenen Aufgaben, auf diesem Gerät gespeichert (conductor.workspace.v3.tasks). Es sind keine Agenten-Todos und sie verlassen die App nie.',
     offlineTitle: 'Kein aktiver Live-Datenstrom verbunden.',
     switchSession: 'Sitzung wechseln',
     searchSessions: 'Sitzungen durchsuchen',
@@ -4332,7 +4336,8 @@ export const deOverrides = {
     noSources: 'Diesem Chat sind keine Quellen angehängt.',
     savedSecurity: 'Gespeicherte Sicherheitseinstellungen',
     billedByPrefix: 'Abonnements, Guthaben und Gebühren unten werden abgerechnet von',
-    billedBySuffix: 'für Nous-Portal-Inferenz, nicht von OLYQA. Nous-Guthaben sind Guthaben eines externen Anbieters und niemals OLYQA-Guthaben.',
+    billedBySuffix:
+      'für Nous-Portal-Inferenz, nicht von OLYQA. Nous-Guthaben sind Guthaben eines externen Anbieters und niemals OLYQA-Guthaben.',
     loadingMemoryProvider: 'Einstellungen des Speicheranbieters werden geladen…',
     toggleThinking: 'Denken umschalten',
     directResponseModel: 'Modell mit direkter Antwort',
@@ -4365,9 +4370,11 @@ export const deOverrides = {
     startTask: 'Starten',
     noTasks: 'Keine Aufgaben',
     restoreCheckpointShort: 'Wiederherstellen',
-    splitPrompt: (title: string) => `Teile diese Aufgabe in kleinere Teilaufgaben auf und aktualisiere deine Aufgabenliste: ${title}`,
+    splitPrompt: (title: string) =>
+      `Teile diese Aufgabe in kleinere Teilaufgaben auf und aktualisiere deine Aufgabenliste: ${title}`,
     chatUnavailable: 'Das Eingabefeld des Chats ließ sich nicht öffnen. Bitte den Agenten stattdessen im Chat.',
-    fixPrompt: (path: string, hunk: string, comment: string) => `Behebe diesen Review-Kommentar in ${path} (Block ${hunk}): ${comment}`,
+    fixPrompt: (path: string, hunk: string, comment: string) =>
+      `Behebe diesen Review-Kommentar in ${path} (Block ${hunk}): ${comment}`,
     deleteTask: 'Aufgabe löschen',
     removedFromTodos: 'Aus deiner lokalen Aufgabenliste entfernt',
     unknownStep: 'Unbekannter Schritt',
@@ -4383,12 +4390,15 @@ export const deOverrides = {
     runInTerminal: 'Im Terminal ausführen',
     loadingAro: 'OLYQA wird geladen',
     nothingConnectsTitle: 'Noch wird nichts verbunden oder installiert.',
-    nothingConnectsBody: 'OLYQA bietet an, diese zu verbinden oder ein Plugin zu installieren, wenn eine Aufgabe sie braucht, und fragt vorher.',
+    nothingConnectsBody:
+      'OLYQA bietet an, diese zu verbinden oder ein Plugin zu installieren, wenn eine Aufgabe sie braucht, und fragt vorher.',
     hatchingProgress: 'Schlüpf-Fortschritt',
     moreActions: 'Weitere Aktionen',
     closeDialog: 'Dialog schließen',
-    hunksRejected: (count: number) => `${count} ${count === 1 ? 'Block' : 'Blöcke'} als abgelehnt markiert — Urteil lokal gespeichert`,
-    reviewVerdict: (accepted: number, total: number, rejected: number) => `Urteil: ${accepted}/${total} Blöcke angenommen · ${rejected} abgelehnt`,
+    hunksRejected: (count: number) =>
+      `${count} ${count === 1 ? 'Block' : 'Blöcke'} als abgelehnt markiert — Urteil lokal gespeichert`,
+    reviewVerdict: (accepted: number, total: number, rejected: number) =>
+      `Urteil: ${accepted}/${total} Blöcke angenommen · ${rejected} abgelehnt`,
     acceptHunks: (accepted: number, total: number) => `${accepted}/${total} Blöcke annehmen`,
     embedTitle: (name: string) => `${name}-Einbettung`
   },
@@ -4412,7 +4422,8 @@ export const deOverrides = {
     stepOf: (n: number, total: number) => `Schritt ${n} von ${total}`
   },
   aroPrivacy: {
-    uploadsClosed: 'Nutzungsfreigabe und Diagnose-Upload sind in dieser Version deaktiviert. Nichts verlässt deinen Rechner; Protokolle bleiben lokal und können weiterhin kopiert oder geöffnet werden.'
+    uploadsClosed:
+      'Nutzungsfreigabe und Diagnose-Upload sind in dieser Version deaktiviert. Nichts verlässt deinen Rechner; Protokolle bleiben lokal und können weiterhin kopiert oder geöffnet werden.'
   },
   aroTour: {
     composerTitle: 'Frag hier alles',
@@ -5915,16 +5926,16 @@ export const deOverrides = {
       address: 'Adresse',
       addressPlaceholder: 'Adresse eingeben',
       blankPageBody: 'Geben Sie oben eine Adresse ein, um zu browsen, oder bitten Sie OLYQA, eine Seite zu öffnen.',
-      browserOptions: "Browseroptionen",
-      showFullUrl: "Vollständige URL anzeigen",
-      showFullUrlDescription: "Pfad, Abfrage und Fragment in der Adressleiste anzeigen",
+      browserOptions: 'Browseroptionen',
+      showFullUrl: 'Vollständige URL anzeigen',
+      showFullUrlDescription: 'Pfad, Abfrage und Fragment in der Adressleiste anzeigen',
       settings: 'Browsereinstellungen',
-      pageZoom: "Seitenzoom",
-      devicePreview: "Gerätevorschau",
-      capturePage: "Seitenbild speichern",
-      fullWidth: "Volle Breite",
-      mobileViewport: "Mobilgerät",
-      tabletViewport: "Tablet",
+      pageZoom: 'Seitenzoom',
+      devicePreview: 'Gerätevorschau',
+      capturePage: 'Seitenbild speichern',
+      fullWidth: 'Volle Breite',
+      mobileViewport: 'Mobilgerät',
+      tabletViewport: 'Tablet',
       finishedRestarting: message => `OLYQA hat den Vorschau-Server neu gestartet${message ? `: ${message}` : ''}`,
       failedRestarting: message => `Server-Neustart fehlgeschlagen: ${message}`,
       unknownError: 'unbekannter Fehler',

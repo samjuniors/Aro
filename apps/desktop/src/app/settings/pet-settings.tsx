@@ -118,9 +118,7 @@ export function PetSettings() {
   return (
     <div>
       <SectionHeading icon={PawPrint} page title={copy.title} />
-      <p className="max-w-2xl text-aro-xs text-(--ui-text-tertiary)">
-        {copy.intro}
-      </p>
+      <p className="max-w-2xl text-aro-xs text-(--ui-text-tertiary)">{copy.intro}</p>
 
       {staleBackend && (
         <p className="mt-2 rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-3 py-2 text-aro-xs text-(--ui-text-tertiary)">
@@ -157,13 +155,9 @@ export function PetSettings() {
                     ))}
                   </div>
                 ) : pets.length === 0 ? (
-                  <p className="text-aro-xs text-(--ui-text-tertiary)">
-                    {copy.unreachable}
-                  </p>
+                  <p className="text-aro-xs text-(--ui-text-tertiary)">{copy.unreachable}</p>
                 ) : shown.length === 0 ? (
-                  <p className="wrap-anywhere text-aro-xs text-(--ui-text-tertiary)">
-                    {copy.noMatch(query)}
-                  </p>
+                  <p className="wrap-anywhere text-aro-xs text-(--ui-text-tertiary)">{copy.noMatch(query)}</p>
                 ) : (
                   <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                     {shown.map(pet => {
@@ -189,9 +183,7 @@ export function PetSettings() {
                             />
                             <span className="min-w-0 flex-1">
                               <span className="flex items-center gap-1.5">
-                                <span className="truncate text-aro-sm font-medium">
-                                  {pet.displayName}
-                                </span>
+                                <span className="truncate text-aro-sm font-medium">{pet.displayName}</span>
                                 {pet.generated && (
                                   <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-px text-aro-xs font-medium text-primary">
                                     {copy.generatedTag}

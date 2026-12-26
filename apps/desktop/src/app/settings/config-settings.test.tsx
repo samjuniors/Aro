@@ -112,15 +112,11 @@ describe('ConfigSettings autosave', () => {
     renderConfigSettings()
     fireEvent.click(await screen.findByRole('switch'))
 
-    await waitFor(() => expect(saveHermesConfig).toHaveBeenCalledWith(
-      { checkpoints: { enabled: true } },
-      'default',
-      {
-        expectedFields: [
-          { path: ['checkpoints', 'enabled'], present: true, value: false }
-        ]
-      }
-    ))
+    await waitFor(() =>
+      expect(saveHermesConfig).toHaveBeenCalledWith({ checkpoints: { enabled: true } }, 'default', {
+        expectedFields: [{ path: ['checkpoints', 'enabled'], present: true, value: false }]
+      })
+    )
   })
 
   it('shows a recoverable error instead of silently pretending a rejected write succeeded', async () => {
@@ -201,9 +197,9 @@ describe('ConfigSettings autosave', () => {
     expect(window.document.getElementById('setting-field-stt.local.model')).toBeNull()
     expect(saveHermesConfig).not.toHaveBeenCalled()
     fireEvent.change(model, { target: { value: 'edited-cloud' } })
-    await waitFor(() => expect(saveHermesConfig).toHaveBeenCalledWith(
-      { stt: { deepinfra: { model: 'edited-cloud' } } }, 'default'
-    ))
+    await waitFor(() =>
+      expect(saveHermesConfig).toHaveBeenCalledWith({ stt: { deepinfra: { model: 'edited-cloud' } } }, 'default')
+    )
     expect(original.stt).not.toHaveProperty('provider')
   })
   it.each(['tts', 'stt'] as const)(
@@ -325,17 +321,14 @@ describe('ConfigSettings autosave', () => {
     try {
       renderConfigSettings()
 
-      await vi.waitFor(() => expect(getHermesConfigRecord).toHaveBeenCalledWith(
-        expect.objectContaining({ profile: 'nash' })
-      ))
+      await vi.waitFor(() =>
+        expect(getHermesConfigRecord).toHaveBeenCalledWith(expect.objectContaining({ profile: 'nash' }))
+      )
 
       ;(await screen.findByRole('switch')).click()
       await vi.advanceTimersByTimeAsync(700)
 
-      await vi.waitFor(() => expect(saveHermesConfig).toHaveBeenCalledWith(
-        { checkpoints: { enabled: true } },
-        'nash'
-      ))
+      await vi.waitFor(() => expect(saveHermesConfig).toHaveBeenCalledWith({ checkpoints: { enabled: true } }, 'nash'))
     } finally {
       vi.useRealTimers()
     }

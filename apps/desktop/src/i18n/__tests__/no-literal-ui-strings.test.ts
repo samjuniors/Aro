@@ -109,7 +109,11 @@ function sortedFiles(files: Record<string, FileCounts>): Record<string, FileCoun
       .sort()
       .map(path => [
         path,
-        Object.fromEntries(Object.keys(files[path]!).sort().map(m => [m, files[path]![m as Metric]]))
+        Object.fromEntries(
+          Object.keys(files[path]!)
+            .sort()
+            .map(m => [m, files[path]![m as Metric]])
+        )
       ])
   )
 }

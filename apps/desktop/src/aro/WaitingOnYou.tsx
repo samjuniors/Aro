@@ -31,7 +31,13 @@ export function WaitingOnYou() {
       <p className="aro-waiting-title">{t.aroHome.waitingOnYou}</p>
       <div className="aro-waiting-grid">
         {cards.map(({ s, tone }) => (
-          <button className="aro-waiting-card" data-tone={tone} key={s.id} onClick={() => openSession(s.id, navigate)} type="button">
+          <button
+            className="aro-waiting-card"
+            data-tone={tone}
+            key={s.id}
+            onClick={() => openSession(s.id, navigate)}
+            type="button"
+          >
             <span className="aro-waiting-state">
               <i aria-hidden="true" />
               {tone === 'needs' ? t.aroHome.needsAnswer : t.aroHome.readyToReview}

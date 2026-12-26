@@ -80,11 +80,7 @@ function TreeThumbnail({ node, resting }: { node: LayoutNode; resting: ReadonlyS
 
 /** Small-caps section heading — the app's SidebarPanelLabel voice. */
 function PickerSectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <span className="text-aro-xs font-medium text-(--ui-text-quaternary)">
-      {children}
-    </span>
-  )
+  return <span className="text-aro-xs font-medium text-(--ui-text-quaternary)">{children}</span>
 }
 
 function PresetCard({ preset }: { preset: Contribution }) {
@@ -108,9 +104,7 @@ function PresetCard({ preset }: { preset: Contribution }) {
         <div className="flex h-12 w-full">
           <TreeThumbnail node={tree} resting={layoutPresetResting(preset.id)} />
         </div>
-        <span
-          className={cn('truncate text-aro-xs font-medium', active ? 'text-foreground' : 'text-muted-foreground')}
-        >
+        <span className={cn('truncate text-aro-xs font-medium', active ? 'text-foreground' : 'text-muted-foreground')}>
           {preset.title ?? preset.id}
         </span>
       </button>

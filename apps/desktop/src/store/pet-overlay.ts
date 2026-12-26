@@ -176,27 +176,30 @@ function openOverlay(request: PetOverlayOpenRequest): void {
   const attempt = ++overlayOpenAttempt
 
   $petOverlayActive.set(true)
-  void api.open(request).then(res => {
-    if (attempt !== overlayOpenAttempt) {
-      return
-    }
+  void api
+    .open(request)
+    .then(res => {
+      if (attempt !== overlayOpenAttempt) {
+        return
+      }
 
-    if (!res.ok) {
-      throw new Error('The Companion window could not open.')
-    }
+      if (!res.ok) {
+        throw new Error('The Companion window could not open.')
+      }
 
-    if (res.bounds) {
-      saveBounds(res.bounds)
-    }
+      if (res.bounds) {
+        saveBounds(res.bounds)
+      }
 
-    pushNow()
-  }).catch(error => {
-    if (attempt === overlayOpenAttempt) {
-      // Give the in-window Companion its place back and allow another attempt.
-      clearOverlayState()
-      notifyError(error, translateNow('pet.popOut'), { id: 'pet-overlay-open' })
-    }
-  })
+      pushNow()
+    })
+    .catch(error => {
+      if (attempt === overlayOpenAttempt) {
+        // Give the in-window Companion its place back and allow another attempt.
+        clearOverlayState()
+        notifyError(error, translateNow('pet.popOut'), { id: 'pet-overlay-open' })
+      }
+    })
 
   // Mirror live state into the overlay. subscribe() fires immediately, so the
   // overlay also gets a first frame the moment it's ready (it asks via 'ready').

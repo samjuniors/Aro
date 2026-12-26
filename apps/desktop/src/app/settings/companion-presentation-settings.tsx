@@ -73,12 +73,14 @@ export function CompanionPresentationSettings({
           Choose a visual skin. This does not enable voice, change Petdex installation, or change your agent.
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
-          {([
-            { value: 'auto', title: 'Automatic', detail: 'Selected Petdex pet if available, otherwise OLYQA Wisp.' },
-            { value: 'wisp', title: 'OLYQA Wisp', detail: 'Original folded-silver OLYQA character.' },
-            { value: 'orb', title: 'Classic orb', detail: 'Keep the existing voice waveform.' },
-            { value: 'pet', title: 'My Petdex pet', detail: 'Show my installed pet, with a safe Wisp fallback.' }
-          ] as const satisfies readonly { value: CompanionAppearance; title: string; detail: string }[]).map(item => (
+          {(
+            [
+              { value: 'auto', title: 'Automatic', detail: 'Selected Petdex pet if available, otherwise OLYQA Wisp.' },
+              { value: 'wisp', title: 'OLYQA Wisp', detail: 'Original folded-silver OLYQA character.' },
+              { value: 'orb', title: 'Classic orb', detail: 'Keep the existing voice waveform.' },
+              { value: 'pet', title: 'My Petdex pet', detail: 'Show my installed pet, with a safe Wisp fallback.' }
+            ] as const satisfies readonly { value: CompanionAppearance; title: string; detail: string }[]
+          ).map(item => (
             <label
               className={cn(
                 'flex min-h-20 cursor-pointer items-center gap-3 rounded-panel border px-3 py-2.5 transition-colors focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none',
@@ -97,7 +99,10 @@ export function CompanionPresentationSettings({
                 type="radio"
                 value={item.value}
               />
-              <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-control bg-(--ui-bg-card)">
+              <span
+                aria-hidden="true"
+                className="flex size-12 shrink-0 items-center justify-center rounded-control bg-(--ui-bg-card)"
+              >
                 {item.value === 'orb' ? (
                   <AudioLines className="size-6 text-(--ui-text-secondary)" />
                 ) : item.value === 'pet' ? (
@@ -131,14 +136,17 @@ export function CompanionPresentationSettings({
       <div className="space-y-2 border-t border-(--ui-border-soft) pt-4">
         <h4 className="text-xs font-medium text-foreground">{t.aroCompanion.voiceHeading}</h4>
         <p className="max-w-lg text-xs leading-relaxed text-(--ui-text-tertiary)">
-          Use one OLYQA Companion for pet visuals and optional speech. Each audio engine is configured only when you choose it.
+          Use one OLYQA Companion for pet visuals and optional speech. Each audio engine is configured only when you
+          choose it.
         </p>
         <div aria-label={t.aroCompanion.configureVoice} className="flex flex-wrap gap-2" role="group">
-          {([
-            { page: 'conversation', label: 'Conversation' },
-            { page: 'transcription', label: 'Microphone & transcription' },
-            { page: 'speech', label: 'Spoken replies' }
-          ] as const).map(item => (
+          {(
+            [
+              { page: 'conversation', label: 'Conversation' },
+              { page: 'transcription', label: 'Microphone & transcription' },
+              { page: 'speech', label: 'Spoken replies' }
+            ] as const
+          ).map(item => (
             <button
               className="min-h-8 rounded-control border border-(--ui-border-soft) px-3 text-xs text-(--ui-text-secondary) transition-colors hover:bg-(--chrome-action-hover) hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none disabled:opacity-50"
               disabled={!onOpenVoiceSettings}

@@ -274,7 +274,12 @@ export function AroThinkingSwitch(props: ModelMenuHostProps) {
     <Popover>
       <Tip label={c.thinking}>
         <PopoverTrigger asChild>
-          <button aria-label={c.thinkingLabel(c.levels[stop])} className="aro-think-pill" data-aro-thinking="" type="button">
+          <button
+            aria-label={c.thinkingLabel(c.levels[stop])}
+            className="aro-think-pill"
+            data-aro-thinking=""
+            type="button"
+          >
             <BarsGlyph level={strength} />
             <span>{c.levels[stop]}</span>
           </button>
@@ -368,7 +373,14 @@ interface PickRow {
 function CheckGlyph() {
   return (
     <svg aria-hidden="true" className="aro-pick-check" height="14" viewBox="0 0 14 14" width="14">
-      <path d="M3 7.5 5.8 10 11 4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" />
+      <path
+        d="M3 7.5 5.8 10 11 4"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.6"
+      />
     </svg>
   )
 }
@@ -419,7 +431,11 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
   const allRows = useMemo(
     () =>
       providers.flatMap(p =>
-        collapseModelFamilies(p.models ?? []).map(f => ({ key: modelVisibilityKey(p.slug, f.id), model: f.id, provider: p }))
+        collapseModelFamilies(p.models ?? []).map(f => ({
+          key: modelVisibilityKey(p.slug, f.id),
+          model: f.id,
+          provider: p
+        }))
       ),
     [providers]
   )

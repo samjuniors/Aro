@@ -83,9 +83,13 @@ export function AroProjectDialog() {
     }
 
     const selectedSessionId = $selectedStoredSessionId.get()
+
     if (selectedSessionId) {
       void assignSessionToProject(selectedSessionId, projectId)
-      setSessions(prev => prev.map(session => session.id === selectedSessionId ? { ...session, cwd: target || null } : session))
+      setSessions(prev =>
+        prev.map(session => (session.id === selectedSessionId ? { ...session, cwd: target || null } : session))
+      )
+
       if (target) {
         commitWorkspaceCwdForSelectedSession(target)
       }
@@ -112,22 +116,29 @@ export function AroProjectDialog() {
   }, [open, state?.folder, state?.name])
 
   const executeAddFolder = async (dir: string) => {
-    if (!state?.projectId) {return}
+    if (!state?.projectId) {
+      return
+    }
     setSubmitting(true)
 
     try {
       await addProjectFolder(state.projectId, dir)
       const target = dir.trim()
+
       if (target) {
         setCurrentCwd(target)
         setNewChatWorkspaceTarget(target)
         followEnteredProjectCwd(target)
         const selectedSessionId = $selectedStoredSessionId.get()
+
         if (selectedSessionId) {
           commitWorkspaceCwdForSelectedSession(target)
-          setSessions(prev => prev.map(session => session.id === selectedSessionId ? { ...session, cwd: target || null } : session))
+          setSessions(prev =>
+            prev.map(session => (session.id === selectedSessionId ? { ...session, cwd: target || null } : session))
+          )
         }
       }
+
       closeProjectDialog()
       notify({ kind: 'info', message: 'Folder added to project' })
     } finally {
@@ -149,6 +160,7 @@ export function AroProjectDialog() {
         activateProject(existingId, folder)
         closeProjectDialog()
         notify({ kind: 'info', message: 'Opened existing project' })
+
         return
       }
 
@@ -176,10 +188,7 @@ export function AroProjectDialog() {
 
       closeProjectDialog()
       clearNewProjectDropPlacement()
-      void Promise.all([
-        refreshProjects().catch(() => { }),
-        refreshProjectTree().catch(() => { })
-      ])
+      void Promise.all([refreshProjects().catch(() => {}), refreshProjectTree().catch(() => {})])
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -193,15 +202,19 @@ export function AroProjectDialog() {
     try {
       const dir = await pickProjectFolder()
 
-      if (!dir) { return }
+      if (!dir) {
+        return
+      }
 
       if (mode === 'add-folder' && state?.projectId) {
         if (!isFolderTrusted(dir)) {
           setPendingTrustFolder(dir)
+
           return
         }
 
         await executeAddFolder(dir)
+
         return
       }
 
@@ -209,7 +222,11 @@ export function AroProjectDialog() {
 
       // Auto-populate name if empty
       if (mode === 'create' && !name.trim()) {
-        const base = dir.replace(/[/\\]+$/, '').split(/[/\\]/).pop() || dir
+        const base =
+          dir
+            .replace(/[/\\]+$/, '')
+            .split(/[/\\]/)
+            .pop() || dir
         setName(base)
       }
     } catch (err) {
@@ -220,7 +237,9 @@ export function AroProjectDialog() {
   const handleClone = async () => {
     const url = repoUrl.trim()
 
-    if (!url || !cloneRepository) { return }
+    if (!url || !cloneRepository) {
+      return
+    }
 
     setError('')
     setCloning(true)
@@ -229,13 +248,19 @@ export function AroProjectDialog() {
       // Main validates the URL, asks where to clone, and runs git; null means the user cancelled the picker.
       const cloned = await cloneRepository(url)
 
-      if (!cloned) { return }
+      if (!cloned) {
+        return
+      }
 
       setFolders(prev => (prev.includes(cloned.path) ? prev : [...prev, cloned.path]))
       setName(prev => prev.trim() || cloned.repositoryName)
       setRepoUrl('')
     } catch (err) {
-      setError(err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err))
+      setError(
+        err instanceof Error
+          ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+          : String(err)
+      )
     } finally {
       setCloning(false)
     }
@@ -246,7 +271,9 @@ export function AroProjectDialog() {
   }
 
   const handleConfirmTrust = async () => {
-    if (!pendingTrustFolder) {return}
+    if (!pendingTrustFolder) {
+      return
+    }
     const folder = pendingTrustFolder
     trustFolder(folder)
     setPendingTrustFolder(null)
@@ -264,7 +291,9 @@ export function AroProjectDialog() {
     const trimmed = name.trim()
 
     if (mode === 'rename') {
-      if (!trimmed || !state?.projectId) { return }
+      if (!trimmed || !state?.projectId) {
+        return
+      }
       setSubmitting(true)
 
       try {
@@ -296,8 +325,10 @@ export function AroProjectDialog() {
       }
 
       const folder = folders[0]
+
       if (folder && !isFolderTrusted(folder)) {
         setPendingTrustFolder(folder)
+
         return
       }
 
@@ -305,30 +336,22 @@ export function AroProjectDialog() {
     }
   }
 
-  const title =
-    pendingTrustFolder
-      ? 'Trust this folder?'
-      : mode === 'rename'
-        ? 'Rename project'
-        : mode === 'add-folder'
-          ? 'Add source folder'
-          : 'Create project'
+  const title = pendingTrustFolder
+    ? 'Trust this folder?'
+    : mode === 'rename'
+      ? 'Rename project'
+      : mode === 'add-folder'
+        ? 'Add source folder'
+        : 'Create project'
 
-  const sub =
-    pendingTrustFolder
-      ? 'OLYQA Agent requires read, edit, and execution access to files in this directory.'
-      : mode === 'create'
-        ? 'Projects organize your code repos, sessions, and workspaces together.'
-        : undefined
+  const sub = pendingTrustFolder
+    ? 'OLYQA Agent requires read, edit, and execution access to files in this directory.'
+    : mode === 'create'
+      ? 'Projects organize your code repos, sessions, and workspaces together.'
+      : undefined
 
   return (
-    <Modal
-      onClose={closeProjectDialog}
-      open={open}
-      sub={sub}
-      title={title}
-      width={520}
-    >
+    <Modal onClose={closeProjectDialog} open={open} sub={sub} title={title} width={520}>
       {pendingTrustFolder ? (
         <div className="p-5 pt-3 space-y-4">
           <div className="flex items-center gap-3 rounded-panel border border-aro-line-soft bg-aro-sunken/40 p-3">
@@ -336,9 +359,7 @@ export function AroProjectDialog() {
               <IconShield size={18} />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-aro-xs font-medium text-aro-ink-3">
-                Target Directory
-              </span>
+              <span className="block text-aro-xs font-medium text-aro-ink-3">Target Directory</span>
               <span className="block truncate text-aro-sm text-aro-ink" title={pendingTrustFolder}>
                 {pendingTrustFolder}
               </span>
@@ -349,28 +370,29 @@ export function AroProjectDialog() {
             <div className="flex items-start gap-2.5">
               <IconCheck className="shrink-0 text-aro-mint mt-0.5" size={13} />
               <div>
-                <span className="font-medium text-aro-ink">Read & Inspect:</span>{' '}
-                Browse workspace files, search repository code, and index symbols.
+                <span className="font-medium text-aro-ink">Read & Inspect:</span> Browse workspace files, search
+                repository code, and index symbols.
               </div>
             </div>
             <div className="flex items-start gap-2.5">
               <IconCheck className="shrink-0 text-aro-mint mt-0.5" size={13} />
               <div>
-                <span className="font-medium text-aro-ink">Edit & Create:</span>{' '}
-                Apply code changes, create files, and commit project updates.
+                <span className="font-medium text-aro-ink">Edit & Create:</span> Apply code changes, create files, and
+                commit project updates.
               </div>
             </div>
             <div className="flex items-start gap-2.5">
               <IconCheck className="shrink-0 text-aro-mint mt-0.5" size={13} />
               <div>
-                <span className="font-medium text-aro-ink">Execute:</span>{' '}
-                Run terminal commands, test suites, build scripts, and language tooling.
+                <span className="font-medium text-aro-ink">Execute:</span> Run terminal commands, test suites, build
+                scripts, and language tooling.
               </div>
             </div>
           </div>
 
           <p className="text-aro-xs text-aro-ink-4 leading-relaxed">
-            Only trust folders from authors and sources you trust. If you do not trust this directory, cancel to abort without granting execution access.
+            Only trust folders from authors and sources you trust. If you do not trust this directory, cancel to abort
+            without granting execution access.
           </p>
 
           {error && (
@@ -380,20 +402,10 @@ export function AroProjectDialog() {
           )}
 
           <div className="mt-6 flex items-center justify-end gap-2.5 pt-2 border-t border-aro-line-soft">
-            <Button
-              disabled={submitting}
-              onClick={() => setPendingTrustFolder(null)}
-              type="button"
-              variant="ghost"
-            >
+            <Button disabled={submitting} onClick={() => setPendingTrustFolder(null)} type="button" variant="ghost">
               Cancel
             </Button>
-            <Button
-              disabled={submitting}
-              onClick={() => void handleConfirmTrust()}
-              type="button"
-              variant="primary"
-            >
+            <Button disabled={submitting} onClick={() => void handleConfirmTrust()} type="button" variant="primary">
               {submitting ? 'Trusting…' : 'Trust folder'}
             </Button>
           </div>
@@ -454,9 +466,7 @@ export function AroProjectDialog() {
               {/* Source Folders Box */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-aro-xs font-medium text-aro-ink-2">
-                    Source folders
-                  </label>
+                  <label className="block text-aro-xs font-medium text-aro-ink-2">Source folders</label>
                   <span className="text-aro-xs text-aro-ink-4">
                     {folders.length} {folders.length === 1 ? 'folder' : 'folders'}
                   </span>
@@ -467,25 +477,20 @@ export function AroProjectDialog() {
                     <div className="space-y-1 mb-2.5">
                       {folders.map(folder => {
                         const base =
-                          folder.replace(/[/\\]+$/, '').split(/[/\\]/).pop() || folder
+                          folder
+                            .replace(/[/\\]+$/, '')
+                            .split(/[/\\]/)
+                            .pop() || folder
 
                         return (
                           <div
                             className="flex items-center gap-2 rounded-control border border-aro-line-soft bg-aro-raise/80 px-2.5 py-1.5"
                             key={folder}
                           >
-                            <IconFolder
-                              className="text-aro-ink-3 shrink-0"
-                              size={14}
-                              style={{ color }}
-                            />
+                            <IconFolder className="text-aro-ink-3 shrink-0" size={14} style={{ color }} />
                             <div className="min-w-0 flex-1">
-                              <span className="block truncate text-aro-xs font-medium text-aro-ink">
-                                {base}
-                              </span>
-                              <span className="block truncate text-aro-xs text-aro-ink-4">
-                                {folder}
-                              </span>
+                              <span className="block truncate text-aro-xs font-medium text-aro-ink">{base}</span>
+                              <span className="block truncate text-aro-xs text-aro-ink-4">{folder}</span>
                             </div>
                             <button
                               aria-label={`Remove ${base}`}
@@ -585,12 +590,7 @@ export function AroProjectDialog() {
 
           {/* Footer */}
           <div className="mt-6 flex items-center justify-end gap-2.5 pt-2 border-t border-aro-line-soft">
-            <Button
-              disabled={submitting}
-              onClick={closeProjectDialog}
-              type="button"
-              variant="ghost"
-            >
+            <Button disabled={submitting} onClick={closeProjectDialog} type="button" variant="ghost">
               Cancel
             </Button>
             <Button
@@ -598,11 +598,7 @@ export function AroProjectDialog() {
               type="submit"
               variant="primary"
             >
-              {submitting
-                ? 'Saving…'
-                : mode === 'rename'
-                  ? 'Save'
-                  : 'Create project'}
+              {submitting ? 'Saving…' : mode === 'rename' ? 'Save' : 'Create project'}
             </Button>
           </div>
         </form>

@@ -14,18 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import {
-  Button,
-  Checkbox,
-  EmptyState,
-  IconButton,
-  Input,
-  Modal,
-  Segmented,
-  Skeleton,
-  Textarea,
-  Toasts,
-} from './ui'
+import { Button, Checkbox, EmptyState, IconButton, Input, Modal, Segmented, Skeleton, Textarea, Toasts } from './ui'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const TOKENS_CSS_PATH = resolve(here, './tokens.css')
@@ -146,7 +135,7 @@ describe('Step 6: Keyboard Pass (Accessibility & Operability)', () => {
         items={[
           { value: 'all', label: 'All' },
           { value: 'active', label: 'Active' },
-          { value: 'done', label: 'Done' },
+          { value: 'done', label: 'Done' }
         ]}
         onChange={onSelect}
         value="all"
@@ -178,7 +167,9 @@ describe('Step 6: Reduced-Motion Parity Pass', () => {
   })
 
   it('strictly forces .001ms duration on all animations under reduced-motion in tokens.css', () => {
-    const reducedMotionRule = tokensCss.match(/html\[data-motion=['"]reduced['"]\]\s*\*\s*,\s*html\[data-motion=['"]reduced['"]\]\s*\*::before\s*,\s*html\[data-motion=['"]reduced['"]\]\s*\*::after\s*\{([^}]+)\}/)
+    const reducedMotionRule = tokensCss.match(
+      /html\[data-motion=['"]reduced['"]\]\s*\*\s*,\s*html\[data-motion=['"]reduced['"]\]\s*\*::before\s*,\s*html\[data-motion=['"]reduced['"]\]\s*\*::after\s*\{([^}]+)\}/
+    )
     expect(reducedMotionRule).toBeTruthy()
 
     const content = reducedMotionRule?.[1] ?? ''
@@ -201,7 +192,7 @@ describe('Step 6: Performance Budget & Zero-Layout Invariants', () => {
       /\btop\s*:/i,
       /\bleft\s*:/i,
       /\bright\s*:/i,
-      /\bbottom\s*:/i,
+      /\bbottom\s*:/i
     ]
 
     for (const kf of keyframes) {

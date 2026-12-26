@@ -28,9 +28,8 @@ it('reads a schema from the gateway and profile named by its query scope', async
   const fields = { 'agent.model': { type: 'string', default: 'laptop-model' } }
   window.hermesDesktop = {
     ...previousBridge,
-    api: async request => (request.connectionId === 'laptop' && request.profile === 'research'
-      ? { fields }
-      : { fields: {} }) as never
+    api: async request =>
+      (request.connectionId === 'laptop' && request.profile === 'research' ? { fields } : { fields: {} }) as never
   }
   setApiRequestConnection('devbox')
   setApiRequestProfile('default')
@@ -44,7 +43,9 @@ it('keeps an initial config retry on its original gateway after a switch', async
   const laptop = { model: 'laptop' }
   const devbox = { model: 'devbox' }
   let rejectFirst!: (reason: Error) => void
-  const firstRead = new Promise<never>((_, reject) => { rejectFirst = reject })
+  const firstRead = new Promise<never>((_, reject) => {
+    rejectFirst = reject
+  })
   let laptopReads = 0
   window.hermesDesktop = {
     ...previousBridge,
@@ -81,8 +82,12 @@ it('keeps an initial config retry on its original gateway after a switch', async
   })
 
   const unsubscribe = outgoingObserver.subscribe(() => undefined)
-  await act(async () => { switchTo('devbox') })
-  await act(async () => { rejectFirst(new Error('temporary connection failure')) })
+  await act(async () => {
+    switchTo('devbox')
+  })
+  await act(async () => {
+    rejectFirst(new Error('temporary connection failure'))
+  })
   await waitFor(() => expect(queryClient.isFetching({ queryKey: HERMES_CONFIG_KEY })).toBe(0))
   unsubscribe()
 
@@ -106,12 +111,18 @@ it('keeps profiles on one gateway separate through an active profile round trip'
 
   await waitFor(() => expect(result.current.data).toEqual(records.research))
   const researchWriter = result.current.writeCache
-  await act(async () => { $activeGatewayProfile.set('writer') })
+  await act(async () => {
+    $activeGatewayProfile.set('writer')
+  })
   await waitFor(() => expect(result.current.data).toEqual(records.writer))
-  act(() => { researchWriter({ model: 'research-late-save' }) })
+  act(() => {
+    researchWriter({ model: 'research-late-save' })
+  })
 
   expect(result.current.data).toEqual(records.writer)
-  await act(async () => { $activeGatewayProfile.set('research') })
+  await act(async () => {
+    $activeGatewayProfile.set('research')
+  })
   await waitFor(() => expect(result.current.data).toEqual(records.research))
   expect(queryClient.getQueryData(hermesConfigKey('writer', 'laptop'))).toEqual(records.writer)
 })

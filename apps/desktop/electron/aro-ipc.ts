@@ -42,14 +42,16 @@ const SCRUBBED_BRIDGE_PROVIDER_ENV_KEYS = [
   'ANTHROPIC_TOKEN',
   'CUSTOM_API_KEY',
   'AI_GATEWAY_API_KEY',
-  'NOUS_API_KEY',
+  'NOUS_API_KEY'
 ] as const
 
 function scrubBridgeDaemonEnv(baseEnv: NodeJS.ProcessEnv, repoRoot: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...baseEnv, PYTHONPATH: repoRoot }
+
   for (const key of SCRUBBED_BRIDGE_PROVIDER_ENV_KEYS) {
     delete env[key]
   }
+
   return env
 }
 

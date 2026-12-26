@@ -21,16 +21,19 @@ test('takes a PNG item as is, ahead of other image types', async () => {
   const png = await readClipboardImagePng([item('image/jpeg', JPEG), item('image/png', PNG)], () => {
     throw new Error('should not convert')
   })
+
   assert.ok(png?.equals(PNG))
 })
 
 test('converts a JPEG-only clipboard to PNG', async () => {
   const seen: Buffer[] = []
+
   const png = await readClipboardImagePng([item('image/jpeg', JPEG)], bytes => {
     seen.push(bytes)
 
     return CONVERTED
   })
+
   assert.ok(seen[0]?.equals(JPEG))
   assert.ok(png?.equals(CONVERTED))
 })

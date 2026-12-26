@@ -280,9 +280,13 @@ describe('AroProjectDialog', () => {
 
     it('shows the git error and keeps the dialog usable', async () => {
       withClone(
-        vi.fn().mockRejectedValue(
-          new Error("Error invoking remote method 'hermes:git:cloneRepository': Error: Use an HTTPS or SSH Git repository URL.")
-        )
+        vi
+          .fn()
+          .mockRejectedValue(
+            new Error(
+              "Error invoking remote method 'hermes:git:cloneRepository': Error: Use an HTTPS or SSH Git repository URL."
+            )
+          )
       )
       render(<AroProjectDialog />)
 

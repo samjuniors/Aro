@@ -58,9 +58,7 @@ export function ToolsetDetail({
         // aux "vision" row) via an internal deep link instead of leaving the
         // detail pane empty.
         <div className="grid gap-1.5">
-          <p className="text-aro-xs text-(--ui-text-tertiary)">
-            {t.skills.visionModelHint}
-          </p>
+          <p className="text-aro-xs text-(--ui-text-tertiary)">{t.skills.visionModelHint}</p>
           <div>
             <Button
               onClick={() => navigate(`${SETTINGS_ROUTE}?tab=config:model&aux=vision`)}

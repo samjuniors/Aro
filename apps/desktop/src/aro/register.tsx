@@ -34,7 +34,7 @@ registry.registerMany([
     area: ROUTES_AREA,
     title: 'OLYQA Doctor',
     data: { path: ARO_DOCTOR_ROUTE } satisfies RouteContribution,
-    render: () => <AroDoctorPage />,
+    render: () => <AroDoctorPage />
   },
 
   /* ── sidebar nav rows ──────────────────────────────────────────── */
@@ -42,7 +42,7 @@ registry.registerMany([
     id: 'aro-doctor',
     area: SIDEBAR_NAV_AREA,
     order: 56,
-    data: { codicon: 'pulse', label: 'OLYQA Doctor', path: ARO_DOCTOR_ROUTE } satisfies SidebarNavContribution,
+    data: { codicon: 'pulse', label: 'OLYQA Doctor', path: ARO_DOCTOR_ROUTE } satisfies SidebarNavContribution
   },
 
   /* ── appearance settings extra slot ──────────────────────────── */
@@ -51,6 +51,6 @@ registry.registerMany([
     area: APPEARANCE_AREAS.extra,
     title: 'Appearance',
     order: 10,
-    render: () => <AroAppearanceSettings />,
-  },
+    render: () => <AroAppearanceSettings />
+  }
 ])

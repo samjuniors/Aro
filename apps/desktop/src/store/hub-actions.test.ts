@@ -70,7 +70,10 @@ describe('installHubSkill failure surfacing', () => {
     installSkillFromHub.mockResolvedValue({ name: 'aro-skills-install-0123456789abcdefabcd' })
     getActionStatus.mockResolvedValue({
       name: 'aro-skills-install-0123456789abcdefabcd',
-      running: false, exit_code: null, pid: null, lines: ['Worker restarted']
+      running: false,
+      exit_code: null,
+      pid: null,
+      lines: ['Worker restarted']
     })
 
     await expect(installHubSkill('official/reviewer')).rejects.toThrow(/without a confirmed exit code/)
@@ -95,15 +98,16 @@ describe('installHubSkill failure surfacing', () => {
     installSkillFromHub.mockResolvedValue({ name: 'aro-skills-install-0123456789abcdefabcd' })
     getActionStatus.mockResolvedValue({
       name: 'aro-skills-install-0123456789abcdefabcd',
-      running: false, exit_code: 130, pid: null,
+      running: false,
+      exit_code: 130,
+      pid: null,
       lines: ['OLYQA: canceled before the installer started.']
     })
 
     await expect(installHubSkill('official/example')).rejects.toBeInstanceOf(HubActionCancelledError)
     expect($hubInstalledOverride.get()['official/example']).toBeUndefined()
     expect($hubActions.get()['official/example']?.running).toBe(false)
-    expect($hubActions.get()['official/example']?.actionName)
-      .toBe('aro-skills-install-0123456789abcdefabcd')
+    expect($hubActions.get()['official/example']?.actionName).toBe('aro-skills-install-0123456789abcdefabcd')
   })
 
   it('resolves and flips the row on a clean exit', async () => {

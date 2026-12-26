@@ -429,7 +429,11 @@ export function useTerminalSession({
   // Re-fit on activation: a tab hidden via display:none has a 0×0 host, so its
   // last fit is stale by the time it's shown again.
   const fitRef = useRef<(() => void) | null>(null)
-  const { latestFontFamilyRef, latestFontSizeRef, mountedRef } = useTerminalFontController({ fitRef, termRef, webglRef })
+  const { latestFontFamilyRef, latestFontSizeRef, mountedRef } = useTerminalFontController({
+    fitRef,
+    termRef,
+    webglRef
+  })
   const [status, setStatus] = useState<TerminalStatus>('starting')
   const [selection, setSelection] = useState('')
   const [selectionStyle, setSelectionStyle] = useState<CSSProperties | null>(null)
@@ -462,7 +466,7 @@ export function useTerminalSession({
     // preview pane sharing this global shortcut → label it with the file.
     const label = termSelection
       ? selectionLabelRef.current ||
-      (termRef.current ? terminalSelectionLabel(termRef.current, shellNameRef.current, selectedText) : 'selection')
+        (termRef.current ? terminalSelectionLabel(termRef.current, shellNameRef.current, selectedText) : 'selection')
       : previewSelectionLabel() || 'selection'
 
     onAddSelectionToChatRef.current(trimmed, label)
@@ -1148,6 +1152,7 @@ export function useTerminalSession({
     }
 
     const unregisterReader = registerTerminalReader(id, makeTerminalReader(term))
+
     const unregisterClearer = registerTerminalClearer(id, () => {
       term.clear()
       term.focus()

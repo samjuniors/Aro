@@ -89,7 +89,12 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
   it('shows only real user sources, deduplicates them, and collapses their controls', () => {
     $selectedStoredSessionId.set(sessionKey)
     $messages.set([
-      { id: 'user-source', role: 'user', attachmentRefs: ['@file:src/main.ts'], parts: [{ type: 'text', text: 'Review @file:src/main.ts and @file:README.md' }] },
+      {
+        id: 'user-source',
+        role: 'user',
+        attachmentRefs: ['@file:src/main.ts'],
+        parts: [{ type: 'text', text: 'Review @file:src/main.ts and @file:README.md' }]
+      },
       { id: 'assistant-source', role: 'assistant', parts: [{ type: 'text', text: 'Mention @file:invented.txt' }] }
     ])
     render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="A" />)
@@ -109,14 +114,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     })
 
     render(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
 
     // Both should be visible
@@ -131,14 +129,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     })
 
     const { rerender } = render(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
 
     expect(screen.getByRole('complementary', { name: 'Pinned task summary' })).toBeDefined()
@@ -148,14 +139,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
       setWorkspacePanelPercentage(25)
     })
     rerender(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
 
     // Overview panel disappears
@@ -167,14 +151,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
       setWorkspacePanelPercentage(35)
     })
     rerender(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
     expect(screen.queryByRole('complementary')).toBeNull()
   })
@@ -186,14 +163,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     })
 
     const { rerender } = render(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
 
     // Disappeared at 30%
@@ -204,14 +174,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
       setWorkspacePanelPercentage(18)
     })
     rerender(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
 
     // Reappears!
@@ -225,14 +188,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     })
 
     const { rerender } = render(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
 
     expect(screen.getByRole('complementary', { name: 'Pinned task summary' })).toBeDefined()
@@ -248,14 +204,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
       setWorkspacePanelPercentage(15)
     })
     rerender(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
     expect(screen.queryByRole('complementary')).toBeNull()
 
@@ -263,14 +212,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
       setWorkspacePanelPercentage(22)
     })
     rerender(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
     expect(screen.queryByRole('complementary')).toBeNull()
   })
@@ -282,14 +224,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     })
 
     const { rerender } = render(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
 
     // User hides overview panel while workspace panel is open
@@ -304,14 +239,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
       setWorkspacePanelPercentage(0)
     })
     rerender(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
 
     // Overview panel reappears!
@@ -323,14 +251,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     setWorkspacePanelPercentage(30)
 
     const { rerender } = render(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
 
     expect(screen.queryByRole('complementary')).toBeNull()
@@ -349,14 +270,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     setWorkspacePanelPercentage(20)
 
     render(
-      <PinnedSummary
-        added={5}
-        completed={2}
-        removed={1}
-        running={1}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={5} completed={2} removed={1} running={1} sessionKey={sessionKey} title="Test Project" />
     )
 
     const closeButtons = screen.getAllByRole('button', { name: 'Hide pinned summary' })
@@ -371,19 +285,14 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     $fileBrowserOpen.set(false)
 
     render(
-      <PinnedSummary
-        added={3}
-        completed={1}
-        removed={0}
-        running={2}
-        sessionKey={sessionKey}
-        title="Test Project"
-      />
+      <PinnedSummary added={3} completed={1} removed={0} running={2} sessionKey={sessionKey} title="Test Project" />
     )
 
     // Initially expanded
     expect(screen.getByRole('button', { name: 'Collapse summary' })).toBeDefined()
-    expect(within(screen.getByRole('complementary', { name: 'Pinned task summary' })).getByText('Changes')).toBeDefined()
+    expect(
+      within(screen.getByRole('complementary', { name: 'Pinned task summary' })).getByText('Changes')
+    ).toBeDefined()
     expect(screen.getByText('Agents')).toBeDefined()
 
     // Click collapse arrow button
@@ -391,26 +300,29 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
 
     // Now collapsed: body hidden, button says Expand summary, and compact badges visible in header
     expect(screen.getByRole('button', { name: 'Expand summary' })).toBeDefined()
-    expect(within(screen.getByRole('complementary', { name: 'Pinned task summary' })).getByText('Changes').closest('.aro-summary-disclosure')?.hasAttribute('inert')).toBe(true)
+    expect(
+      within(screen.getByRole('complementary', { name: 'Pinned task summary' }))
+        .getByText('Changes')
+        .closest('.aro-summary-disclosure')
+        ?.hasAttribute('inert')
+    ).toBe(true)
 
     // Click expand arrow button
     fireEvent.click(screen.getByRole('button', { name: 'Expand summary' }))
     expect(screen.getByRole('button', { name: 'Collapse summary' })).toBeDefined()
-    expect(within(screen.getByRole('complementary', { name: 'Pinned task summary' })).getByText('Changes').closest('.aro-summary-disclosure')?.hasAttribute('inert')).toBe(false)
+    expect(
+      within(screen.getByRole('complementary', { name: 'Pinned task summary' }))
+        .getByText('Changes')
+        .closest('.aro-summary-disclosure')
+        ?.hasAttribute('inert')
+    ).toBe(false)
   })
 
   it('dynamically hides Changes and Subagents rows when their counts are 0', () => {
     $fileBrowserOpen.set(false)
 
     render(
-      <PinnedSummary
-        added={0}
-        completed={0}
-        removed={0}
-        running={0}
-        sessionKey={sessionKey}
-        title="Empty Project"
-      />
+      <PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="Empty Project" />
     )
 
     // Changes row should not be displayed
@@ -479,14 +391,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     })
 
     const { rerender } = render(
-      <PinnedSummary
-        added={4}
-        completed={0}
-        removed={2}
-        running={0}
-        sessionKey={sessionKey}
-        title="Active Project"
-      />
+      <PinnedSummary added={4} completed={0} removed={2} running={0} sessionKey={sessionKey} title="Active Project" />
     )
 
     expect(screen.getByText('npm run dev')).toBeDefined()
@@ -504,4 +409,3 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     expect(screen.getByText('Implement fleet monitoring UI')).toBeDefined()
   })
 })
-

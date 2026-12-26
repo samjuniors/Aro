@@ -234,9 +234,13 @@ export function sectionFieldEntries(
 
         // The backend omits unset STT from its default-derived schema as well as
         // config; keep the provider selector reachable without seeding a value.
-        const field = schema[k] ?? (k === 'stt.provider'
-          ? { type: 'select' as const, options: ENUM_OPTIONS[k] }
-          : value === undefined ? undefined : inferFieldSchema(value))
+        const field =
+          schema[k] ??
+          (k === 'stt.provider'
+            ? { type: 'select' as const, options: ENUM_OPTIONS[k] }
+            : value === undefined
+              ? undefined
+              : inferFieldSchema(value))
 
         return field ? [[k, field] as [string, ConfigFieldSchema]] : []
       })

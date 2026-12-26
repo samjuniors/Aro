@@ -22,9 +22,16 @@ it('leaves nested controls and prevented keyboard events to their owners', () =>
   const onClick = vi.fn()
 
   const { getByRole } = render(
-    <ListRow action={<button>More</button>} onClick={onClick} onKeyDown={event => {
-      if (event.key === 'Enter') {event.preventDefault()}
-    }} title="Preferences" />
+    <ListRow
+      action={<button>More</button>}
+      onClick={onClick}
+      onKeyDown={event => {
+        if (event.key === 'Enter') {
+          event.preventDefault()
+        }
+      }}
+      title="Preferences"
+    />
   )
 
   fireEvent.keyDown(getByRole('button', { name: 'More' }), { key: ' ' })

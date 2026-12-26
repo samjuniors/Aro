@@ -75,14 +75,10 @@ export function seedDesignModeSession(withApproval: boolean): string {
       parts: [
         tool('t4', 'terminal', { command: 'npm test -- settings' }, { output: '15 passed, 0 failed', exit_code: 0 }),
         {
-          ...(tool(
-            't5',
-            'write_file',
-            { path: 'src/app/settings/billing.tsx' },
-            { success: true }
-          ) as object),
+          ...(tool('t5', 'write_file', { path: 'src/app/settings/billing.tsx' }, { success: true }) as object),
           toolResultMetadata: {
-            inline_diff: '--- a/src/app/settings/billing.tsx\n+++ b/src/app/settings/billing.tsx\n@@ -0,0 +1,3 @@\n+export function Billing() {\n+  return null\n+}',
+            inline_diff:
+              '--- a/src/app/settings/billing.tsx\n+++ b/src/app/settings/billing.tsx\n@@ -0,0 +1,3 @@\n+export function Billing() {\n+  return null\n+}',
             diff_stats: { added: 64, removed: 0 }
           }
         } as never,

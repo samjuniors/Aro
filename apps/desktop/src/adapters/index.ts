@@ -70,12 +70,7 @@ export type { CodeSearchAdapter, CodeSearchQuery, CodeSearchResult, SearchHit } 
 export type { DoctorAdapter, DoctorCheck, DoctorCheckState } from './doctor'
 export type { EditorInstall, ExternalEditorsAdapter, SupportedIde } from './editors'
 export type { RulesAdapter } from './rules'
-export type {
-  AroRuntimeAdapter,
-  AroRuntimeCapabilities,
-  AroRuntimeState,
-  AroRuntimeStatus
-} from './runtime'
+export type { AroRuntimeAdapter, AroRuntimeCapabilities, AroRuntimeState, AroRuntimeStatus } from './runtime'
 /* Re-exports: components import interface types and stores from here. */
 export type { NewTaskInput, TasksAdapter, WorkspaceTask, WorkspaceTaskStatus } from './tasks'
 export {

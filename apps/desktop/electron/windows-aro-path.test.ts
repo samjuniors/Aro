@@ -8,4 +8,3 @@ describe('windows-aro-path', () => {
     expect(typeof resolveVenvAroCommand).toBe('function')
   })
 })
-

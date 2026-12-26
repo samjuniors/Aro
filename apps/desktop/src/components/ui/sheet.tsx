@@ -103,10 +103,7 @@ function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPr
 function SheetDescription({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Description>) {
   return (
     <SheetPrimitive.Description
-      className={cn(
-        'text-aro-xs text-(--ui-text-tertiary)',
-        className
-      )}
+      className={cn('text-aro-xs text-(--ui-text-tertiary)', className)}
       data-slot="sheet-description"
       {...props}
     />

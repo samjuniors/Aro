@@ -24,8 +24,24 @@ export type Step =
   | { type: 'user'; text: string; at: string; attachments?: string[] }
   | { type: 'text'; text: string; agentId: string }
   | { type: 'thinking'; text: string; ms: number }
-  | { type: 'tool'; tool: ToolName; name?: string; target?: string; status: 'running' | 'done' | 'error'; ms?: number; lines?: string[]; output?: string[]; diff?: DiffFile }
-  | { type: 'approval'; command: string; reason: string; risk: 'low' | 'medium' | 'high'; state: 'open' | 'allowed' | 'denied' }
+  | {
+      type: 'tool'
+      tool: ToolName
+      name?: string
+      target?: string
+      status: 'running' | 'done' | 'error'
+      ms?: number
+      lines?: string[]
+      output?: string[]
+      diff?: DiffFile
+    }
+  | {
+      type: 'approval'
+      command: string
+      reason: string
+      risk: 'low' | 'medium' | 'high'
+      state: 'open' | 'allowed' | 'denied'
+    }
   | { type: 'checkpoint'; hash: string; label: string }
 
 export type TaskStatus = 'backlog' | 'ready' | 'running' | 'review' | 'done'
@@ -61,8 +77,11 @@ export function splitHunks(file: DiffFile): Hunk[] {
 
     cur.lines.push(ln)
 
-    if (ln.t === 'add') {cur.adds++}
-    else if (ln.t === 'del') {cur.dels++}
+    if (ln.t === 'add') {
+      cur.adds++
+    } else if (ln.t === 'del') {
+      cur.dels++
+    }
   }
 
   return hunks
@@ -75,7 +94,7 @@ export const AGENTS: Record<string, { name: string; glyph: string; from: string;
   'claude-code': { name: 'Claude Code', glyph: 'CL', from: '#d97757', to: '#c3553b' },
   codex: { name: 'Codex', glyph: 'CX', from: '#10a37f', to: '#0d8a6a' },
   cursor: { name: 'Cursor', glyph: 'CU', from: '#f1f5f9', to: '#94a3b8' },
-  'glm-code': { name: 'GLM Code', glyph: 'GL', from: '#7c6bff', to: '#4a3ec2' },
+  'glm-code': { name: 'GLM Code', glyph: 'GL', from: '#7c6bff', to: '#4a3ec2' }
 }
 export const agentById = (id: string) => AGENTS[id] ?? AGENTS.aro
 
@@ -93,4 +112,3 @@ export const TRANSCRIPT: Step[] = []
 /* ============================== tasks ============================== */
 
 export const TASKS: Task[] = []
-

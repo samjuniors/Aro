@@ -361,7 +361,9 @@ describe('BootFailureOverlay', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /reinstall the app/i }))
       await waitFor(() =>
-        expect(openExternal).toHaveBeenCalledWith('https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/desktop.md')
+        expect(openExternal).toHaveBeenCalledWith(
+          'https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/desktop.md'
+        )
       )
     } finally {
       restore()
@@ -497,4 +499,3 @@ describe('BootFailureOverlay', () => {
     expect($desktopBoot.get().offlineMode).toBe(true)
   })
 })
-

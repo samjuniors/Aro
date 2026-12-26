@@ -251,12 +251,15 @@ export async function runDesktopChatSmoke(page: Page, options: DesktopChatSmokeO
     // visible and Playwright's trial click succeeds, leaving pressSequentially
     // with only a prefix of the prompt. Close the app-owned tour before typing.
     const tourClose = page.locator('.driver-popover-close-btn')
+
     const tourShown = await tourClose.waitFor({ state: 'visible', timeout: 3_000 })
       .then(() => true).catch(() => false)
+
     if (tourShown) {
       await tourClose.click()
       await tourClose.waitFor({ state: 'hidden', timeout: 5_000 })
     }
+
     const identity = await readChatIdentity(page)
 
     if (expectCommit) { assertChatCommit(identity, expectCommit, options.provenanceCommit) }

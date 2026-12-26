@@ -22,7 +22,12 @@ import {
   LIVENESS_REPROBE_DELAY_MS
 } from '@/lib/gateway-liveness-policy'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
-import { BACKEND_BOOT_WAIT_TIMEOUT_MS, RECONNECT_ATTEMPT_TIMEOUT_MS, TimeoutError, withTimeout } from '@/lib/with-timeout'
+import {
+  BACKEND_BOOT_WAIT_TIMEOUT_MS,
+  RECONNECT_ATTEMPT_TIMEOUT_MS,
+  TimeoutError,
+  withTimeout
+} from '@/lib/with-timeout'
 import { isLocalProfileNative, setNativeWorkerReady } from '@/store/aro-transport'
 import {
   $desktopBoot,
@@ -1619,7 +1624,6 @@ export function useGatewayBoot({
               initialUrl: wsUrl
             })
           }
-
         }
 
         stage = 'connected'
@@ -1684,8 +1688,8 @@ export function useGatewayBoot({
           // that never became usable is retryable on its own. Anything after a
           // successful dial keeps the terminal recovery surface.
           const canRetry = bootRetryAttempt < BOOT_RETRY_MAX_ATTEMPTS
-          const retryable =
-            canRetry && (stage === 'dialing' || nativeStartFailed || (await bootFailureIsRetryable()))
+
+          const retryable = canRetry && (stage === 'dialing' || nativeStartFailed || (await bootFailureIsRetryable()))
 
           if (retryable && !cancelled) {
             const delay = reconnectBackoffDelayMs(bootRetryAttempt, { baseDelayMs: BOOT_RETRY_BASE_DELAY_MS })
@@ -1763,6 +1767,7 @@ export function useGatewayBoot({
       if (cancelled || !isLocalProfileNative('local', profile)) {
         return
       }
+
       const seen = nativeWorkers.get(profile)
       const pid = diag.pid ?? null
 

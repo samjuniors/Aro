@@ -15,7 +15,7 @@ describe('AroCostDashboard', () => {
       output: 3400,
       total: 15400,
       cost_usd: 0.045,
-      cache_hit_pct: 82.5,
+      cache_hit_pct: 82.5
     })
   })
 

@@ -10,6 +10,7 @@ import type { AroAccountSession } from './aro-firebase-auth'
 
 function createFakeStoreIo(): { io: AroAccountStoreIo; getRaw: () => string } {
   let disk = '{}'
+
   const io: AroAccountStoreIo = {
     encrypt: (txt: string) => ({ encoding: 'safeStorage', value: Buffer.from(txt).toString('base64') }),
     decrypt: (sec: any) => (sec?.value ? Buffer.from(sec.value, 'base64').toString('utf8') : ''),
@@ -18,12 +19,14 @@ function createFakeStoreIo(): { io: AroAccountStoreIo; getRaw: () => string } {
       disk = t
     }
   }
+
   return { io, getRaw: () => disk }
 }
 
 describe('aro-auth-ipc', () => {
   it('registers all auth and gateway IPC channels', () => {
     const handlers = new Map<string, Function>()
+
     const ipcMain: any = {
       handle: (channel: string, fn: Function) => {
         handlers.set(channel, fn)
@@ -34,6 +37,7 @@ describe('aro-auth-ipc', () => {
     }
 
     const { io } = createFakeStoreIo()
+
     const unregister = registerAroAuthIpc({
       ipcMain,
       openExternal: async () => {},
@@ -55,6 +59,7 @@ describe('aro-auth-ipc', () => {
 
   it('getSession and logout handle session lifecycle accurately', async () => {
     const handlers = new Map<string, Function>()
+
     const ipcMain: any = {
       handle: (channel: string, fn: Function) => {
         handlers.set(channel, fn)
@@ -62,6 +67,7 @@ describe('aro-auth-ipc', () => {
     }
 
     const { io } = createFakeStoreIo()
+
     const session: AroAccountSession = {
       uid: 'user_ipc_test',
       email: 'ipc@aro.test',
@@ -73,9 +79,11 @@ describe('aro-auth-ipc', () => {
     }
 
     // Pre-populate store
-    io.writeStoreText(JSON.stringify({
-      default: io.encrypt(JSON.stringify(session))
-    }))
+    io.writeStoreText(
+      JSON.stringify({
+        default: io.encrypt(JSON.stringify(session))
+      })
+    )
 
     registerAroAuthIpc({
       ipcMain,
@@ -106,6 +114,7 @@ describe('aro-auth-ipc', () => {
     const handlers = new Map<string, Function>()
     const ipcMain: any = { handle: (channel: string, fn: Function) => handlers.set(channel, fn) }
     const { io } = createFakeStoreIo()
+
     const session: AroAccountSession = {
       uid: 'pinned-user',
       email: 'pinned@aro.test',
@@ -115,31 +124,44 @@ describe('aro-auth-ipc', () => {
       expiresAt: Date.now() + 3600000,
       projectId: 'aro1-e35ac'
     }
+
     io.writeStoreText(JSON.stringify({ default: io.encrypt(JSON.stringify(session)) }))
     let networkCalls = 0
     registerAroAuthIpc({
-      ipcMain, openExternal: async () => {}, storeIo: io,
+      ipcMain,
+      openExternal: async () => {},
+      storeIo: io,
       trustedGatewayUrl: 'https://aro-cloud.example.workers.dev',
       fetcher: (async () => {
         networkCalls++
+
         return Response.json({ subject: 'pinned-user', mode: 'bring_your_own_key', managed_billing: false })
       }) as typeof fetch
     })
     const malicious = 'https://attacker.example'
     const me = await handlers.get(ARO_AUTH_CHANNELS.gatewayMe)!({}, malicious, 'default')
     expect(me.ok).toBe(false)
-    const ai = await handlers.get(ARO_AUTH_CHANNELS.gatewayCallAi)!({}, {
-      gatewayUrl: malicious,
-      route: '/v1/ai/openai/chat/completions',
-      providerKey: 'private-provider-key',
-      body: { model: 'some-model' }
-    })
+
+    const ai = await handlers.get(ARO_AUTH_CHANNELS.gatewayCallAi)!(
+      {},
+      {
+        gatewayUrl: malicious,
+        route: '/v1/ai/openai/chat/completions',
+        providerKey: 'private-provider-key',
+        body: { model: 'some-model' }
+      }
+    )
+
     expect(ai.ok).toBe(false)
     const ready = await handlers.get(ARO_AUTH_CHANNELS.gatewayReady)!({}, malicious)
     expect(ready.ok).toBe(false)
     expect(networkCalls).toBe(0)
 
-    const trusted = await handlers.get(ARO_AUTH_CHANNELS.gatewayMe)!({}, 'https://aro-cloud.example.workers.dev', 'default')
+    const trusted = await handlers.get(ARO_AUTH_CHANNELS.gatewayMe)!(
+      {},
+      'https://aro-cloud.example.workers.dev',
+      'default'
+    )
     expect(trusted.ok).toBe(true)
     expect(networkCalls).toBe(1)
   })
@@ -151,14 +173,15 @@ describe('aro-auth-ipc', () => {
     let browserOpens = 0
     registerAroAuthIpc({
       ipcMain,
-      openExternal: async () => { browserOpens++ },
+      openExternal: async () => {
+        browserOpens++
+      },
       storeIo: io,
       defaultConfig: { projectId: 'aro1-e35ac', authDomain: 'aro1-e35ac.firebaseapp.com' }
     })
     const res = await handlers.get(ARO_AUTH_CHANNELS.login)!({}, { projectId: 'attacker-project' }, 'default')
     expect(res.ok).toBe(false)
     expect(browserOpens).toBe(0)
-
   })
 
   it('a build with empty public config says "not configured", opens no browser and offers no gateway', async () => {
@@ -168,7 +191,9 @@ describe('aro-auth-ipc', () => {
     let browserOpens = 0
     registerAroAuthIpc({
       ipcMain,
-      openExternal: async () => { browserOpens++ },
+      openExternal: async () => {
+        browserOpens++
+      },
       storeIo: io,
       trustedGatewayUrl: undefined,
       defaultConfig: { projectId: 'aro1-e35ac', authDomain: 'aro1-e35ac.firebaseapp.com' }
@@ -180,7 +205,7 @@ describe('aro-auth-ipc', () => {
     expect((await handlers.get(ARO_AUTH_CHANNELS.gatewayGetConfig)!({})).trustedGatewayUrl).toBeFalsy()
   })
 
-  it('rejects a renderer-supplied API key or OAuth client: sign-in uses only main\'s shipped identity', async () => {
+  it("rejects a renderer-supplied API key or OAuth client: sign-in uses only main's shipped identity", async () => {
     const handlers = new Map<string, Function>()
     const ipcMain: any = { handle: (channel: string, fn: Function) => handlers.set(channel, fn) }
     const { io } = createFakeStoreIo()
@@ -188,7 +213,10 @@ describe('aro-auth-ipc', () => {
     registerAroAuthIpc({
       ipcMain,
       // Records the consent URL, then fails so an accepted login ends at once instead of waiting for a callback.
-      openExternal: async url => { opened.push(url); throw new Error('no browser in tests') },
+      openExternal: async url => {
+        opened.push(url)
+        throw new Error('no browser in tests')
+      },
       storeIo: io,
       defaultConfig: {
         projectId: 'aro1-e35ac',
@@ -224,6 +252,7 @@ describe('aro-auth-ipc', () => {
       expiresAt: Date.now() - 10000,
       projectId: 'aro1-e35ac'
     }
+
     io.writeStoreText(JSON.stringify({ default: io.encrypt(JSON.stringify(expiredSession)) }))
 
     // Fetcher fails refresh
@@ -250,7 +279,11 @@ describe('aro-auth-ipc', () => {
     expect(getSessionRes.account).toBeNull()
 
     // gateway calls must fail because session is invalid
-    const meRes = await handlers.get(ARO_AUTH_CHANNELS.gatewayMe)!({}, 'https://aro-cloud.example.workers.dev', 'default')
+    const meRes = await handlers.get(ARO_AUTH_CHANNELS.gatewayMe)!(
+      {},
+      'https://aro-cloud.example.workers.dev',
+      'default'
+    )
     expect(meRes.ok).toBe(false)
     expect(meRes.error).toContain('Not logged in')
   })
@@ -269,9 +302,11 @@ describe('aro-auth-ipc', () => {
       expiresAt: Date.now() + 3600000,
       projectId: 'aro1-e35ac'
     }
+
     io.writeStoreText(JSON.stringify({ default: io.encrypt(JSON.stringify(validSession)) }))
 
     const sentEvents: Array<{ channel: string; data: any }> = []
+
     const fakeSender = {
       isDestroyed: () => false,
       send: (channel: string, data: any) => {
@@ -281,6 +316,7 @@ describe('aro-auth-ipc', () => {
 
     // Create a mock readable stream
     const encoder = new TextEncoder()
+
     const stream = new ReadableStream({
       start(controller) {
         controller.enqueue(encoder.encode('data: chunk 1\n\n'))
@@ -296,6 +332,7 @@ describe('aro-auth-ipc', () => {
           headers: { 'content-type': 'text/event-stream' }
         })
       }
+
       throw new Error(`Unexpected url: ${url}`)
     }
 
@@ -346,6 +383,7 @@ describe('aro-auth-ipc', () => {
       expiresAt: Date.now() + 3600000,
       projectId: 'aro1-e35ac'
     }
+
     io.writeStoreText(JSON.stringify({ default: io.encrypt(JSON.stringify(session)) }))
 
     let receivedUrl = ''
@@ -356,6 +394,7 @@ describe('aro-auth-ipc', () => {
       trustedGatewayUrl: 'https://aro-cloud.example.workers.dev',
       fetcher: (async (url: string) => {
         receivedUrl = url
+
         return Response.json({ status: 'ready', ai: true })
       }) as typeof fetch
     })
@@ -385,9 +424,12 @@ describe('aro-auth-ipc', () => {
       expiresAt: Date.now() + 3600000,
       projectId: 'aro1-e35ac'
     }
-    io.writeStoreText(JSON.stringify({
-      profile_a: io.encrypt(JSON.stringify(sessionA))
-    }))
+
+    io.writeStoreText(
+      JSON.stringify({
+        profile_a: io.encrypt(JSON.stringify(sessionA))
+      })
+    )
 
     // Hanging stream that waits for abort signal
     const fakeFetcher: any = async (_url: string, opts: any) => {
@@ -398,6 +440,7 @@ describe('aro-auth-ipc', () => {
           })
         }
       })
+
       return new Response(stream, {
         status: 200,
         headers: { 'content-type': 'text/event-stream' }
@@ -449,6 +492,7 @@ describe('aro-auth-ipc', () => {
         streamId: 'stream-collision-test'
       }
     )
+
     expect(collisionRes.ok).toBe(false)
     expect(collisionRes.error).toContain('Stream ID collision')
 
@@ -458,6 +502,7 @@ describe('aro-auth-ipc', () => {
       'stream-collision-test',
       'profile_a'
     )
+
     expect(cancelDiffWindow.ok).toBe(false)
     expect(cancelDiffWindow.error).toContain('Unauthorized: cannot cancel a stream owned by another window')
 
@@ -467,6 +512,7 @@ describe('aro-auth-ipc', () => {
       'stream-collision-test',
       'profile_b'
     )
+
     expect(cancelDiffProfile.ok).toBe(false)
     expect(cancelDiffProfile.error).toContain('Unauthorized: cannot cancel a stream owned by another profile')
 
@@ -476,6 +522,7 @@ describe('aro-auth-ipc', () => {
       'stream-collision-test',
       'profile_a'
     )
+
     expect(cancelLegit.ok).toBe(true)
 
     // Await first stream resolution after abort

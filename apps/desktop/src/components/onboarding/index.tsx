@@ -558,9 +558,7 @@ function FreeTierReadyPanel({
         )}
       >
         <div className="flex items-center gap-2">
-          <span className="text-aro-xs text-muted-foreground">
-            {t.onboarding.defaultModel}
-          </span>
+          <span className="text-aro-xs text-muted-foreground">{t.onboarding.defaultModel}</span>
           <Badge size="xs" variant="success">
             {t.onboarding.freeTier}
           </Badge>

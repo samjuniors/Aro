@@ -72,10 +72,17 @@ export function PanelHeader({ actions, subtitle, title }: PanelHeaderProps) {
     // layout space, so header actions would otherwise slide right up against it.
     // Reserve clearance (button footprint from the card edge + a small gap) on
     // the right whenever actions are present.
-    <header className={cn('mb-4 flex shrink-0 flex-wrap items-start justify-between gap-x-3 gap-y-2', actions ? 'pe-8' : undefined)}>
+    <header
+      className={cn(
+        'mb-4 flex shrink-0 flex-wrap items-start justify-between gap-x-3 gap-y-2',
+        actions ? 'pe-8' : undefined
+      )}
+    >
       <div className="min-w-0">
         <h2 className="text-aro-xl font-semibold wrap-anywhere text-foreground">{title}</h2>
-        {subtitle ? <p className="mt-0.5 max-w-prose text-aro-sm wrap-anywhere text-muted-foreground">{subtitle}</p> : null}
+        {subtitle ? (
+          <p className="mt-0.5 max-w-prose text-aro-sm wrap-anywhere text-muted-foreground">{subtitle}</p>
+        ) : null}
       </div>
       {actions ? <div className="flex min-w-0 flex-wrap items-center gap-1.5">{actions}</div> : null}
     </header>
@@ -298,11 +305,7 @@ export function PanelEmpty({ icon = 'inbox', ...props }: PanelEmptyProps) {
 }
 
 export function PanelSectionLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn('text-aro-xs font-medium text-muted-foreground', className)}>
-      {children}
-    </div>
-  )
+  return <div className={cn('text-aro-xs font-medium text-muted-foreground', className)}>{children}</div>
 }
 
 // Inspector-style key/value grid (mirrors the trace span inspector's <dl>).

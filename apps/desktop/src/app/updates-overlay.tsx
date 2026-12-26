@@ -229,9 +229,7 @@ function IdleView({
     return (
       <div className="grid gap-4 px-6 pb-6 pt-1 pr-8">
         <VersionHero
-          renderHeading={heading => (
-            <DialogTitle className="text-lg font-semibold">{heading}</DialogTitle>
-          )}
+          renderHeading={heading => <DialogTitle className="text-lg font-semibold">{heading}</DialogTitle>}
           version={version}
         />
         <div className="flex flex-col items-center gap-2 text-center">
@@ -255,9 +253,7 @@ function IdleView({
     return (
       <div className="grid gap-4 px-6 pb-6 pt-1 pr-8">
         <VersionHero
-          renderHeading={heading => (
-            <DialogTitle className="text-lg font-semibold">{heading}</DialogTitle>
-          )}
+          renderHeading={heading => <DialogTitle className="text-lg font-semibold">{heading}</DialogTitle>}
           version={version}
         />
         <UpdateStatusCard target={target} />

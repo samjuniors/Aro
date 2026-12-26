@@ -44,7 +44,7 @@ export function checkAmbientRunConditions({
   reducedMotion,
   batteryDischarging,
   weakHardware,
-  documentHidden,
+  documentHidden
 }: {
   settingEnabled: boolean
   reducedMotion: boolean
@@ -78,7 +78,7 @@ export function checkAmbientRunConditions({
 export function AmbientSpaceLayer({
   className,
   forceActive = false,
-  onDiagnostics,
+  onDiagnostics
 }: {
   className?: string
   forceActive?: boolean
@@ -119,8 +119,9 @@ export function AmbientSpaceLayer({
     const nav = navigator as NavigatorWithBattery
 
     if (typeof nav.getBattery === 'function') {
-      nav.getBattery()
-        .then((b) => {
+      nav
+        .getBattery()
+        .then(b => {
           batteryApi = b
           setBatteryDischarging(!b.charging)
           const onChargingChange = () => setBatteryDischarging(!b.charging)
@@ -164,7 +165,7 @@ export function AmbientSpaceLayer({
       reducedMotion: forceActive ? false : isReducedMotion,
       batteryDischarging: forceActive ? false : batteryDischarging,
       weakHardware: forceActive ? false : isWeakHardware,
-      documentHidden: isDocHidden,
+      documentHidden: isDocHidden
     })
 
     if (!canRun) {
@@ -177,7 +178,7 @@ export function AmbientSpaceLayer({
         fps: 0,
         isBatteryDischarging: batteryDischarging,
         isReducedMotion,
-        isWeakHardware,
+        isWeakHardware
       })
 
       return
@@ -202,7 +203,7 @@ export function AmbientSpaceLayer({
         twinkleSpeed: 0.8 + Math.random() * 1.6,
         phase: Math.random() * Math.PI * 2,
         vx: (Math.random() - 0.5) * 4, // 2-4px / sec
-        vy: (Math.random() - 0.5) * 4,
+        vy: (Math.random() - 0.5) * 4
       })
     }
 
@@ -258,7 +259,7 @@ export function AmbientSpaceLayer({
         fps: currentFps,
         isBatteryDischarging: batteryDischarging,
         isReducedMotion,
-        isWeakHardware,
+        isWeakHardware
       })
 
       rafId = requestAnimationFrame(render)

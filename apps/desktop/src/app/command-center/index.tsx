@@ -132,12 +132,8 @@ function EmptyPanel({ action, description, title }: { action?: ReactNode; descri
   return (
     <div className="grid min-h-48 place-items-center px-6 text-center">
       <div>
-        {title && (
-          <div className="text-aro-sm font-medium text-foreground">{title}</div>
-        )}
-        <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-          {description}
-        </div>
+        {title && <div className="text-aro-sm font-medium text-foreground">{title}</div>}
+        <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{description}</div>
         {action && <div className="mt-3 flex justify-center">{action}</div>}
       </div>
     </div>
@@ -527,9 +523,7 @@ export function CommandCenterView({
 
                 <div className="flex min-h-0 flex-col pt-2">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <span className="text-aro-xs font-medium text-(--ui-text-tertiary)">
-                      {cc.recentLogs}
-                    </span>
+                    <span className="text-aro-xs font-medium text-(--ui-text-tertiary)">{cc.recentLogs}</span>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <ResponsiveTabs
                         align="end"
@@ -653,9 +647,7 @@ function UsagePanel({ error, loading, onRefresh, period, usage }: UsagePanelProp
 
       <section>
         <div className="mb-2 flex items-baseline justify-between">
-          <span className="text-aro-xs font-medium text-(--ui-text-tertiary)">
-            {cc.dailyTokens}
-          </span>
+          <span className="text-aro-xs font-medium text-(--ui-text-tertiary)">{cc.dailyTokens}</span>
           <span className="flex items-center gap-3 text-aro-xs text-(--ui-text-tertiary)">
             <span className="inline-flex items-center gap-1">
               <span className="size-2 rounded-control bg-[color:var(--dt-primary)]/60" /> {cc.input}
@@ -666,9 +658,7 @@ function UsagePanel({ error, loading, onRefresh, period, usage }: UsagePanelProp
           </span>
         </div>
         {daily.length === 0 ? (
-          <div className="grid h-24 place-items-center text-aro-xs text-(--ui-text-tertiary)">
-            {cc.noDailyActivity}
-          </div>
+          <div className="grid h-24 place-items-center text-aro-xs text-(--ui-text-tertiary)">{cc.noDailyActivity}</div>
         ) : (
           <>
             <div className="flex h-24 items-end gap-px">
@@ -737,13 +727,9 @@ function UsageList({
 }) {
   return (
     <section className="min-w-0">
-      <div className="mb-1.5 text-aro-xs font-medium text-(--ui-text-tertiary)">
-        {title}
-      </div>
+      <div className="mb-1.5 text-aro-xs font-medium text-(--ui-text-tertiary)">{title}</div>
       {rows.length === 0 ? (
-        <div className="text-aro-xs text-(--ui-text-tertiary)">
-          {emptyLabel}
-        </div>
+        <div className="text-aro-xs text-(--ui-text-tertiary)">{emptyLabel}</div>
       ) : (
         <ul>
           {rows.map(row => (

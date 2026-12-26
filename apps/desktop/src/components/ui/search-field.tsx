@@ -94,12 +94,7 @@ export function SearchField({
         <Loader2 aria-hidden className="pointer-events-none size-3.5 shrink-0 animate-spin text-muted-foreground" />
       ) : value ? (
         <Tip label={t.ui.search.clear}>
-          <Button
-            aria-label={t.ui.search.clear}
-            onClick={clear}
-            size="icon-xs"
-            variant="ghost"
-          >
+          <Button aria-label={t.ui.search.clear} onClick={clear} size="icon-xs" variant="ghost">
             <Codicon name="close" size="0.875rem" />
           </Button>
         </Tip>

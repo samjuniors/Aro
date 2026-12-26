@@ -57,7 +57,12 @@ describe('WorkStrip', () => {
 
   it('says what the turn is doing, and falls back to thinking between steps', () => {
     const call = (toolName: string, result?: unknown) => ({
-      args: {}, argsText: '{}', result, toolCallId: toolName, toolName, type: 'tool-call' as const
+      args: {},
+      argsText: '{}',
+      result,
+      toolCallId: toolName,
+      toolName,
+      type: 'tool-call' as const
     })
 
     const $messages = atom<ChatMessage[]>([])

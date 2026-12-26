@@ -8,9 +8,15 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tip } from '@/components/ui/tooltip'
 import {
-  getOfficialSkills, getSkillHubSources, prepareSkillHubMutation,
-  previewSkillHub, type ProfileScope, profileScopeKey, scanSkillHub,
-  searchSkillsHub, type SkillHubMutationPlan
+  getOfficialSkills,
+  getSkillHubSources,
+  prepareSkillHubMutation,
+  previewSkillHub,
+  type ProfileScope,
+  profileScopeKey,
+  scanSkillHub,
+  searchSkillsHub,
+  type SkillHubMutationPlan
 } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { Loader2 } from '@/lib/icons'
@@ -54,7 +60,9 @@ function errorText(error: unknown): string {
  *  on legacy local HTTP and on explicitly selected remote backends. The scanner
  *  must allow the exact identifier before installation becomes clickable. */
 export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
-  hidden = false, installedNames, profile
+  hidden = false,
+  installedNames,
+  profile
 }: EmbeddedHubPickerProps) {
   const { t } = useI18n()
   const h = t.skills.hub
@@ -75,14 +83,21 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   const [mutationBusy, setMutationBusy] = useState(false)
   const [mutationError, setMutationError] = useState<string | null>(null)
   const updating = useStoreSelector($hubActions, actions => actions[UPDATE_ALL_KEY]?.running ?? false)
+
   const actionKey = useStoreSelector($hubActions, actions =>
-    Object.keys(actions).filter(key => actions[key]?.running).sort().join('|')
+    Object.keys(actions)
+      .filter(key => actions[key]?.running)
+      .sort()
+      .join('|')
   )
+
   const inFlight = useMemo(() => new Set(actionKey.split('|').filter(Boolean)), [actionKey])
-  const selectedAction = useStoreSelector($hubActions, actions => selectedId ? actions[selectedId] : undefined)
+  const selectedAction = useStoreSelector($hubActions, actions => (selectedId ? actions[selectedId] : undefined))
   const runtime = useStore($aroRuntimeStatus)
-  const remoteOverride = typeof profile === 'object' && profile !== null &&
-    Boolean(profile.connectionId && profile.connectionId !== 'local')
+
+  const remoteOverride =
+    typeof profile === 'object' && profile !== null && Boolean(profile.connectionId && profile.connectionId !== 'local')
+
   const nativeLocal = runtime.transport === 'aro-direct-stdio' && !remoteOverride
 
   // A completed scan on profile A must never authorize installation in B.
@@ -97,75 +112,119 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
 
   useEffect(() => {
     const handle = window.setTimeout(() => setDebouncedText(searchText.trim()), 350)
+
     return () => window.clearTimeout(handle)
   }, [searchText])
 
   const sourcesQuery = useQuery({
     queryKey: ['skills-hub-sources', scopeKey],
     queryFn: () => getSkillHubSources(profile),
-    staleTime: 60_000, enabled, retry: false
+    staleTime: 60_000,
+    enabled,
+    retry: false
   })
+
   const officialQuery = useQuery({
     queryKey: ['official-skills', scopeKey],
     queryFn: () => getOfficialSkills(profile),
-    staleTime: 60_000, enabled, retry: false
+    staleTime: 60_000,
+    enabled,
+    retry: false
   })
+
   const searchQuery = useQuery({
     queryKey: ['skills-hub-native-search', scopeKey, debouncedText, sourceFilter],
     queryFn: () => searchSkillsHub(debouncedText, sourceFilter, 35, profile),
     enabled: enabled && debouncedText.length > 0,
-    staleTime: 30_000, retry: false
+    staleTime: 30_000,
+    retry: false
   })
 
   const rows = useMemo<SkillHubResult[]>(() => {
-    if (debouncedText) {return searchQuery.data?.results ?? []}
-    if (sourceFilter !== 'all' && sourceFilter !== 'official') {return []}
-    const installedHub: SkillHubResult[] = Object.entries(sourcesQuery.data?.installed ?? {})
-      .map(([identifier, entry]) => ({
-        identifier, name: entry.name || identifier.split('/').pop() || identifier,
+    if (debouncedText) {
+      return searchQuery.data?.results ?? []
+    }
+
+    if (sourceFilter !== 'all' && sourceFilter !== 'official') {
+      return []
+    }
+
+    const installedHub: SkillHubResult[] = Object.entries(sourcesQuery.data?.installed ?? {}).map(
+      ([identifier, entry]) => ({
+        identifier,
+        name: entry.name || identifier.split('/').pop() || identifier,
         description: 'Installed from a Skills Hub source',
-        source: identifier.split('/')[0], trust_level: entry.trust_level || 'community',
-        repo: null, tags: []
-      }))
+        source: identifier.split('/')[0],
+        trust_level: entry.trust_level || 'community',
+        repo: null,
+        tags: []
+      })
+    )
+
     const bundled: SkillHubResult[] = (officialQuery.data?.skills ?? [])
       .filter(item => !item.installed)
       .map(item => ({
-        identifier: item.identifier, name: item.name, description: item.description,
-        tags: item.tags, source: 'official', trust_level: 'builtin', repo: null
+        identifier: item.identifier,
+        name: item.name,
+        description: item.description,
+        tags: item.tags,
+        source: 'official',
+        trust_level: 'builtin',
+        repo: null
       }))
+
     const seen = new Set<string>()
-    return [...installedHub, ...bundled, ...(sourcesQuery.data?.featured ?? [])].filter(item => {
-      if (seen.has(item.identifier)) {return false}
-      seen.add(item.identifier)
-      return true
-    }).slice(0, 60)
+
+    return [...installedHub, ...bundled, ...(sourcesQuery.data?.featured ?? [])]
+      .filter(item => {
+        if (seen.has(item.identifier)) {
+          return false
+        }
+        seen.add(item.identifier)
+
+        return true
+      })
+      .slice(0, 60)
   }, [debouncedText, searchQuery.data, sourceFilter, officialQuery.data, sourcesQuery.data])
 
   const selected = rows.find(item => item.identifier === selectedId) ?? null
   const installedHubEntry = selected ? sourcesQuery.data?.installed?.[selected.identifier] : undefined
-  const selectedInstalled = selected != null && (
-    installedNames.has(selected.name) || installedNames.has(selected.identifier) ||
-    Boolean(sourcesQuery.data?.installed[selected.identifier])
-  )
+
+  const selectedInstalled =
+    selected != null &&
+    (installedNames.has(selected.name) ||
+      installedNames.has(selected.identifier) ||
+      Boolean(sourcesQuery.data?.installed[selected.identifier]))
+
   const previewQuery = useQuery({
     queryKey: ['skills-hub-native-preview', scopeKey, selected?.identifier],
     queryFn: () => previewSkillHub(selected!.identifier, profile),
     enabled: enabled && selected != null,
-    staleTime: 5 * 60_000, retry: false
+    staleTime: 5 * 60_000,
+    retry: false
   })
+
   const scanQuery = useQuery({
     queryKey: ['skills-hub-native-scan', scopeKey, scanId, scanNonce],
     queryFn: () => scanSkillHub(scanId!, profile),
     enabled: enabled && selected != null && scanId === selected.identifier,
-    staleTime: 0, retry: false
+    staleTime: 0,
+    retry: false
   })
-  const scanAllowed = scanId === selected?.identifier && scanQuery.isSuccess &&
-    !scanQuery.isFetching && scanQuery.data?.identifier === selected?.identifier &&
+
+  const scanAllowed =
+    scanId === selected?.identifier &&
+    scanQuery.isSuccess &&
+    !scanQuery.isFetching &&
+    scanQuery.data?.identifier === selected?.identifier &&
     scanQuery.data?.policy === 'allow'
+
   const installing = selected ? inFlight.has(selected.identifier) : false
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) {return}
+    if (event.button !== 0) {
+      return
+    }
     event.preventDefault()
     const startY = event.clientY
     const startHeight = height
@@ -173,47 +232,67 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     const columnMax = column ? column.clientHeight - HUB_LIST_RESERVED_PX : Number.POSITIVE_INFINITY
     const max = Math.max(HUB_MIN_PX, Math.round(Math.min(window.innerHeight * HUB_MAX_VH, columnMax)))
     setDragging(true)
+
     const onMove = (move: globalThis.PointerEvent) => {
-      setPaneHeightOverride(HUB_PANE_ID, Math.round(
-        Math.min(max, Math.max(HUB_MIN_PX, startHeight + (startY - move.clientY)))
-      ))
+      setPaneHeightOverride(
+        HUB_PANE_ID,
+        Math.round(Math.min(max, Math.max(HUB_MIN_PX, startHeight + (startY - move.clientY))))
+      )
     }
+
     const onUp = () => {
       window.removeEventListener('pointermove', onMove)
       setDragging(false)
     }
+
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp, { once: true })
   }
 
   const installSelected = () => {
-    if (!selected || selectedInstalled || installing || !scanAllowed) {return}
+    if (!selected || selectedInstalled || installing || !scanAllowed) {
+      return
+    }
     const { identifier, name } = selected
     void installHubSkill(identifier, profile)
       .then(() => notify({ kind: 'success', title: 'Installed ' + name, message: '' }))
       .catch(err => {
-        if (err instanceof HubActionCancelledError || err instanceof HubActionScopeChangedError) {return}
+        if (err instanceof HubActionCancelledError || err instanceof HubActionScopeChangedError) {
+          return
+        }
         notifyHubActionFailed(err, h.actionFailed, name, profile)
       })
   }
 
   const cancelSelected = () => {
-    if (!selected) {return}
-    void cancelQueuedHubSkill(selected.identifier, profile)
-      .catch(err => notifyError(err, 'Could not cancel queued installation'))
+    if (!selected) {
+      return
+    }
+    void cancelQueuedHubSkill(selected.identifier, profile).catch(err =>
+      notifyError(err, 'Could not cancel queued installation')
+    )
   }
 
   const reviewMutation = async (kind: 'update' | 'uninstall') => {
-    if (!selected || !installedHubEntry || !nativeLocal || mutationBusy) {return}
+    if (!selected || !installedHubEntry || !nativeLocal || mutationBusy) {
+      return
+    }
     setMutationPlan(null)
     setMutationError(null)
     setMutationBusy(true)
+
     try {
       const plan = await prepareSkillHubMutation(kind, installedHubEntry.name || selected.name, profile)
-      if (plan.identifier !== selected.identifier || plan.kind !== kind ||
-          plan.local_edits !== false || plan.requires_confirmation !== true) {
+
+      if (
+        plan.identifier !== selected.identifier ||
+        plan.kind !== kind ||
+        plan.local_edits !== false ||
+        plan.requires_confirmation !== true
+      ) {
         throw new Error('Selected skill does not match the verified change plan')
       }
+
       setMutationPlan(plan)
     } catch (err) {
       setMutationError(errorText(err))
@@ -224,15 +303,22 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
 
   const confirmMutation = async () => {
     const plan = mutationPlan
-    if (!plan || !nativeLocal || mutationBusy || plan.identifier !== selected?.identifier) {return}
+
+    if (!plan || !nativeLocal || mutationBusy || plan.identifier !== selected?.identifier) {
+      return
+    }
+
     if (Date.now() / 1000 >= plan.expires_at) {
       setMutationPlan(null)
       setMutationError('This confirmation expired. Review the skill again.')
+
       return
     }
+
     setMutationPlan(null) // One-time confirmation, even when the RPC fails.
     setMutationError(null)
     setMutationBusy(true)
+
     try {
       await runConfirmedHubMutation(plan.identifier, plan.kind, plan.token, profile)
       notify({
@@ -253,7 +339,9 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   }
 
   const updateAll = () => {
-    if (nativeLocal) {return} // No safe direct-stdio update job contract exists yet.
+    if (nativeLocal) {
+      return
+    } // No safe direct-stdio update job contract exists yet.
     void updateHubSkills(profile)
       .then(() => notify({ kind: 'success', title: 'Updated installed skills', message: '' }))
       .catch(err => notifyError(err, h.actionFailed))
@@ -262,19 +350,28 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   return (
     <section
       aria-label={t.aroHub.hubAria}
-      className={cn('relative flex min-h-9 flex-col overflow-hidden border-t border-(--ui-stroke-secondary)', hidden && 'hidden')}
+      className={cn(
+        'relative flex min-h-9 flex-col overflow-hidden border-t border-(--ui-stroke-secondary)',
+        hidden && 'hidden'
+      )}
       data-testid="aro-native-skills-hub"
       ref={sectionRef}
     >
-      <div aria-hidden="true" className="group/hubsash absolute inset-x-0 top-0 z-10 h-1 -translate-y-1/2 cursor-row-resize"
-        onDoubleClick={() => setPaneHeightOverride(HUB_PANE_ID, undefined)} onPointerDown={startDrag}>
-        <div className={cn('absolute inset-x-0 top-1/2 h-px -translate-y-1/2 transition-colors',
-          dragging ? 'bg-(--ui-stroke-secondary)' : 'group-hover/hubsash:bg-(--ui-stroke-secondary)')} />
+      <div
+        aria-hidden="true"
+        className="group/hubsash absolute inset-x-0 top-0 z-10 h-1 -translate-y-1/2 cursor-row-resize"
+        onDoubleClick={() => setPaneHeightOverride(HUB_PANE_ID, undefined)}
+        onPointerDown={startDrag}
+      >
+        <div
+          className={cn(
+            'absolute inset-x-0 top-1/2 h-px -translate-y-1/2 transition-colors',
+            dragging ? 'bg-(--ui-stroke-secondary)' : 'group-hover/hubsash:bg-(--ui-stroke-secondary)'
+          )}
+        />
       </div>
       <div className="flex shrink-0 items-center justify-between px-3 py-1.5">
-        <span className="text-aro-2xs font-medium text-(--ui-text-tertiary)">
-          {h.pickerTitle} · OLYQA
-        </span>
+        <span className="text-aro-2xs font-medium text-(--ui-text-tertiary)">{h.pickerTitle} · OLYQA</span>
         <div className="flex items-center gap-1">
           <Tip label={nativeLocal ? t.aroHub.bulkUnavailable : undefined}>
             <span className="inline-flex">
@@ -292,28 +389,58 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
       {open && (
         <div className="flex min-h-0 flex-col gap-2 px-3 pb-2" style={{ flex: '0 1 ' + height + 'px' }}>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Input aria-label={t.aroHub.searchAria} className="min-w-32 flex-1"
-              onChange={event => setSearchText(event.target.value)} placeholder={t.aroHub.searchPlaceholder}
-              size="sm" type="search" value={searchText} />
-            <Select onValueChange={value => { setSourceFilter(value); setSelectedId(null); setScanId(null) }} value={sourceFilter}>
+            <Input
+              aria-label={t.aroHub.searchAria}
+              className="min-w-32 flex-1"
+              onChange={event => setSearchText(event.target.value)}
+              placeholder={t.aroHub.searchPlaceholder}
+              size="sm"
+              type="search"
+              value={searchText}
+            />
+            <Select
+              onValueChange={value => {
+                setSourceFilter(value)
+                setSelectedId(null)
+                setScanId(null)
+              }}
+              value={sourceFilter}
+            >
               <SelectTrigger aria-label={t.aroHub.sourceAria} className="w-40" size="sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t.aroHub.allSources}</SelectItem>
-                {(sourcesQuery.data?.sources ?? []).filter(item => item.searchable !== false).map(item => (
-                  <SelectItem key={item.id} value={item.id}>{item.label}</SelectItem>
-                ))}
+                {(sourcesQuery.data?.sources ?? [])
+                  .filter(item => item.searchable !== false)
+                  .map(item => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
               </SelectContent>
             </Select>
-            <Button aria-label={t.aroHub.refreshAria} onClick={() => {
-              void sourcesQuery.refetch()
-              void officialQuery.refetch()
-              if (debouncedText) {void searchQuery.refetch()}
-            }} size="xs" variant="text">{t.aroHub.refresh}</Button>
+            <Button
+              aria-label={t.aroHub.refreshAria}
+              onClick={() => {
+                void sourcesQuery.refetch()
+                void officialQuery.refetch()
+
+                if (debouncedText) {
+                  void searchQuery.refetch()
+                }
+              }}
+              size="xs"
+              variant="text"
+            >
+              {t.aroHub.refresh}
+            </Button>
           </div>
           <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-panel border border-(--ui-stroke-secondary) md:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
-            <div aria-label={t.aroHub.resultsAria} className="min-h-0 overflow-y-auto border-b border-(--ui-stroke-secondary) md:border-b-0 md:border-r">
+            <div
+              aria-label={t.aroHub.resultsAria}
+              className="min-h-0 overflow-y-auto border-b border-(--ui-stroke-secondary) md:border-b-0 md:border-r"
+            >
               <div className="sticky top-0 border-b border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-2 py-1 text-aro-2xs text-(--ui-text-tertiary)">
                 {debouncedText ? 'Search results' : 'Bundled & featured'}
                 {searchQuery.data?.timed_out.length ? ' · some sources timed out' : ''}
@@ -328,27 +455,39 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                 </p>
               ) : rows.length === 0 ? (
                 <p className="px-3 py-3 text-xs text-muted-foreground">
-                  {debouncedText ? 'No matching skills found.' : 'Search community registries or refresh the bundled catalog.'}
+                  {debouncedText
+                    ? 'No matching skills found.'
+                    : 'Search community registries or refresh the bundled catalog.'}
                 </p>
-              ) : rows.map(item => (
-                <button aria-pressed={selectedId === item.identifier}
-                  className={cn('flex w-full flex-col gap-0.5 border-b border-(--ui-stroke-tertiary) px-3 py-2 text-left transition-colors hover:bg-(--ui-bg-quinary)',
-                    selectedId === item.identifier && 'bg-(--ui-bg-quinary)')}
-                  key={item.identifier} onClick={() => {
-                    setSelectedId(item.identifier)
-                    setScanId(null)
-                    setMutationPlan(null)
-                    setMutationError(null)
-                  }} type="button">
-                  <span className="flex w-full items-center justify-between gap-2 text-aro-xs font-medium">
-                    <span className="truncate">{item.name}</span>
-                    <span className="shrink-0 text-aro-2xs font-normal text-(--ui-text-tertiary)">
-                      {installedNames.has(item.name) || Boolean(sourcesQuery.data?.installed[item.identifier]) ? 'Installed' : item.source}
+              ) : (
+                rows.map(item => (
+                  <button
+                    aria-pressed={selectedId === item.identifier}
+                    className={cn(
+                      'flex w-full flex-col gap-0.5 border-b border-(--ui-stroke-tertiary) px-3 py-2 text-left transition-colors hover:bg-(--ui-bg-quinary)',
+                      selectedId === item.identifier && 'bg-(--ui-bg-quinary)'
+                    )}
+                    key={item.identifier}
+                    onClick={() => {
+                      setSelectedId(item.identifier)
+                      setScanId(null)
+                      setMutationPlan(null)
+                      setMutationError(null)
+                    }}
+                    type="button"
+                  >
+                    <span className="flex w-full items-center justify-between gap-2 text-aro-xs font-medium">
+                      <span className="truncate">{item.name}</span>
+                      <span className="shrink-0 text-aro-2xs font-normal text-(--ui-text-tertiary)">
+                        {installedNames.has(item.name) || Boolean(sourcesQuery.data?.installed[item.identifier])
+                          ? 'Installed'
+                          : item.source}
+                      </span>
                     </span>
-                  </span>
-                  <span className="line-clamp-2 text-aro-2xs text-(--ui-text-tertiary)">{item.description}</span>
-                </button>
-              ))}
+                    <span className="line-clamp-2 text-aro-2xs text-(--ui-text-tertiary)">{item.description}</span>
+                  </button>
+                ))
+              )}
             </div>
             <div className="min-h-0 overflow-y-auto p-3 text-aro-xs">
               {selected ? (
@@ -361,22 +500,43 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button disabled={scanQuery.isFetching} onClick={() => {
-                        setScanId(selected.identifier)
-                        setScanNonce(value => value + 1)
-                      }} size="xs" variant="text">
+                      <Button
+                        disabled={scanQuery.isFetching}
+                        onClick={() => {
+                          setScanId(selected.identifier)
+                          setScanNonce(value => value + 1)
+                        }}
+                        size="xs"
+                        variant="text"
+                      >
                         {scanQuery.isFetching && <Loader2 className="size-3 animate-spin" />} Check security
                       </Button>
-                      <Button disabled={!scanAllowed || Boolean(selectedInstalled) || installing}
-                        onClick={installSelected} size="xs" variant="textStrong">
+                      <Button
+                        disabled={!scanAllowed || Boolean(selectedInstalled) || installing}
+                        onClick={installSelected}
+                        size="xs"
+                        variant="textStrong"
+                      >
                         {installing ? h.installing : selectedInstalled ? 'Installed' : h.install}
                       </Button>
                       {nativeLocal && installedHubEntry && !installing && (
                         <>
-                          <Button disabled={mutationBusy} onClick={() => void reviewMutation('update')}
-                            size="xs" variant="text">{t.aroHub.reviewUpdate}</Button>
-                          <Button disabled={mutationBusy} onClick={() => void reviewMutation('uninstall')}
-                            size="xs" variant="text">{t.aroHub.reviewRemoval}</Button>
+                          <Button
+                            disabled={mutationBusy}
+                            onClick={() => void reviewMutation('update')}
+                            size="xs"
+                            variant="text"
+                          >
+                            {t.aroHub.reviewUpdate}
+                          </Button>
+                          <Button
+                            disabled={mutationBusy}
+                            onClick={() => void reviewMutation('uninstall')}
+                            size="xs"
+                            variant="text"
+                          >
+                            {t.aroHub.reviewRemoval}
+                          </Button>
                         </>
                       )}
                       {nativeLocal && installing && selectedAction?.actionName && (
@@ -389,7 +549,9 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                     </div>
                   </div>
                   {mutationError && (
-                    <p className="mt-2 text-destructive" role="alert">{mutationError}</p>
+                    <p className="mt-2 text-destructive" role="alert">
+                      {mutationError}
+                    </p>
                   )}
                   {mutationPlan && mutationPlan.identifier === selected.identifier && (
                     <div className="mt-2 rounded-control border border-(--ui-stroke-secondary) p-2">
@@ -403,11 +565,16 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                         Verified files: {mutationPlan.current_hash}. A recovery copy will be kept if files change.
                       </p>
                       <p className="mt-1 text-muted-foreground">
-                        This action changes the selected profile only. It will check the files again before making changes.
+                        This action changes the selected profile only. It will check the files again before making
+                        changes.
                       </p>
                       <div className="mt-2 flex gap-2">
-                        <Button disabled={mutationBusy} onClick={() => void confirmMutation()}
-                          size="xs" variant="textStrong">
+                        <Button
+                          disabled={mutationBusy}
+                          onClick={() => void confirmMutation()}
+                          size="xs"
+                          variant="textStrong"
+                        >
                           Confirm {mutationPlan.kind === 'uninstall' ? 'archive' : 'update'}
                         </Button>
                         <Button onClick={() => setMutationPlan(null)} size="xs" variant="text">
@@ -424,7 +591,9 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                   {scanQuery.isError && <p className="mt-2 text-destructive">{errorText(scanQuery.error)}</p>}
                   {scanId === selected.identifier && scanQuery.data && (
                     <div className="mt-2 rounded-control border border-(--ui-stroke-tertiary) p-2">
-                      <p className="font-medium">Security: {scanQuery.data.policy.toUpperCase()} · {scanQuery.data.verdict}</p>
+                      <p className="font-medium">
+                        Security: {scanQuery.data.policy.toUpperCase()} · {scanQuery.data.verdict}
+                      </p>
                       <p className="mt-1 text-muted-foreground">
                         {scanQuery.data.policy_reason || scanQuery.data.summary || 'No additional details available.'}
                       </p>

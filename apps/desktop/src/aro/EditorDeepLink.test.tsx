@@ -10,7 +10,7 @@ import {
   AroIdeSelector,
   buildIdeDeepLink,
   openIdeDeepLink,
-  parseHunkLine,
+  parseHunkLine
 } from './EditorDeepLink'
 import { resetAroFeatures, setAroFeature } from './flags'
 
@@ -63,7 +63,7 @@ describe('EditorDeepLink (13.S5)', () => {
     it('delegates to window.hermesDesktop.openExternal when in Electron', () => {
       const openExternalMock = vi.fn().mockResolvedValue(undefined)
       window.hermesDesktop = {
-        openExternal: openExternalMock,
+        openExternal: openExternalMock
       } as any
 
       const notifyMock = vi.fn()
@@ -72,7 +72,7 @@ describe('EditorDeepLink (13.S5)', () => {
         filePath: 'src/main.ts',
         line: 10,
         ide: 'cursor',
-        onNotify: notifyMock,
+        onNotify: notifyMock
       })
 
       expect(success).toBe(true)
@@ -90,7 +90,7 @@ describe('EditorDeepLink (13.S5)', () => {
         filePath: 'src/main.ts',
         line: 5,
         ide: 'vscode',
-        onNotify: notifyMock,
+        onNotify: notifyMock
       })
 
       expect(success).toBe(true)
@@ -107,9 +107,7 @@ describe('EditorDeepLink (13.S5)', () => {
     it('renders null when editorDeepLink feature flag is disabled', () => {
       setAroFeature('editorDeepLink', false)
 
-      const { container } = render(
-        <AroIdeHandoffButton filePath="src/review.ts" line={12} />,
-      )
+      const { container } = render(<AroIdeHandoffButton filePath="src/review.ts" line={12} />)
 
       expect(container.firstChild).toBeNull()
     })
@@ -119,14 +117,7 @@ describe('EditorDeepLink (13.S5)', () => {
       const onOpenMock = vi.fn()
       const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
 
-      render(
-        <AroIdeHandoffButton
-          filePath="src/review.ts"
-          forceEnabled={true}
-          line={12}
-          onOpen={onOpenMock}
-        />,
-      )
+      render(<AroIdeHandoffButton filePath="src/review.ts" forceEnabled={true} line={12} onOpen={onOpenMock} />)
 
       const btn = screen.getByRole('button', { name: 'Open in Cursor' })
       expect(btn).toBeTruthy()
@@ -158,8 +149,8 @@ describe('EditorDeepLink (13.S5)', () => {
       const writeTextSpy = vi.fn().mockResolvedValue(undefined)
       Object.assign(navigator, {
         clipboard: {
-          writeText: writeTextSpy,
-        },
+          writeText: writeTextSpy
+        }
       })
 
       render(<AroIdeHandoffPanel forceEnabled={true} />)

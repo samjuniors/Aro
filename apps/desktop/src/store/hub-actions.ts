@@ -96,9 +96,11 @@ async function runHubAction(
 
   try {
     const started = await spawn()
+
     if (!switched()) {
       $hubActions.setKey(key, { kind, running: true, lines: [], actionName: started.name })
     }
+
     let exitCode: number | null = null
 
     for (;;) {
@@ -194,10 +196,17 @@ export function installHubSkill(identifier: string, profile?: ProfileScope): Pro
 /** Cancel only the currently queued native job for this exact scope. */
 export async function cancelQueuedHubSkill(identifier: string, profile?: ProfileScope): Promise<void> {
   const action = $hubActions.get()[identifier]
-  if (!action?.running || !action.actionName || !/^aro-skills-(?:install|update|uninstall)-[a-f0-9]{20}$/.test(action.actionName)) {
+
+  if (
+    !action?.running ||
+    !action.actionName ||
+    !/^aro-skills-(?:install|update|uninstall)-[a-f0-9]{20}$/.test(action.actionName)
+  ) {
     throw new Error('No cancellable native Skills Hub job is available')
   }
+
   const result = await cancelSkillHubAction(action.actionName, profile)
+
   if (!result.canceled || result.ok !== true) {
     throw new Error(result.reason || 'The installer has already started and cannot be interrupted safely')
   }
@@ -304,6 +313,7 @@ export function notifyHubActionFailed(
   if (err instanceof HubActionCancelledError || err instanceof HubActionScopeChangedError) {
     return
   }
+
   if (!(err instanceof HubInstallBlockedError)) {
     notifyError(err, fallbackTitle)
 

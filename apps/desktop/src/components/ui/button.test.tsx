@@ -12,7 +12,11 @@ it('preserves the action name while loading and blocks repeat activation', () =>
   fireEvent.click(getByRole('button', { name: 'Save changes' }))
   expect(onClick).toHaveBeenCalledTimes(1)
 
-  rerender(<Button loading onClick={onClick}>Save changes</Button>)
+  rerender(
+    <Button loading onClick={onClick}>
+      Save changes
+    </Button>
+  )
 
   const button = getByRole('button', { name: 'Save changes' })
   expect(button.getAttribute('aria-busy')).toBe('true')

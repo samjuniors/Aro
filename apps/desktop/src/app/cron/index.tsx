@@ -649,7 +649,7 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
           onTrigger={job => void handleTrigger(job)}
         />
       ) : (
-      <PanelHeader subtitle={c.count(totalCount)} title={c.title} />
+        <PanelHeader subtitle={c.count(totalCount)} title={c.title} />
       )}
 
       {isAroUi ? null : loading && jobs.length === 0 ? (
@@ -970,12 +970,20 @@ function AroRoutines({
                 </div>
                 <p className="aro-routine-when">{jobScheduleDisplay(job)}</p>
                 {job.last_error ? (
-                  <p className="aro-routine-last" data-tone="error"><i />{lastErrorSummary(job.last_error)}</p>
+                  <p className="aro-routine-last" data-tone="error">
+                    <i />
+                    {lastErrorSummary(job.last_error)}
+                  </p>
                 ) : job.last_run_at ? (
-                  <p className="aro-routine-last"><i />{friendlyTime(job.last_run_at)} · {c.lastRanOk}</p>
+                  <p className="aro-routine-last">
+                    <i />
+                    {friendlyTime(job.last_run_at)} · {c.lastRanOk}
+                  </p>
                 ) : null}
                 <div className="aro-routine-foot">
-                  <span>{paused ? c.pausedShort : job.next_run_at ? `${c.next} ${friendlyTime(job.next_run_at)}` : ''}</span>
+                  <span>
+                    {paused ? c.pausedShort : job.next_run_at ? `${c.next} ${friendlyTime(job.next_run_at)}` : ''}
+                  </span>
                   <button disabled={busy(job)} onClick={() => onTrigger(job)} type="button">
                     {c.runNowShort}
                   </button>
@@ -990,7 +998,13 @@ function AroRoutines({
         <section className="aro-routine-reports">
           <h2>{c.latestReports}</h2>
           {reports.map(job => (
-            <button className="aro-routine-report" data-tone={job.last_error ? 'error' : undefined} key={job.id} onClick={() => onEdit(job)} type="button">
+            <button
+              className="aro-routine-report"
+              data-tone={job.last_error ? 'error' : undefined}
+              key={job.id}
+              onClick={() => onEdit(job)}
+              type="button"
+            >
               <i />
               <span className="min-w-0 flex-1">
                 <strong>{jobTitle(job)}</strong>
@@ -1107,9 +1121,7 @@ function CronJobRuns({
               // Output-doc rows have no backing session to open; show the
               // recorded output preview without a chat-navigation affordance.
               <div className="flex items-center justify-between gap-3 rounded-control px-2 py-1 text-xs" key={run.id}>
-                <span className="truncate text-foreground">
-                  {run.title?.trim() || run.preview?.trim() || run.id}
-                </span>
+                <span className="truncate text-foreground">{run.title?.trim() || run.preview?.trim() || run.id}</span>
                 <span className="shrink-0 text-aro-2xs text-muted-foreground tabular-nums">
                   {formatRunTime(run.last_active || run.started_at)}
                 </span>
@@ -1123,9 +1135,7 @@ function CronJobRuns({
                 onClick={onOpenSession ? () => openCronRun(run, onOpenSession) : undefined}
                 type="button"
               >
-                <span className="truncate text-foreground">
-                  {run.title?.trim() || run.preview?.trim() || run.id}
-                </span>
+                <span className="truncate text-foreground">{run.title?.trim() || run.preview?.trim() || run.id}</span>
                 <span className="shrink-0 text-aro-2xs text-muted-foreground tabular-nums">
                   {formatRunTime(run.last_active || run.started_at)}
                 </span>

@@ -47,7 +47,7 @@ describe('FeatureTip', () => {
     expect(screen.queryByText('Tip title')).not.toBeNull()
   })
 
-  it('waits for an open menu to close, so it never takes that menu\'s Escape', () => {
+  it("waits for an open menu to close, so it never takes that menu's Escape", () => {
     vi.useFakeTimers()
 
     try {

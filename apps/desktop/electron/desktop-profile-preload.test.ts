@@ -21,7 +21,11 @@ test('the native preload exposes routed peer opening and default preference even
   await import('./preload')
   const [name, bridge] = electron.contextBridge.exposeInMainWorld.mock.calls[0]
   assert.equal(name, 'aroDesktop')
-  assert.ok(electron.contextBridge.exposeInMainWorld.mock.calls.some(([alias, other]) => alias === 'hermesDesktop' && other === bridge))
+  assert.ok(
+    electron.contextBridge.exposeInMainWorld.mock.calls.some(
+      ([alias, other]) => alias === 'hermesDesktop' && other === bridge
+    )
+  )
   const route = { connectionId: 'remote-work', profile: 'work' }
 
   await bridge.openWindow(route)

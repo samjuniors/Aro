@@ -191,6 +191,7 @@ function processCommand(proc: NativeProcess): string {
 export function nativeWorkerProcess(electronPid: number): NativeProcess {
   const workers = descendants(readNativeProcesses(), electronPid)
     .filter((child: NativeProcess): boolean => NATIVE_WORKER.test(processCommand(child)))
+
   const pids = new Set(workers.map((worker: NativeProcess): number => worker.pid))
   const outermost = workers.filter((worker: NativeProcess): boolean => !pids.has(worker.parentPid))
 

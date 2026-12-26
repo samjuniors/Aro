@@ -182,7 +182,11 @@ function sortedFiles(files: Record<string, FileCounts>): Record<string, FileCoun
       .sort()
       .map(path => [
         path,
-        Object.fromEntries(Object.keys(files[path]!).sort().map(m => [m, files[path]![m as Metric]]))
+        Object.fromEntries(
+          Object.keys(files[path]!)
+            .sort()
+            .map(m => [m, files[path]![m as Metric]])
+        )
       ])
   )
 }
@@ -220,10 +224,7 @@ describe('no-raw-visuals ratchet', () => {
     expect(grew, `Raw visual values grew:\n${grew.join('\n')}`).toEqual([])
 
     if (shrank.length > 0 && process.env.UPDATE_RATCHET === '1') {
-      writeFileSync(
-        BASELINE_PATH,
-        `${JSON.stringify({ ...baseline, files: sortedFiles(current) }, null, 2)}\n`
-      )
+      writeFileSync(BASELINE_PATH, `${JSON.stringify({ ...baseline, files: sortedFiles(current) }, null, 2)}\n`)
 
       return
     }

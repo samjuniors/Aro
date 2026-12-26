@@ -26,9 +26,7 @@ describe('AroBrowserPreview (13.S4)', () => {
     expect(screen.getByText('Browser Preview')).toBeTruthy()
     expect(screen.getByText('disabled')).toBeTruthy()
     expect(
-      screen.getByText((content) =>
-        content.includes('In-App Browser Preview is currently disabled by feature flag'),
-      ),
+      screen.getByText(content => content.includes('In-App Browser Preview is currently disabled by feature flag'))
     ).toBeTruthy()
     expect(screen.queryByLabelText('Preview URL')).toBeNull()
   })
@@ -124,13 +122,7 @@ describe('AroBrowserPreview (13.S4)', () => {
 
     const initialTab = localBrowserPreviewAdapter.makeTab('https://example.com/app')
 
-    render(
-      <AroBrowserPreview
-        forceEnabled={true}
-        overrideTabs={[initialTab]}
-        overrideViewport="tablet"
-      />,
-    )
+    render(<AroBrowserPreview forceEnabled={true} overrideTabs={[initialTab]} overrideViewport="tablet" />)
 
     const reloadBtn = screen.getByLabelText('Reload preview')
     fireEvent.click(reloadBtn)
@@ -138,29 +130,20 @@ describe('AroBrowserPreview (13.S4)', () => {
     const externalBtn = screen.getByLabelText('Open externally')
     fireEvent.click(externalBtn)
 
-    expect(openSpy).toHaveBeenCalledWith(
-      'https://example.com/app',
-      '_blank',
-      'noopener,noreferrer',
-    )
+    expect(openSpy).toHaveBeenCalledWith('https://example.com/app', '_blank', 'noopener,noreferrer')
   })
 
   it('copies active URL to clipboard with confirmation', async () => {
     const writeTextSpy = vi.fn().mockResolvedValue(undefined)
     Object.assign(navigator, {
       clipboard: {
-        writeText: writeTextSpy,
-      },
+        writeText: writeTextSpy
+      }
     })
 
     const initialTab = localBrowserPreviewAdapter.makeTab('http://localhost:3000')
 
-    render(
-      <AroBrowserPreview
-        forceEnabled={true}
-        overrideTabs={[initialTab]}
-      />,
-    )
+    render(<AroBrowserPreview forceEnabled={true} overrideTabs={[initialTab]} />)
 
     const copyBtn = screen.getByLabelText('Copy preview URL')
     fireEvent.click(copyBtn)

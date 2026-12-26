@@ -255,9 +255,7 @@ export function CredentialKeyCard({
         <div className="flex h-8 min-w-0 items-center gap-2">
           <CredentialStatusIndicator isSet={info.is_set} label={label} />
 
-          <span className="min-w-0 truncate text-aro-sm font-medium text-foreground">
-            {label}
-          </span>
+          <span className="min-w-0 truncate text-aro-sm font-medium text-foreground">{label}</span>
 
           {expandable && (
             <ChevronDown
@@ -283,11 +281,7 @@ export function CredentialKeyCard({
 
         {expandable && expanded && (
           <div className="grid gap-3 @lg:col-span-2" onClick={e => e.stopPropagation()}>
-            {description && (
-              <p className="text-aro-xs text-(--ui-text-tertiary)">
-                {description}
-              </p>
-            )}
+            {description && <p className="text-aro-xs text-(--ui-text-tertiary)">{description}</p>}
 
             {docsUrl && <CredentialDocsLink href={docsUrl} />}
           </div>
@@ -339,9 +333,7 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
         <div className="flex h-8 min-w-0 items-center gap-2">
           <CredentialStatusIndicator isSet={group.hasAnySet} label={group.name} />
 
-          <span className="min-w-0 truncate text-aro-sm font-medium text-foreground">
-            {group.name}
-          </span>
+          <span className="min-w-0 truncate text-aro-sm font-medium text-foreground">{group.name}</span>
 
           {expandable && (
             <ChevronDown
@@ -374,11 +366,7 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
 
         {expandable && expanded && (
           <div className="grid gap-3 @lg:col-span-2" onClick={e => e.stopPropagation()}>
-            {description && (
-              <p className="text-aro-xs text-(--ui-text-tertiary)">
-                {description}
-              </p>
-            )}
+            {description && <p className="text-aro-xs text-(--ui-text-tertiary)">{description}</p>}
 
             {group.advanced.map(([key, info]) => {
               const fieldLabel = isKeyVar(key, info)

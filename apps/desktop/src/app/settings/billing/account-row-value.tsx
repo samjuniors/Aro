@@ -13,11 +13,7 @@ export function RowValue({ onAction, row }: { onAction?: () => void; row: Billin
   // Rendered as a ListRow `action`; the row owns wrapping and alignment.
   return (
     <>
-      {row.value && (
-        <span className="min-w-0 truncate text-aro-sm font-medium text-foreground">
-          {row.value}
-        </span>
-      )}
+      {row.value && <span className="min-w-0 truncate text-aro-sm font-medium text-foreground">{row.value}</span>}
       {row.pill && <Pill tone={row.pill.tone}>{row.pill.label}</Pill>}
       {row.secondaryPill && <Pill>{row.secondaryPill}</Pill>}
       {row.chips?.map(chip => (

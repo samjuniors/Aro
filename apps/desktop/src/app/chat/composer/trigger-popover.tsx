@@ -49,8 +49,7 @@ const ROW_CLASS = [
   'data-[highlighted]:bg-(--ui-bg-tertiary) data-[highlighted]:text-foreground'
 ].join(' ')
 
-const GROUP_HEADER_CLASS =
-  'select-none px-2 pb-0.5 text-aro-xs font-medium text-(--ui-text-tertiary)'
+const GROUP_HEADER_CLASS = 'select-none px-2 pb-0.5 text-aro-xs font-medium text-(--ui-text-tertiary)'
 
 interface ComposerTriggerPopoverProps {
   activeIndex: number

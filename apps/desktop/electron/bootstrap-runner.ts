@@ -447,6 +447,7 @@ function installerEnv(hermesHome) {
     // (a beta.1 install cloned upstream). A caller-set mirror still wins.
     HERMES_REPO_URL: process.env.HERMES_REPO_URL || `https://github.com/${ARO_RUNTIME_REPOSITORY}.git`
   }
+
   const key = pathEnvKey(env)
 
   env[key] = storeFirstPath(env[key] || '', { currentEnv: env })

@@ -153,7 +153,10 @@ export function noConsoleGitEnv(base: NodeJS.ProcessEnv | undefined, gitBin: str
   for (const [key, value] of Object.entries(base || {})) {
     // This path pipes output and supplies commit messages as arguments. It must
     // not inherit shell launchers, which simple-git's environment gate rejects.
-    if (value !== undefined && !['GIT_PAGER', 'PAGER', 'EDITOR', 'VISUAL', 'GIT_EDITOR', 'GIT_SEQUENCE_EDITOR'].includes(key.toUpperCase())) {
+    if (
+      value !== undefined &&
+      !['GIT_PAGER', 'PAGER', 'EDITOR', 'VISUAL', 'GIT_EDITOR', 'GIT_SEQUENCE_EDITOR'].includes(key.toUpperCase())
+    ) {
       env[key] = value
     }
   }

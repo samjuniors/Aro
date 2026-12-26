@@ -53,6 +53,7 @@ export function createBackendServeSupportResolver(hermesHome: string, rememberLo
             )
 
             supported = sourceDeclaresServe(src)
+
             break
           } catch {
             // Try the legacy package or probe the CLI if neither source file is readable.

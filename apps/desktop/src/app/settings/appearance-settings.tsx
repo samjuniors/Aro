@@ -74,11 +74,7 @@ import {
 import { $userBubbleTransparency, setUserBubbleTransparency } from '@/store/user-bubble-transparency'
 import { $vibeHeartsEnabled, setVibeHeartsEnabled } from '@/store/vibe-hearts-enabled'
 import { $zoomPercent, setZoomPercent } from '@/store/zoom'
-import {
-  $codeFontSize,
-  CODE_FONT_SIZE_PRESETS,
-  setCodeFontSize
-} from '@/themes/code-font'
+import { $codeFontSize, CODE_FONT_SIZE_PRESETS, setCodeFontSize } from '@/themes/code-font'
 import { getBaseColors, useTheme } from '@/themes/context'
 import { installVscodeThemeFromMarketplace } from '@/themes/install'
 import { BUILTIN_THEMES, isAroTheme } from '@/themes/presets'
@@ -261,9 +257,7 @@ function MarketplaceThemeResults({
   }
 
   const header = (
-    <p className="mb-2 mt-4 text-aro-xs font-medium text-(--ui-text-tertiary)">
-      From the VS Code Marketplace
-    </p>
+    <p className="mb-2 mt-4 text-aro-xs font-medium text-(--ui-text-tertiary)">From the VS Code Marketplace</p>
   )
 
   if (search.isLoading) {
@@ -320,9 +314,7 @@ function MarketplaceThemeResults({
             >
               <Palette className="size-4 shrink-0 text-(--ui-text-tertiary)" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-aro-sm font-medium">
-                  {item.displayName}
-                </span>
+                <span className="block truncate text-aro-sm font-medium">{item.displayName}</span>
                 <span className="block truncate text-aro-xs text-(--ui-text-tertiary)">
                   {item.publisher}
                   {item.installs > 0 ? ` · ${copy.installs(compactNumber.format(item.installs))}` : ''}
@@ -396,9 +388,7 @@ function TranslucencySlider({ label, onChange, value }: TranslucencySliderProps)
         step={TRANSLUCENCY_STEP}
         value={value}
       />
-      <span className="w-9 text-right text-aro-xs tabular-nums text-(--ui-text-tertiary)">
-        {value}%
-      </span>
+      <span className="w-9 text-right text-aro-xs tabular-nums text-(--ui-text-tertiary)">{value}%</span>
     </>
   )
 }
@@ -412,9 +402,7 @@ interface GlassRowProps {
 function GlassRow({ children, label }: GlassRowProps) {
   return (
     <div className="flex items-center gap-3">
-      <span className="w-12 text-aro-xs text-(--ui-text-tertiary)">
-        {label}
-      </span>
+      <span className="w-12 text-aro-xs text-(--ui-text-tertiary)">{label}</span>
       {children}
     </div>
   )
@@ -570,9 +558,7 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
         {subpage === undefined && (
           <>
             <SectionHeading icon={Palette} title={a.title} />
-            <p className="max-w-2xl text-aro-xs text-(--ui-text-tertiary)">
-              {a.intro}
-            </p>
+            <p className="max-w-2xl text-aro-xs text-(--ui-text-tertiary)">{a.intro}</p>
           </>
         )}
 
@@ -619,7 +605,10 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
                           }}
                           type="button"
                         >
-                          <span aria-hidden className="flex shrink-0 overflow-hidden rounded-control border border-(--ui-stroke-primary)">
+                          <span
+                            aria-hidden
+                            className="flex shrink-0 overflow-hidden rounded-control border border-(--ui-stroke-primary)"
+                          >
                             {swatches.map(color => (
                               <span className="h-3.5 w-2" key={color} style={{ backgroundColor: color }} />
                             ))}
@@ -676,9 +665,7 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
                                   >
                                     <ThemePreview mode={resolvedMode} name={theme.name} />
                                     <div className="mt-3 px-1">
-                                      <div className="truncate text-aro-sm font-medium">
-                                        {theme.label}
-                                      </div>
+                                      <div className="truncate text-aro-sm font-medium">{theme.label}</div>
                                       <div className="mt-0.5 line-clamp-2 text-aro-xs text-(--ui-text-tertiary)">
                                         {theme.description}
                                       </div>

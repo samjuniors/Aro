@@ -25,10 +25,19 @@ interface WindowsKeyEntryOptions {
  * Do not expose this function or its options through generic IPC.
  */
 export async function enterWindowsOpenAIKey({
-  owner, canonicalProfileHome, helperPath
+  owner,
+  canonicalProfileHome,
+  helperPath
 }: WindowsKeyEntryOptions): Promise<KeyEntryStatus> {
-  if (process.platform !== 'win32' || process.type !== 'browser' || !app.isReady() ||
-      !path.isAbsolute(helperPath) || !path.isAbsolute(canonicalProfileHome) || owner.isDestroyed() || !owner.isVisible()) {
+  if (
+    process.platform !== 'win32' ||
+    process.type !== 'browser' ||
+    !app.isReady() ||
+    !path.isAbsolute(helperPath) ||
+    !path.isAbsolute(canonicalProfileHome) ||
+    owner.isDestroyed() ||
+    !owner.isVisible()
+  ) {
     return 'unavailable'
   }
 
@@ -37,7 +46,10 @@ export async function enterWindowsOpenAIKey({
   }
 
   const home = path.normalize(canonicalProfileHome)
-  const label = path.basename(home).slice(0, 100).replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu, '\uFFFD')
+  const label = path
+    .basename(home)
+    .slice(0, 100)
+    .replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu, '\uFFFD')
 
   try {
     const original = statSync(home, { bigint: true })

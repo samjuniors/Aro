@@ -16,7 +16,13 @@ const editedFiles = (messages: readonly ChatMessage[]) =>
 
 const $task = computed(
   [$activeSessionId, $selectedStoredSessionId, $sessionStates, $todosBySession, $subagentsBySession],
-  (runtimeId, storedId, states, todos, subagents) => ({ runtimeId, state: runtimeId ? states[runtimeId] : undefined, storedId, subagents, todos })
+  (runtimeId, storedId, states, todos, subagents) => ({
+    runtimeId,
+    state: runtimeId ? states[runtimeId] : undefined,
+    storedId,
+    subagents,
+    todos
+  })
 )
 
 /** Open the side panel's tabs as the task on screen needs them: a plan, subagents, edited files. */

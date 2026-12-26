@@ -223,11 +223,13 @@ describe('provider-key-broker & status-only IPC', () => {
       return 'saved' as const
     })
 
-    const runCoordinator = vi.fn().mockImplementation(async ({ profileHome, mode }: { profileHome: string; mode: string }) => {
-      if (mode === 'retire') {
-        fs.writeFileSync(path.join(profileHome, '.aro-openai-key-managed'), 'aro-openai-key-managed-v1\n')
-      }
-    })
+    const runCoordinator = vi
+      .fn()
+      .mockImplementation(async ({ profileHome, mode }: { profileHome: string; mode: string }) => {
+        if (mode === 'retire') {
+          fs.writeFileSync(path.join(profileHome, '.aro-openai-key-managed'), 'aro-openai-key-managed-v1\n')
+        }
+      })
 
     const cleanup = registerProviderKeyIpc({
       ipcMain: ipcMain as never,

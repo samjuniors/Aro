@@ -128,8 +128,16 @@ describe('SessionHeader', () => {
   it('opens the summary when a task starts and keeps it pinned after outside interaction', () => {
     render(
       <MemoryRouter>
-        <SessionHeader activeSessionId="summary-start" busy cwd={null} isRoutedSessionView={false}
-          messagesEmpty onDeleteSelectedSession={vi.fn()} onToggleSelectedPin={vi.fn()} selectedSessionId="summary-start" />
+        <SessionHeader
+          activeSessionId="summary-start"
+          busy
+          cwd={null}
+          isRoutedSessionView={false}
+          messagesEmpty
+          onDeleteSelectedSession={vi.fn()}
+          onToggleSelectedPin={vi.fn()}
+          selectedSessionId="summary-start"
+        />
       </MemoryRouter>
     )
     expect(screen.getByRole('complementary', { name: 'Pinned task summary' })).toBeDefined()
@@ -143,8 +151,16 @@ describe('SessionHeader', () => {
   it('respects hiding through task updates and session switches, with an explicit show action', () => {
     const header = (sessionId: string, busy: boolean) => (
       <MemoryRouter>
-        <SessionHeader activeSessionId={sessionId} busy={busy} cwd={null} isRoutedSessionView
-          messagesEmpty={false} onDeleteSelectedSession={vi.fn()} onToggleSelectedPin={vi.fn()} selectedSessionId={sessionId} />
+        <SessionHeader
+          activeSessionId={sessionId}
+          busy={busy}
+          cwd={null}
+          isRoutedSessionView
+          messagesEmpty={false}
+          onDeleteSelectedSession={vi.fn()}
+          onToggleSelectedPin={vi.fn()}
+          selectedSessionId={sessionId}
+        />
       </MemoryRouter>
     )
 
@@ -171,8 +187,16 @@ describe('SessionHeader', () => {
       const header = (shown: boolean) => (
         <MemoryRouter>
           <PaneVisibleContext.Provider value={shown}>
-            <SessionHeader activeSessionId="hosted" busy cwd={null} isRoutedSessionView
-              messagesEmpty={false} onDeleteSelectedSession={vi.fn()} onToggleSelectedPin={vi.fn()} selectedSessionId="hosted" />
+            <SessionHeader
+              activeSessionId="hosted"
+              busy
+              cwd={null}
+              isRoutedSessionView
+              messagesEmpty={false}
+              onDeleteSelectedSession={vi.fn()}
+              onToggleSelectedPin={vi.fn()}
+              selectedSessionId="hosted"
+            />
           </PaneVisibleContext.Provider>
         </MemoryRouter>
       )

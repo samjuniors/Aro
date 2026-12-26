@@ -17,7 +17,9 @@ function StateIcon({ state }: { state: keyof typeof STATE_ICON }) {
 
   return (
     <span aria-hidden="true" className="aro-pr-state" data-state={state}>
-      {Icon && <Icon className={state === 'pending' ? 'animate-spin motion-reduce:animate-none' : undefined} size={12} />}
+      {Icon && (
+        <Icon className={state === 'pending' ? 'animate-spin motion-reduce:animate-none' : undefined} size={12} />
+      )}
     </span>
   )
 }

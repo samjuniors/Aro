@@ -199,7 +199,8 @@ export function NarrowOverlays() {
             const first = collapsibles.find(p => sideOf(p) === side)
 
             if (first) {
-              const active = tree && isAroWorkspaceSidebar([first.id]) ? findGroupOfPane(tree, first.id)?.active : undefined
+              const active =
+                tree && isAroWorkspaceSidebar([first.id]) ? findGroupOfPane(tree, first.id)?.active : undefined
               const pane = collapsibles.find(p => p.id === active) ?? first
               setReveal(current => (current?.pinned ? current : { id: pane.id, pinned: false }))
             }

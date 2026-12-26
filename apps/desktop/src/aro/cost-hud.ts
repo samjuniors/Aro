@@ -16,7 +16,7 @@ export interface AroBudgetLimits {
 
 export const DEFAULT_BUDGET_LIMITS: Readonly<AroBudgetLimits> = Object.freeze({
   softLimitUsd: 2.0,
-  hardLimitUsd: 5.0,
+  hardLimitUsd: 5.0
 })
 
 export const ARO_BUDGET_STORAGE_KEY = 'aro.budgetLimits'
@@ -85,7 +85,7 @@ export function resetAroBudgetLimits(): void {
 export function getBudgetStatus(
   costUsd: number,
   softLimit: number = DEFAULT_BUDGET_LIMITS.softLimitUsd,
-  hardLimit: number = DEFAULT_BUDGET_LIMITS.hardLimitUsd,
+  hardLimit: number = DEFAULT_BUDGET_LIMITS.hardLimitUsd
 ): BudgetStatus {
   if (costUsd >= hardLimit) {
     return 'exceeded'

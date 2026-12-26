@@ -56,17 +56,35 @@ export const MAX_FILES_SCANNED = 2500
 export const MAX_FILE_BYTES = 512 * 1024
 
 const IGNORED_DIRS = new Set([
-  'node_modules', '.git', '.hg', '.svn', 'dist', 'build', 'out', 'target',
-  '.venv', 'venv', '__pycache__', '.mypy_cache', '.pytest_cache',
-  '.next', '.turbo', '.cache', 'coverage', '.aroo'
+  'node_modules',
+  '.git',
+  '.hg',
+  '.svn',
+  'dist',
+  'build',
+  'out',
+  'target',
+  '.venv',
+  'venv',
+  '__pycache__',
+  '.mypy_cache',
+  '.pytest_cache',
+  '.next',
+  '.turbo',
+  '.cache',
+  'coverage',
+  '.aroo'
 ])
 
-const TEXT_EXTENSIONS = /\.(txt|md|markdown|json|jsonc|ya?ml|toml|ini|cfg|env.*|csv|tsv|ts|tsx|js|jsx|mjs|cjs|py|pyi|rb|go|rs|java|kt|kts|c|h|cc|cpp|hpp|cs|swift|m|mm|sh|bash|zsh|fish|ps1|sql|html|htm|css|scss|sass|less|vue|svelte|astro|gradle|xml|svg|proto|dockerfile|makefile|prisma|graphql|gql)$/i
+const TEXT_EXTENSIONS =
+  /\.(txt|md|markdown|json|jsonc|ya?ml|toml|ini|cfg|env.*|csv|tsv|ts|tsx|js|jsx|mjs|cjs|py|pyi|rb|go|rs|java|kt|kts|c|h|cc|cpp|hpp|cs|swift|m|mm|sh|bash|zsh|fish|ps1|sql|html|htm|css|scss|sass|less|vue|svelte|astro|gradle|xml|svg|proto|dockerfile|makefile|prisma|graphql|gql)$/i
 
 function looksTextual(name: string): boolean {
   const lower = name.toLowerCase()
 
-  if (lower.startsWith('.dockerignore') || lower.startsWith('.gitignore') || lower.startsWith('.env')) {return true}
+  if (lower.startsWith('.dockerignore') || lower.startsWith('.gitignore') || lower.startsWith('.env')) {
+    return true
+  }
 
   return TEXT_EXTENSIONS.test(name)
 }
@@ -74,15 +92,12 @@ function looksTextual(name: string): boolean {
 /* ============================ matcher ============================ */
 
 /** Pure matcher over in-memory file bodies — the prototype's algorithm. */
-export function matchFile(
-  path: string,
-  name: string,
-  body: string,
-  needle: string
-): SearchHit[] {
+export function matchFile(path: string, name: string, body: string, needle: string): SearchHit[] {
   const q = needle.toLowerCase()
 
-  if (q.length < MIN_QUERY_LENGTH) {return []}
+  if (q.length < MIN_QUERY_LENGTH) {
+    return []
+  }
 
   const out: SearchHit[] = []
 
@@ -123,12 +138,14 @@ export const localCodeSearchAdapter: CodeSearchAdapter = {
     while (queue.length > 0 && scannedFiles < MAX_FILES_SCANNED && hits.length < maxResults) {
       const dir = queue.shift()
 
-      if (dir == null) {break}
+      if (dir == null) {
+        break
+      }
 
       let entries
 
       try {
-        ({ entries } = await readDesktopDir(dir))
+        ;({ entries } = await readDesktopDir(dir))
       } catch {
         continue
       }
@@ -140,7 +157,9 @@ export const localCodeSearchAdapter: CodeSearchAdapter = {
           break
         }
 
-        if (IGNORED_DIRS.has(entry.name)) {continue}
+        if (IGNORED_DIRS.has(entry.name)) {
+          continue
+        }
 
         if (entry.isDirectory) {
           queue.push(entry.path)
@@ -148,7 +167,9 @@ export const localCodeSearchAdapter: CodeSearchAdapter = {
           continue
         }
 
-        if (!looksTextual(entry.name)) {continue}
+        if (!looksTextual(entry.name)) {
+          continue
+        }
 
         scannedFiles += 1
 
@@ -160,7 +181,9 @@ export const localCodeSearchAdapter: CodeSearchAdapter = {
           continue
         }
 
-        if (result.binary || (result.byteSize ?? 0) > MAX_FILE_BYTES) {continue}
+        if (result.binary || (result.byteSize ?? 0) > MAX_FILE_BYTES) {
+          continue
+        }
 
         const fileHits = matchFile(entry.path, entry.name, result.text, needle)
 
@@ -178,7 +201,9 @@ export const localCodeSearchAdapter: CodeSearchAdapter = {
 
     // The while loop only exits early on a cap — if directories are still
     // queued, the result is honestly truncated.
-    if (queue.length > 0) {truncated = true}
+    if (queue.length > 0) {
+      truncated = true
+    }
 
     return { hits, scannedFiles, truncated }
   }

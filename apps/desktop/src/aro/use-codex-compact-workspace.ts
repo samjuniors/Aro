@@ -12,7 +12,9 @@ export function useCodexCompactWorkspace() {
   const codex = document.documentElement.dataset.aroUi === 'true'
 
   useEffect(() => {
-    if (!codex || !narrow || !toolsOpen) { return }
+    if (!codex || !narrow || !toolsOpen) {
+      return
+    }
 
     const sidebarWasOpen = $sidebarOpen.get()
     const previousWidth = $paneStates.get().files?.widthOverride
@@ -20,19 +22,25 @@ export function useCodexCompactWorkspace() {
 
     const fitTools = () => {
       // A user dragging the divider owns its new size until this layout ends.
-      if (appliedWidth !== undefined && $paneStates.get().files?.widthOverride !== appliedWidth) { return }
+      if (appliedWidth !== undefined && $paneStates.get().files?.widthOverride !== appliedWidth) {
+        return
+      }
       appliedWidth = Math.min(previousWidth ?? Infinity, Math.floor((window.innerWidth - 52) / 2))
       setPaneWidthOverride('files', appliedWidth)
     }
 
-    if (sidebarWasOpen) { setSidebarOpen(false) }
+    if (sidebarWasOpen) {
+      setSidebarOpen(false)
+    }
     fitTools()
     window.addEventListener('resize', fitTools)
 
     return () => {
       window.removeEventListener('resize', fitTools)
 
-      if (sidebarWasOpen) { setSidebarOpen(true) }
+      if (sidebarWasOpen) {
+        setSidebarOpen(true)
+      }
 
       if ($paneStates.get().files?.widthOverride === appliedWidth) {
         setPaneWidthOverride('files', previousWidth)

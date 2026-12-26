@@ -22,15 +22,13 @@ export function PlanSection() {
     if (!sessionId) {
       return []
     }
+
     return todosMap[sessionId] ?? retainedMap[sessionId] ?? []
   }, [sessionId, todosMap, retainedMap])
 
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
-  const completedCount = useMemo(
-    () => todos.filter(t => t.status === 'completed').length,
-    [todos]
-  )
+  const completedCount = useMemo(() => todos.filter(t => t.status === 'completed').length, [todos])
 
   const totalCount = todos.length
   const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
@@ -60,9 +58,7 @@ export function PlanSection() {
         </p>
         <div className="mt-2.5 flex items-center gap-2">
           <Bar height={4} tone="iris" value={progressPercent} />
-          <span className="shrink-0 text-aro-xs tabular-nums text-aro-ink-4">
-            {progressPercent}%
-          </span>
+          <span className="shrink-0 text-aro-xs tabular-nums text-aro-ink-4">{progressPercent}%</span>
         </div>
       </Panel>
 
@@ -77,7 +73,9 @@ export function PlanSection() {
             <div
               className={cn(
                 'overflow-hidden rounded-control border transition-colors',
-                isOpen ? 'border-aro-line-strong bg-aro-raise' : 'border-aro-line-soft bg-aro-raise/50 hover:border-aro-line',
+                isOpen
+                  ? 'border-aro-line-strong bg-aro-raise'
+                  : 'border-aro-line-soft bg-aro-raise/50 hover:border-aro-line',
                 isActive && 'border-aro-cyan/35 bg-aro-cyan-tint/10'
               )}
               key={item.id}

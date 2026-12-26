@@ -28,7 +28,7 @@ export const EXTENDED_IDE_CATALOG: { id: ExtendedIde; name: string; mark: string
   { id: 'vscode', name: 'VS Code', mark: 'vscode' },
   { id: 'windsurf', name: 'Windsurf', mark: 'windsurf' },
   { id: 'zed', name: 'Zed', mark: 'zed' },
-  { id: 'jetbrains', name: 'JetBrains', mark: 'jetbrains' },
+  { id: 'jetbrains', name: 'JetBrains', mark: 'jetbrains' }
 ]
 
 /** Parse starting line number from a unified diff hunk header (e.g., '@@ -12,4 +18,6 @@' -> 18). */
@@ -45,12 +45,7 @@ export function parseHunkLine(header: string): number | undefined {
 }
 
 /** Construct an IDE deep-link URL targeting exact file path and optional line coordinate. */
-export function buildIdeDeepLink(
-  filePath: string,
-  line?: number,
-  ide: ExtendedIde = 'cursor',
-  cwd?: string,
-): string {
+export function buildIdeDeepLink(filePath: string, line?: number, ide: ExtendedIde = 'cursor', cwd?: string): string {
   let resolved = filePath.trim().replace(/\\/g, '/')
 
   // Resolve relative file paths against session cwd if present
@@ -85,7 +80,7 @@ export function openIdeDeepLink({
   line,
   ide,
   cwd,
-  onNotify,
+  onNotify
 }: {
   filePath: string
   line?: number
@@ -98,7 +93,7 @@ export function openIdeDeepLink({
   }
 
   const targetIde = ide ?? ($preferredIde.get() as ExtendedIde)
-  const ideName = EXTENDED_IDE_CATALOG.find((e) => e.id === targetIde)?.name ?? 'IDE'
+  const ideName = EXTENDED_IDE_CATALOG.find(e => e.id === targetIde)?.name ?? 'IDE'
   const url = buildIdeDeepLink(filePath, line, targetIde, cwd)
 
   const lineSuffix = line !== undefined ? ` at line ${line}` : ''
@@ -153,7 +148,7 @@ export function AroIdeHandoffButton({
   variant = 'ghost',
   forceEnabled,
   onOpen,
-  className,
+  className
 }: AroIdeHandoffButtonProps) {
   const features = useStore($aroFeatures)
   const preferred = useStore($preferredIde)
@@ -166,7 +161,7 @@ export function AroIdeHandoffButton({
   }
 
   const activeIde = ide ?? (preferred as ExtendedIde)
-  const ideMeta = EXTENDED_IDE_CATALOG.find((e) => e.id === activeIde) ?? EXTENDED_IDE_CATALOG[0]
+  const ideMeta = EXTENDED_IDE_CATALOG.find(e => e.id === activeIde) ?? EXTENDED_IDE_CATALOG[0]
   const deepLink = buildIdeDeepLink(filePath, line, activeIde, currentCwd ?? undefined)
 
   const handleClick = (e: React.MouseEvent) => {
@@ -175,7 +170,7 @@ export function AroIdeHandoffButton({
       filePath,
       line,
       ide: activeIde,
-      cwd: currentCwd ?? undefined,
+      cwd: currentCwd ?? undefined
     })
     onOpen?.(deepLink)
   }
@@ -218,10 +213,13 @@ export function AroIdeSelector({ forceEnabled, onSelect, className }: AroIdeSele
   return (
     <div
       aria-label={t.aroIde.selectIde}
-      className={cn('inline-flex items-center gap-1 rounded-control border border-aro-line-soft bg-aro-sunken p-0.5', className)}
+      className={cn(
+        'inline-flex items-center gap-1 rounded-control border border-aro-line-soft bg-aro-sunken p-0.5',
+        className
+      )}
       role="radiogroup"
     >
-      {EXTENDED_IDE_CATALOG.map((item) => {
+      {EXTENDED_IDE_CATALOG.map(item => {
         const isSelected = item.id === preferred
 
         return (
@@ -232,7 +230,7 @@ export function AroIdeSelector({ forceEnabled, onSelect, className }: AroIdeSele
               'flex items-center gap-1.5 rounded-control px-2 py-1 text-aro-xs transition-colors',
               isSelected
                 ? 'bg-aro-raise font-medium text-aro-ink shadow-aro-e1 border border-aro-line'
-                : 'text-aro-ink-3 hover:text-aro-ink hover:bg-aro-hover/60',
+                : 'text-aro-ink-3 hover:text-aro-ink hover:bg-aro-hover/60'
             )}
             key={item.id}
             onClick={() => {
@@ -258,7 +256,7 @@ export function AroIdeSelector({ forceEnabled, onSelect, className }: AroIdeSele
 export function AroIdeHandoffPanel({
   forceEnabled,
   defaultPath = 'apps/desktop/src/aro/ReviewHunks.tsx',
-  defaultLine = 326,
+  defaultLine = 326
 }: {
   forceEnabled?: boolean
   defaultPath?: string
@@ -273,7 +271,7 @@ export function AroIdeHandoffPanel({
   const activeLink = buildIdeDeepLink(testPath, testLine, preferred as ExtendedIde)
 
   const handleCopyLink = () => {
-    navigator.clipboard?.writeText?.(activeLink).catch(() => { })
+    navigator.clipboard?.writeText?.(activeLink).catch(() => {})
     setCopied(true)
     setTimeout(() => setCopied(false), 1400)
   }
@@ -294,7 +292,7 @@ export function AroIdeHandoffPanel({
         <input
           aria-label={t.aroIde.targetPath}
           className="h-[26px] min-w-[200px] flex-1 rounded-control border border-aro-line-soft bg-aro-bg px-2 text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-          onChange={(e) => setTestPath(e.target.value)}
+          onChange={e => setTestPath(e.target.value)}
           placeholder={t.aroIde.pathPh}
           type="text"
           value={testPath}
@@ -302,7 +300,7 @@ export function AroIdeHandoffPanel({
         <input
           aria-label={t.aroIde.targetLine}
           className="h-[26px] w-20 rounded-control border border-aro-line-soft bg-aro-bg px-2 text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-          onChange={(e) => {
+          onChange={e => {
             const val = parseInt(e.target.value, 10)
             setTestLine(isNaN(val) ? undefined : val)
           }}

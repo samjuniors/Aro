@@ -127,13 +127,17 @@ it.each(['connection', 'profile', 'local', 'api-route'] as const)(
       fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
 
       // The editor is lazy-loaded; wait for it to mount.
-      const editor = EditorView.findFromDOM(await waitFor(() => {
-        const node = rendered.container.querySelector<HTMLElement>('.cm-content')
+      const editor = EditorView.findFromDOM(
+        await waitFor(() => {
+          const node = rendered.container.querySelector<HTMLElement>('.cm-content')
 
-        if (!node) { throw new Error('editor not mounted') }
+          if (!node) {
+            throw new Error('editor not mounted')
+          }
 
-        return node
-      }))!
+          return node
+        })
+      )!
 
       act(() => editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: 'draft for origin' } }))
       fireEvent.click(screen.getByRole('button', { name: /Save/ }))

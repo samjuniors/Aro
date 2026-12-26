@@ -13,7 +13,17 @@ import { useI18n } from '@/i18n'
 import { reestablishCloudAgentSession } from '@/lib/cloud-agent-session'
 import { DESKTOP_DOCS_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
-import { ChevronLeft, Copy, ExternalLink, FileText, Loader2, LogIn, RefreshCw, SlidersHorizontal, Wrench } from '@/lib/icons'
+import {
+  ChevronLeft,
+  Copy,
+  ExternalLink,
+  FileText,
+  Loader2,
+  LogIn,
+  RefreshCw,
+  SlidersHorizontal,
+  Wrench
+} from '@/lib/icons'
 import { $desktopBoot, enterOfflineWorkspaceMode, exitOfflineWorkspaceMode } from '@/store/boot'
 import { $firstRunSetupVisible } from '@/store/first-run'
 import { notify, notifyError } from '@/store/notifications'
@@ -576,7 +586,11 @@ export function BootFailureOverlay() {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               {primaryAction ? (
                 <Button disabled={Boolean(busy)} onClick={primaryAction.onClick}>
-                  {primaryAction.busy && busy === primaryAction.busy ? <Loader2 className="animate-spin" /> : primaryAction.icon}
+                  {primaryAction.busy && busy === primaryAction.busy ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    primaryAction.icon
+                  )}
                   {primaryAction.label}
                 </Button>
               ) : null}

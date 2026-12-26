@@ -26,7 +26,7 @@ import {
   IconMonitor,
   IconPlus,
   IconRefresh,
-  IconX,
+  IconX
 } from './Icons'
 import { InlineHint, SourceBadge } from './live'
 import { Button, Tip } from './ui'
@@ -69,17 +69,22 @@ function IconSmartphone({ size = 12, ...props }: React.SVGProps<SVGSVGElement> &
   )
 }
 
-export const VIEWPORTS: { icon: typeof IconMonitor | typeof IconTablet | typeof IconSmartphone; id: ViewportId; label: string; width: string }[] = [
+export const VIEWPORTS: {
+  icon: typeof IconMonitor | typeof IconTablet | typeof IconSmartphone
+  id: ViewportId
+  label: string
+  width: string
+}[] = [
   { icon: IconMonitor, id: 'desktop', label: 'Desktop', width: '100%' },
   { icon: IconTablet, id: 'tablet', label: 'Tablet (768px)', width: '768px' },
-  { icon: IconSmartphone, id: 'mobile', label: 'Mobile (390px)', width: '390px' },
+  { icon: IconSmartphone, id: 'mobile', label: 'Mobile (390px)', width: '390px' }
 ]
 
 export const DEV_SERVER_PRESETS = [
   { label: ':3000', url: 'http://localhost:3000', hint: 'Next.js / CRA / Node' },
   { label: ':5173', url: 'http://localhost:5173', hint: 'Vite / Svelte / Solid' },
   { label: ':8080', url: 'http://localhost:8080', hint: 'Webpack / Vue / Java' },
-  { label: ':4321', url: 'http://localhost:4321', hint: 'Astro' },
+  { label: ':4321', url: 'http://localhost:4321', hint: 'Astro' }
 ]
 
 export interface AroBrowserPreviewProps {
@@ -95,7 +100,7 @@ export function AroBrowserPreview({
   overrideViewport,
   forceEnabled,
   initialUrl,
-  className,
+  className
 }: AroBrowserPreviewProps) {
   const { t: tr } = useI18n()
   const features = useStore($aroFeatures)
@@ -108,7 +113,7 @@ export function AroBrowserPreview({
   const viewport = overrideViewport !== undefined ? overrideViewport : liveViewport
 
   const [activeId, setActiveId] = useState<string>(() => tabs[0]?.id ?? '')
-  const activeTab = tabs.find((t) => t.id === activeId) ?? tabs[0] ?? adapters.browserPreview.makeTab(initialUrl)
+  const activeTab = tabs.find(t => t.id === activeId) ?? tabs[0] ?? adapters.browserPreview.makeTab(initialUrl)
 
   const [inputVal, setInputVal] = useState<string>(activeTab.input || initialUrl || '')
   const [reloadNonce, setReloadNonce] = useState(0)
@@ -156,7 +161,7 @@ export function AroBrowserPreview({
         hostTitle = normalized
       }
 
-      const existing = tabs.find((t) => t.id === activeTab.id)
+      const existing = tabs.find(t => t.id === activeTab.id)
       const targetTab = existing ?? activeTab
 
       const updatedTab: BrowserTab = {
@@ -164,12 +169,10 @@ export function AroBrowserPreview({
         input: normalized,
         loading: true,
         title: hostTitle,
-        url: normalized,
+        url: normalized
       }
 
-      const updated = existing
-        ? tabs.map((t) => (t.id === activeTab.id ? updatedTab : t))
-        : [...tabs, updatedTab]
+      const updated = existing ? tabs.map(t => (t.id === activeTab.id ? updatedTab : t)) : [...tabs, updatedTab]
 
       if (overrideTabs === undefined) {
         adapters.browserPreview.saveTabs(updated)
@@ -177,7 +180,7 @@ export function AroBrowserPreview({
 
       setActiveId(updatedTab.id)
     },
-    [inputVal, tabs, activeTab, overrideTabs],
+    [inputVal, tabs, activeTab, overrideTabs]
   )
 
   const handleNewTab = useCallback(() => {
@@ -195,13 +198,13 @@ export function AroBrowserPreview({
 
   const handleCloseTab = useCallback(
     (id: string) => {
-      const idx = tabs.findIndex((t) => t.id === id)
+      const idx = tabs.findIndex(t => t.id === id)
 
       if (idx === -1) {
         return
       }
 
-      const rest = tabs.filter((t) => t.id !== id)
+      const rest = tabs.filter(t => t.id !== id)
 
       if (rest.length === 0) {
         const fresh = adapters.browserPreview.makeTab()
@@ -226,7 +229,7 @@ export function AroBrowserPreview({
         setInputVal(nextActive.input)
       }
     },
-    [tabs, activeTab.id, overrideTabs],
+    [tabs, activeTab.id, overrideTabs]
   )
 
   const handleSetViewport = useCallback(
@@ -235,11 +238,11 @@ export function AroBrowserPreview({
         adapters.browserPreview.setViewport(vp)
       }
     },
-    [overrideViewport],
+    [overrideViewport]
   )
 
   const handleReload = useCallback(() => {
-    setReloadNonce((n) => n + 1)
+    setReloadNonce(n => n + 1)
   }, [])
 
   const handleCopyUrl = useCallback(() => {
@@ -247,7 +250,7 @@ export function AroBrowserPreview({
       return
     }
 
-    navigator.clipboard?.writeText?.(activeTab.url).catch(() => { })
+    navigator.clipboard?.writeText?.(activeTab.url).catch(() => {})
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
   }, [activeTab.url])
@@ -266,7 +269,9 @@ export function AroBrowserPreview({
         <div className="aro-scroll-thin flex flex-1 items-center justify-center overflow-y-auto p-6">
           <div className="max-w-[440px] space-y-3 text-center">
             <InlineHint>
-              In-App Browser Preview is currently disabled by feature flag (<span className="text-aro-xs text-aro-iris">inAppBrowserPreview</span>). Enable it in OLYQA settings or feature flags.
+              In-App Browser Preview is currently disabled by feature flag (
+              <span className="text-aro-xs text-aro-iris">inAppBrowserPreview</span>). Enable it in OLYQA settings or
+              feature flags.
             </InlineHint>
           </div>
         </div>
@@ -277,9 +282,13 @@ export function AroBrowserPreview({
   return (
     <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)}>
       {/* Tab Strip */}
-      <div aria-label={tr.aroBrowser.browserTabs} className="flex shrink-0 items-center gap-1 border-b border-aro-line-soft bg-aro-sunken/60 px-2 py-1 select-none" role="tablist">
+      <div
+        aria-label={tr.aroBrowser.browserTabs}
+        className="flex shrink-0 items-center gap-1 border-b border-aro-line-soft bg-aro-sunken/60 px-2 py-1 select-none"
+        role="tablist"
+      >
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none">
-          {tabs.map((t) => {
+          {tabs.map(t => {
             const isActive = t.id === activeTab.id
 
             return (
@@ -289,7 +298,7 @@ export function AroBrowserPreview({
                   'flex h-[26px] max-w-[140px] shrink-0 items-center gap-1 rounded-control border border-transparent px-2 text-aro-xs transition-colors',
                   isActive
                     ? 'border-aro-line bg-aro-raise font-medium text-aro-ink shadow-aro-e1'
-                    : 'text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink-2',
+                    : 'text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink-2'
                 )}
                 key={t.id}
                 role="tab"
@@ -310,7 +319,7 @@ export function AroBrowserPreview({
                 <button
                   aria-label={tr.aroBrowser.closeTab(t.title)}
                   className="flex size-3.5 shrink-0 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-rose"
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation()
                     handleCloseTab(t.id)
                   }}
@@ -339,8 +348,8 @@ export function AroBrowserPreview({
         <input
           aria-label={tr.aroBrowser.previewUrl}
           className="h-[26px] min-w-[140px] flex-1 rounded-control border border-aro-line-soft bg-aro-sunken px-2 text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring placeholder:text-aro-ink-4"
-          onChange={(e) => setInputVal(e.target.value)}
-          onKeyDown={(e) => {
+          onChange={e => setInputVal(e.target.value)}
+          onKeyDown={e => {
             if (e.key === 'Enter') {
               handleOpenUrl()
             }
@@ -349,18 +358,13 @@ export function AroBrowserPreview({
           type="text"
           value={inputVal}
         />
-        <Button
-          disabled={!inputVal.trim()}
-          onClick={() => handleOpenUrl()}
-          size="xs"
-          variant="outline"
-        >
+        <Button disabled={!inputVal.trim()} onClick={() => handleOpenUrl()} size="xs" variant="outline">
           Open
         </Button>
 
         {/* Quick Dev Server Presets */}
         <div className="hidden sm:flex items-center gap-1">
-          {DEV_SERVER_PRESETS.map((preset) => (
+          {DEV_SERVER_PRESETS.map(preset => (
             <Tip key={preset.url} label={`${preset.url} (${preset.hint})`}>
               <button
                 className="rounded-control border border-aro-line-soft bg-aro-sunken/80 px-1.5 py-0.5 text-aro-xs text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
@@ -402,15 +406,19 @@ export function AroBrowserPreview({
         )}
 
         {/* Responsive Viewport Switchers */}
-        <div aria-label={tr.aroBrowser.viewportSize} className="flex items-center gap-0.5 rounded-control border border-aro-line-soft bg-aro-sunken p-0.5" role="group">
-          {VIEWPORTS.map((v) => (
+        <div
+          aria-label={tr.aroBrowser.viewportSize}
+          className="flex items-center gap-0.5 rounded-control border border-aro-line-soft bg-aro-sunken p-0.5"
+          role="group"
+        >
+          {VIEWPORTS.map(v => (
             <Tip key={v.id} label={v.label}>
               <button
                 aria-label={`${v.label} viewport`}
                 aria-pressed={viewport === v.id}
                 className={cn(
                   'flex size-6 items-center justify-center rounded-control text-aro-ink-4 transition-colors',
-                  viewport === v.id ? 'bg-aro-raise text-aro-ink shadow-aro-e1' : 'hover:text-aro-ink-2',
+                  viewport === v.id ? 'bg-aro-raise text-aro-ink shadow-aro-e1' : 'hover:text-aro-ink-2'
                 )}
                 onClick={() => handleSetViewport(v.id)}
                 type="button"
@@ -454,13 +462,9 @@ export function AroBrowserPreview({
                   'relative h-full transition-[width,transform]',
                   viewport === 'desktop'
                     ? 'w-full'
-                    : 'max-w-full rounded-overlay border border-aro-line-strong bg-white shadow-aro-e3 overflow-hidden',
+                    : 'max-w-full rounded-overlay border border-aro-line-strong bg-white shadow-aro-e3 overflow-hidden'
                 )}
-                style={
-                  viewport !== 'desktop'
-                    ? { width: VIEWPORTS.find((v) => v.id === viewport)?.width }
-                    : undefined
-                }
+                style={viewport !== 'desktop' ? { width: VIEWPORTS.find(v => v.id === viewport)?.width } : undefined}
               >
                 <iframe
                   className="h-full w-full border-0 bg-white"
@@ -483,7 +487,7 @@ export function AroBrowserPreview({
               Enter a URL above or pick a local dev-server preset to launch responsive preview.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-              {DEV_SERVER_PRESETS.map((preset) => (
+              {DEV_SERVER_PRESETS.map(preset => (
                 <button
                   className="rounded-control border border-aro-line-soft bg-aro-raise px-2 py-1 text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-iris/60 hover:text-aro-ink"
                   key={preset.url}

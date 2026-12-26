@@ -549,7 +549,10 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
   it('shows one plain error with Try again, which resets setup and reloads into the install', async () => {
     const desktop = installDesktopMock(
-      bootstrapState({ error: "OLYQA couldn't download its files. Check your internet connection, then try again.\nDetails: git clone failed" })
+      bootstrapState({
+        error:
+          "OLYQA couldn't download its files. Check your internet connection, then try again.\nDetails: git clone failed"
+      })
     )
 
     const reload = vi.fn()

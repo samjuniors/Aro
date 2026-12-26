@@ -32,17 +32,23 @@ export function SetupFrame({
   const { t } = useI18n()
 
   useEffect(() => {
-    if (!resizeWindow) {return}
+    if (!resizeWindow) {
+      return
+    }
 
     const setupWindow = window.hermesDesktop?.setupWindow
 
-    if (!setupWindow) {return}
+    if (!setupWindow) {
+      return
+    }
 
     if (activeSetupFrames++ === 0) {
       void setupWindow
         .enter()
         .then(material => {
-          if (activeSetupFrames > 0 && material) {document.documentElement.dataset.aroSetupNative = ''}
+          if (activeSetupFrames > 0 && material) {
+            document.documentElement.dataset.aroSetupNative = ''
+          }
         })
         .catch(() => undefined)
     }
@@ -59,7 +65,9 @@ export function SetupFrame({
   }, [resizeWindow])
 
   useEffect(() => {
-    if (resizeWindow && expanded) {window.hermesDesktop?.setupWindow?.grow()}
+    if (resizeWindow && expanded) {
+      window.hermesDesktop?.setupWindow?.grow()
+    }
   }, [expanded, resizeWindow])
 
   const steps = [t.onboarding.runtimeStep, t.onboarding.providerStep, t.onboarding.workspaceStep]

@@ -15,7 +15,11 @@ it('opens the application menu with the keyboard and dispatches fullscreen to th
   })
 
   try {
-    render(<MemoryRouter><CodexWindowToolbar /></MemoryRouter>)
+    render(
+      <MemoryRouter>
+        <CodexWindowToolbar />
+      </MemoryRouter>
+    )
 
     const press = async (name: string, key: string) => {
       const item = await screen.findByRole('menuitem', { name })
@@ -66,7 +70,11 @@ it('renders the navigation rail with Tabler icons and accessible labels', () => 
 })
 
 it('has no Bots workspace switcher (OLYQA is a coding agent)', () => {
-  render(<MemoryRouter><CodexNavigation /></MemoryRouter>)
+  render(
+    <MemoryRouter>
+      <CodexNavigation />
+    </MemoryRouter>
+  )
   expect(screen.queryByRole('button', { name: /Switch workspace mode/ })).toBeNull()
   cleanup()
 })

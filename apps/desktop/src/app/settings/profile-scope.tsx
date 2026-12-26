@@ -72,9 +72,7 @@ export function SettingsProfileScope({ className }: { className?: string }) {
 
   return (
     <div className={cn('grid gap-2', className)}>
-      <div className="text-aro-xs font-medium text-(--ui-text-secondary)">
-        {scope.appliesTo}
-      </div>
+      <div className="text-aro-xs font-medium text-(--ui-text-secondary)">{scope.appliesTo}</div>
       <div className="flex flex-wrap gap-1.5">
         {profiles.map(profile => (
           <ScopeChip
@@ -123,13 +121,7 @@ export function ActiveProfileNote({ className }: { className?: string }) {
   const profile = profiles.find(candidate => normalizeProfileKey(candidate.name) === key)
 
   return (
-    <p
-      className={cn(
-        'text-aro-xs text-(--ui-text-tertiary)',
-        className
-      )}
-      role="status"
-    >
+    <p className={cn('text-aro-xs text-(--ui-text-tertiary)', className)} role="status">
       {t.settings.profileScope.editsProfile(profile ? settingsScopeLabel(profile) : key)}
     </p>
   )

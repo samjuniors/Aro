@@ -70,9 +70,7 @@ export function renderRosterToolbar({
   return (
     <>
       <div className="flex min-h-12 shrink-0 items-center justify-between gap-2 px-4">
-        <h2 className="min-w-0 text-aro-xl font-medium wrap-anywhere text-foreground">
-          OLYQA Bots
-        </h2>
+        <h2 className="min-w-0 text-aro-xl font-medium wrap-anywhere text-foreground">OLYQA Bots</h2>
         <div className="flex items-center gap-0.5">
           <Tip
             label={activityToasts ? 'Activity toasts on — click to silence' : 'Activity toasts off — click to enable'}
@@ -206,9 +204,7 @@ export function renderRosterToolbar({
                             kind={option.kind}
                           />
                           <span className="min-w-0 flex-1 truncate">{option.label || option.connectionId}</span>
-                          <span className="text-aro-xs tabular-nums text-(--ui-text-quaternary)">
-                            {option.count}
-                          </span>
+                          <span className="text-aro-xs tabular-nums text-(--ui-text-quaternary)">{option.count}</span>
                           {gatewayFilter === option.connectionId ? <Codicon name="check" /> : null}
                         </DropdownMenuItem>
                       )

@@ -34,7 +34,7 @@ describe('AroCostHud Component (Slice 13.S2)', () => {
           input: 9800,
           output: 2600,
           total: 12400,
-          cache_hit_pct: 85.5,
+          cache_hit_pct: 85.5
         }}
       />
     )
@@ -56,7 +56,7 @@ describe('AroCostHud Component (Slice 13.S2)', () => {
           cost_usd: 1.6,
           input: 50000,
           output: 10000,
-          total: 60000,
+          total: 60000
         }}
       />
     )
@@ -74,7 +74,7 @@ describe('AroCostHud Component (Slice 13.S2)', () => {
           cost_usd: 2.5,
           input: 80000,
           output: 20000,
-          total: 100000,
+          total: 100000
         }}
       />
     )
@@ -90,7 +90,7 @@ describe('AroCostHud Component (Slice 13.S2)', () => {
           cost_usd: 5.2,
           input: 200000,
           output: 50000,
-          total: 250000,
+          total: 250000
         }}
       />
     )
@@ -112,7 +112,7 @@ describe('AroCostHud Component (Slice 13.S2)', () => {
           cache_hit_pct: 91.2,
           context_used: 18200,
           context_max: 200000,
-          context_percent: 9,
+          context_percent: 9
         }}
       />
     )
@@ -140,7 +140,7 @@ describe('AroCostHud Component (Slice 13.S2)', () => {
           cost_usd: 0.01,
           input: 1000,
           output: 200,
-          total: 1200,
+          total: 1200
         }}
       />
     )

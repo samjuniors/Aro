@@ -1,15 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useState } from 'react'
 
-import {
-  IconChevronRight,
-  IconFile,
-  IconFilePlus,
-  IconLayers,
-  IconRefresh,
-  IconTerminal,
-  IconUndo
-} from '@/aro/Icons'
+import { IconChevronRight, IconFile, IconFilePlus, IconLayers, IconRefresh, IconTerminal, IconUndo } from '@/aro/Icons'
 import { messagesToSteps, useAroCheckpoints } from '@/aro/live'
 import { ToastHost, useToasts } from '@/aro/toasts'
 import { Bar, Button } from '@/aro/ui'
@@ -22,7 +14,13 @@ import { repoStatusForCwd } from '@/store/coding-status'
 import { activeGateway } from '@/store/gateway'
 import { notifyError } from '@/store/notifications'
 import { $reviewFiles, $reviewScopeCwd, refreshReview, reviewRepoCwd, selectReviewFile } from '@/store/review'
-import { $activeSessionId, $messages, $selectedStoredSessionId, $sessions, sessionMatchesStoredId } from '@/store/session'
+import {
+  $activeSessionId,
+  $messages,
+  $selectedStoredSessionId,
+  $sessions,
+  sessionMatchesStoredId
+} from '@/store/session'
 import { $focusedWorkspaceCwd } from '@/store/session-states'
 import { $subagentsBySession } from '@/store/subagents'
 import { $todosBySession } from '@/store/todos'
@@ -33,19 +31,35 @@ function getFileBadge(path: string) {
   const ext = path.split('.').pop()?.toLowerCase()
 
   if (ext === 'tsx' || ext === 'ts') {
-    return <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-sky-fg shrink-0">TS</span> // i18n-allow: file-type tag
+    return (
+      <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-sky-fg shrink-0">
+        TS
+      </span>
+    ) // i18n-allow: file-type tag
   }
 
   if (ext === 'jsx' || ext === 'js') {
-    return <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-amber-fg shrink-0">JS</span> // i18n-allow: file-type tag
+    return (
+      <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-amber-fg shrink-0">
+        JS
+      </span>
+    ) // i18n-allow: file-type tag
   }
 
   if (ext === 'md') {
-    return <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-mint-fg shrink-0">MD</span> // i18n-allow: file-type tag
+    return (
+      <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-mint-fg shrink-0">
+        MD
+      </span>
+    ) // i18n-allow: file-type tag
   }
 
   if (ext === 'css' || ext === 'scss') {
-    return <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-cyan-fg shrink-0">CSS</span> // i18n-allow: file-type tag
+    return (
+      <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-cyan-fg shrink-0">
+        CSS
+      </span>
+    ) // i18n-allow: file-type tag
   }
 
   if (ext === 'json' || ext === 'yaml' || ext === 'yml') {
@@ -100,11 +114,11 @@ export function OverviewSection() {
   }, [steps])
 
   const todosMap = useStore($todosBySession)
-  const todos = useMemo(() => (sessionId ? todosMap[sessionId] ?? [] : []), [sessionId, todosMap])
+  const todos = useMemo(() => (sessionId ? (todosMap[sessionId] ?? []) : []), [sessionId, todosMap])
   const completedTodos = useMemo(() => todos.filter(t => t.status === 'completed').length, [todos])
 
   const subagentsMap = useStore($subagentsBySession)
-  const sessionSubagents = useMemo(() => (sessionId ? subagentsMap[sessionId] ?? [] : []), [sessionId, subagentsMap])
+  const sessionSubagents = useMemo(() => (sessionId ? (subagentsMap[sessionId] ?? []) : []), [sessionId, subagentsMap])
 
   const [restoringHash, setRestoringHash] = useState<string | null>(null)
 
@@ -136,7 +150,7 @@ export function OverviewSection() {
     }
   }
 
-  const handleSelectFile = (file: typeof files[0]) => {
+  const handleSelectFile = (file: (typeof files)[0]) => {
     void selectReviewFile(file)
     openWorkspaceTab('changes')
   }
@@ -156,7 +170,9 @@ export function OverviewSection() {
           <div className="mt-3 border-t border-aro-line-soft/80 pt-2.5">
             <div className="flex items-center justify-between text-aro-xs text-aro-ink-4 mb-1.5">
               <span>{t.aroOverview.planProgress}</span>
-              <span className="text-aro-ink-2 font-semibold">{completedTodos}/{todos.length} done</span>
+              <span className="text-aro-ink-2 font-semibold">
+                {completedTodos}/{todos.length} done
+              </span>
             </div>
             <Bar height={4} tone="iris" value={Math.round((completedTodos / todos.length) * 100)} />
           </div>
@@ -168,9 +184,7 @@ export function OverviewSection() {
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-1.5">
             <IconFile className="text-aro-ink-3" size={13} />
-            <span className="text-aro-sm font-medium text-aro-ink">
-              Changed Files ({files.length})
-            </span>
+            <span className="text-aro-sm font-medium text-aro-ink">Changed Files ({files.length})</span>
           </div>
           {files.length > 0 && (
             <button
@@ -179,7 +193,9 @@ export function OverviewSection() {
               type="button"
             >
               <span>{t.aroOverview.reviewDiffs}</span>
-              <span className="rounded-control border border-aro-line-soft bg-aro-raise px-1 text-aro-2xs text-aro-ink-3">Ctrl+Shift+G</span>
+              <span className="rounded-control border border-aro-line-soft bg-aro-raise px-1 text-aro-2xs text-aro-ink-3">
+                Ctrl+Shift+G
+              </span>
               <IconChevronRight size={11} />
             </button>
           )}
@@ -196,9 +212,10 @@ export function OverviewSection() {
             {files.map(f => {
               const fileName = f.path.split(/[\\/]+/).pop() || f.path
 
-              const parentDir = f.path.includes('/') || f.path.includes('\\')
-                ? f.path.slice(0, f.path.lastIndexOf(f.path.includes('/') ? '/' : '\\'))
-                : ''
+              const parentDir =
+                f.path.includes('/') || f.path.includes('\\')
+                  ? f.path.slice(0, f.path.lastIndexOf(f.path.includes('/') ? '/' : '\\'))
+                  : ''
 
               return (
                 <button
@@ -210,9 +227,7 @@ export function OverviewSection() {
                   <div className="flex items-center gap-2 min-w-0">
                     {getFileBadge(f.path)}
                     <div className="flex min-w-0 flex-1 items-baseline gap-2">
-                      <p className="shrink-0 text-aro-sm font-medium text-aro-ink truncate">
-                        {fileName}
-                      </p>
+                      <p className="shrink-0 text-aro-sm font-medium text-aro-ink truncate">{fileName}</p>
                       {parentDir && (
                         <p className="text-aro-xs text-aro-ink-4 truncate" title={displayPath(f.path)}>
                           {parentDir}
@@ -223,7 +238,10 @@ export function OverviewSection() {
                   <div className="flex items-center gap-2 shrink-0 text-aro-xs pl-2">
                     <span className="text-aro-mint font-medium tabular-nums">+{f.added}</span>
                     <span className="text-aro-rose font-medium tabular-nums">−{f.removed}</span>
-                    <IconChevronRight className="text-aro-ink-4 opacity-0 group-hover:opacity-100 transition-opacity" size={11} />
+                    <IconChevronRight
+                      className="text-aro-ink-4 opacity-0 group-hover:opacity-100 transition-opacity"
+                      size={11}
+                    />
                   </div>
                 </button>
               )
@@ -253,7 +271,10 @@ export function OverviewSection() {
 
           <div className="overflow-hidden">
             {sessionSubagents.slice(0, 3).map(agent => (
-              <div className="rounded-control px-2 py-1.5 flex items-center justify-between gap-2 text-aro-xs" key={agent.id}>
+              <div
+                className="rounded-control px-2 py-1.5 flex items-center justify-between gap-2 text-aro-xs"
+                key={agent.id}
+              >
                 <div className="flex items-center gap-2 min-w-0">
                   <span
                     className={cn(
@@ -286,36 +307,42 @@ export function OverviewSection() {
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-1.5">
               <IconTerminal className="text-aro-ink-3" size={13} />
-              <span className="text-aro-sm font-medium text-aro-ink">
-                Recent Actions ({toolSteps.length})
-              </span>
+              <span className="text-aro-sm font-medium text-aro-ink">Recent Actions ({toolSteps.length})</span>
             </div>
           </div>
 
           <div className="overflow-hidden">
-            {toolSteps.slice(-5).reverse().map((step, idx) => (
-              <div className="rounded-control px-2 py-1.5 flex items-center justify-between gap-2 text-aro-xs" key={idx}>
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className={cn(
-                    'size-2 rounded-full shrink-0',
-                    step.status === 'done' ? 'bg-aro-mint' : step.status === 'error' ? 'bg-aro-rose' : 'bg-aro-cyan animate-pulse'
-                  )} />
-                  <span className="font-medium text-aro-ink-2 truncate">
-                    {step.tool === 'mcp' ? step.name : step.tool}
-                  </span>
-                  {step.target && (
-                    <span className="text-aro-xs text-aro-ink-4 truncate max-w-[140px]" title={step.target}>
-                      {step.target}
+            {toolSteps
+              .slice(-5)
+              .reverse()
+              .map((step, idx) => (
+                <div
+                  className="rounded-control px-2 py-1.5 flex items-center justify-between gap-2 text-aro-xs"
+                  key={idx}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={cn(
+                        'size-2 rounded-full shrink-0',
+                        step.status === 'done'
+                          ? 'bg-aro-mint'
+                          : step.status === 'error'
+                            ? 'bg-aro-rose'
+                            : 'bg-aro-cyan animate-pulse'
+                      )}
+                    />
+                    <span className="font-medium text-aro-ink-2 truncate">
+                      {step.tool === 'mcp' ? step.name : step.tool}
                     </span>
-                  )}
+                    {step.target && (
+                      <span className="text-aro-xs text-aro-ink-4 truncate max-w-[140px]" title={step.target}>
+                        {step.target}
+                      </span>
+                    )}
+                  </div>
+                  {step.ms != null && <span className="text-aro-xs text-aro-ink-4 shrink-0">{step.ms}ms</span>}
                 </div>
-                {step.ms != null && (
-                  <span className="text-aro-xs text-aro-ink-4 shrink-0">
-                    {step.ms}ms
-                  </span>
-                )}
-              </div>
-            ))}
+              ))}
           </div>
         </div>
       )}
@@ -325,9 +352,7 @@ export function OverviewSection() {
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-1.5">
             <IconUndo className="text-aro-ink-3" size={13} />
-            <span className="text-aro-sm font-medium text-aro-ink">
-              Checkpoints ({checkpoints.length})
-            </span>
+            <span className="text-aro-sm font-medium text-aro-ink">Checkpoints ({checkpoints.length})</span>
           </div>
           <span className="text-aro-xs text-aro-ink-4">auto-saved</span>
         </div>
@@ -342,9 +367,14 @@ export function OverviewSection() {
               const isRestoring = restoringHash === cp.hash
 
               return (
-                <div className="rounded-control px-2 py-1.5 flex items-center justify-between gap-2 group" key={cp.hash + idx}>
+                <div
+                  className="rounded-control px-2 py-1.5 flex items-center justify-between gap-2 group"
+                  key={cp.hash + idx}
+                >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className={cn('size-1.5 rounded-full shrink-0', idx === 0 ? 'bg-aro-iris' : 'bg-aro-line-strong')} />
+                    <span
+                      className={cn('size-1.5 rounded-full shrink-0', idx === 0 ? 'bg-aro-iris' : 'bg-aro-line-strong')}
+                    />
                     <div className="min-w-0">
                       <p className="text-aro-xs text-aro-ink-2 font-medium truncate">{cp.label}</p>
                       <p className="text-aro-xs text-aro-ink-4 truncate">

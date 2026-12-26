@@ -7,10 +7,20 @@ export type ThinkingStop = 'none' | ReasoningEffort
 // (no `max`), and the 4.6 adaptive family has no `xhigh`.
 const LEGACY_CLAUDE = [
   'claude-3',
-  'claude-opus-4-0', 'claude-opus-4.0', 'claude-opus-4-1', 'claude-opus-4.1',
-  'claude-sonnet-4-0', 'claude-sonnet-4.0', 'claude-opus-4-2025', 'claude-sonnet-4-2025',
-  'claude-opus-4-5', 'claude-opus-4.5', 'claude-sonnet-4-5', 'claude-sonnet-4.5',
-  'claude-haiku-4-5', 'claude-haiku-4.5'
+  'claude-opus-4-0',
+  'claude-opus-4.0',
+  'claude-opus-4-1',
+  'claude-opus-4.1',
+  'claude-sonnet-4-0',
+  'claude-sonnet-4.0',
+  'claude-opus-4-2025',
+  'claude-sonnet-4-2025',
+  'claude-opus-4-5',
+  'claude-opus-4.5',
+  'claude-sonnet-4-5',
+  'claude-sonnet-4.5',
+  'claude-haiku-4-5',
+  'claude-haiku-4.5'
 ]
 
 const NO_XHIGH_CLAUDE = ['claude-opus-4-6', 'claude-opus-4.6', 'claude-sonnet-4-6', 'claude-sonnet-4.6']

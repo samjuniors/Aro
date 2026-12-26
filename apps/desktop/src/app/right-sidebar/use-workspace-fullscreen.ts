@@ -6,12 +6,16 @@ export function useWorkspaceFullscreen(ref: RefObject<HTMLElement | null>, fulls
   useLayoutEffect(() => {
     const panel = ref.current
 
-    if (!fullscreen || !panel?.showPopover) { return }
+    if (!fullscreen || !panel?.showPopover) {
+      return
+    }
 
     panel.showPopover()
 
     return () => {
-      if (panel.hasAttribute('popover')) { panel.hidePopover() }
+      if (panel.hasAttribute('popover')) {
+        panel.hidePopover()
+      }
     }
   }, [fullscreen, ref])
 }

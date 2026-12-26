@@ -71,7 +71,7 @@ export const githubTheme: DesktopTheme = {
   ...THEME_PRESET_PALETTES.github,
   typography: {
     fontSans: SYSTEM_SANS,
-    fontMono: SYSTEM_MONO,
+    fontMono: SYSTEM_MONO
   },
   terminal: {
     foreground: '#1f2328',
@@ -133,7 +133,7 @@ export const nousTheme: DesktopTheme = {
   ...THEME_PRESET_PALETTES.nous,
   typography: {
     fontSans: SYSTEM_SANS,
-    fontMono: SYSTEM_MONO,
+    fontMono: SYSTEM_MONO
   },
   terminal: {
     foreground: '#1f2328',
@@ -332,7 +332,7 @@ export const nousAltTheme: DesktopTheme = {
   ...THEME_PRESET_PALETTES['nous-alt'],
   typography: {
     fontSans: SYSTEM_SANS,
-    fontMono: SYSTEM_MONO,
+    fontMono: SYSTEM_MONO
   }
 }
 
@@ -391,7 +391,7 @@ export const midnightTheme: DesktopTheme = {
   description: 'Deep blue-violet with cool accents',
   ...THEME_PRESET_PALETTES.midnight,
   typography: {
-    fontMono: SYSTEM_MONO,
+    fontMono: SYSTEM_MONO
   }
 }
 
@@ -401,7 +401,7 @@ export const emberTheme: DesktopTheme = {
   description: 'Warm crimson and bronze — forge vibes',
   ...THEME_PRESET_PALETTES.ember,
   typography: {
-    fontMono: SYSTEM_MONO,
+    fontMono: SYSTEM_MONO
   }
 }
 

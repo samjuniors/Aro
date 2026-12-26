@@ -525,9 +525,7 @@ export function TreeSplit({
           // and restore comfortable width for the next open
           const workspaceSnapTrack = sashTracks.find(
             (track, index) =>
-              (track.allPaneIds ?? track.paneIds).some(
-                id => id === 'files' || id === 'file-browser'
-              ) &&
+              (track.allPaneIds ?? track.paneIds).some(id => id === 'files' || id === 'file-browser') &&
               track.initial > SNAP_CLOSE_AT &&
               lastPlan!.sizes[index] <= SNAP_CLOSE_AT
           )

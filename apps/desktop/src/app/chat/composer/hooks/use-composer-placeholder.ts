@@ -110,7 +110,9 @@ export function useComposerPlaceholder({ disabled, reconnecting, sessionId }: Us
     timer = setTimeout(tick, 400)
 
     return () => {
-      if (timer) {clearTimeout(timer)}
+      if (timer) {
+        clearTimeout(timer)
+      }
     }
   }, [sessionId, disabled])
 

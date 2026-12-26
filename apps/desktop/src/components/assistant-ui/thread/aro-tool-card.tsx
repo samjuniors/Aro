@@ -129,19 +129,22 @@ function hasCardBody(
     (!view.inlineDiff || (hideCodeDiffs && view.status === 'error')) &&
     Boolean(
       view.stdout ||
-        view.stderr ||
-        ((view.status === 'error' || view.status === 'notice') && detail) ||
-        (view.status !== 'error' && detail && !looksRedundant(view.title, detail) && !looksRedundant(view.subtitle, detail))
+      view.stderr ||
+      ((view.status === 'error' || view.status === 'notice') && detail) ||
+      (view.status !== 'error' &&
+        detail &&
+        !looksRedundant(view.title, detail) &&
+        !looksRedundant(view.subtitle, detail))
     )
 
   return Boolean(
     view.imageUrl ||
-      showInlineDiff ||
-      detailShown ||
-      view.searchHits?.length ||
-      view.terminalCommand ||
-      view.terminalExitCode !== undefined ||
-      showPayload
+    showInlineDiff ||
+    detailShown ||
+    view.searchHits?.length ||
+    view.terminalCommand ||
+    view.terminalExitCode !== undefined ||
+    showPayload
   )
 }
 
@@ -159,7 +162,18 @@ const statusBadge = (status: ToolStatus): ReactNode => {
 
 export const AroToolCard: FC<AroToolCardProps> = props => {
   const { t } = useI18n()
-  const { args, completedAt, innerToolName, interrupted, isError, result, timestamp, toolCallId, toolName, toolResultMetadata } = props
+  const {
+    args,
+    completedAt,
+    innerToolName,
+    interrupted,
+    isError,
+    result,
+    timestamp,
+    toolCallId,
+    toolName,
+    toolResultMetadata
+  } = props
   const messageId = useAuiState(s => s.message.id)
   const messageRunning = useAuiState(s => s.message.status?.type === 'running')
   const hideCodeDiffs = useStore($hideCodeDiffs)
@@ -181,7 +195,18 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
       toolResultMetadata,
       type: 'tool-call'
     }),
-    [args, completedAt, innerToolName, interrupted, isError, result, timestamp, toolCallId, toolName, toolResultMetadata]
+    [
+      args,
+      completedAt,
+      innerToolName,
+      interrupted,
+      isError,
+      result,
+      timestamp,
+      toolCallId,
+      toolName,
+      toolResultMetadata
+    ]
   )
 
   const inlineDiff = useMemo(() => inlineDiffFromResult(toolResultRecord(stablePart)), [stablePart])
@@ -302,9 +327,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
               </span>
             )}
             {!isPending && !diffStats && view.durationLabel && (
-              <span className="shrink-0 text-aro-2xs tabular-nums text-aro-ink-4">
-                {view.durationLabel}
-              </span>
+              <span className="shrink-0 text-aro-2xs tabular-nums text-aro-ink-4">{view.durationLabel}</span>
             )}
             {badge}
             <IconChevronDown
@@ -328,9 +351,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
             )}
             {pendingNode}
             {!isPending && view.durationLabel && (
-              <span className="ml-auto shrink-0 text-aro-2xs tabular-nums text-aro-ink-4">
-                {view.durationLabel}
-              </span>
+              <span className="ml-auto shrink-0 text-aro-2xs tabular-nums text-aro-ink-4">{view.durationLabel}</span>
             )}
             {badge}
           </div>

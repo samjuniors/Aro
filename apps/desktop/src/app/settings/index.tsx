@@ -106,6 +106,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const [showAllCategories, setShowAllCategories] = useState(() =>
     storedBoolean('aro.settings.showAllCategories', false)
   )
+
   useEffect(() => recordFeatureUse(settingsArea(activeView)), [activeView])
   const params = new URLSearchParams(search)
   const requestedSubpage = params.get('page')
@@ -347,14 +348,14 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
               // rather than a hidden feature).
               ...($localModelsEnabled.get()
                 ? [
-                  {
-                    active: activeView === 'providers' && providerView === 'local',
-                    icon: Cpu,
-                    id: 'pview:local',
-                    label: t.settings.nav.providerLocalModels,
-                    onSelect: () => openProviderView('local')
-                  }
-                ]
+                    {
+                      active: activeView === 'providers' && providerView === 'local',
+                      icon: Cpu,
+                      id: 'pview:local',
+                      label: t.settings.nav.providerLocalModels,
+                      onSelect: () => openProviderView('local')
+                    }
+                  ]
                 : [])
             ],
             gapBefore: true,
@@ -422,15 +423,15 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
 
         return children.length
           ? {
-            ...group,
-            children: children.map(page => ({
-              active: group.active && subpage === page.id,
-              icon: settingsSubpageIcon(page, group.icon),
-              id: `${view}:${page.id}`,
-              label: t.settings.subpages[page.labelKey],
-              onSelect: () => openSettingsPage(view, page.id)
-            }))
-          }
+              ...group,
+              children: children.map(page => ({
+                active: group.active && subpage === page.id,
+                icon: settingsSubpageIcon(page, group.icon),
+                id: `${view}:${page.id}`,
+                label: t.settings.subpages[page.labelKey],
+                onSelect: () => openSettingsPage(view, page.id)
+              }))
+            }
           : group
       }),
     [
@@ -449,6 +450,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   )
 
   const credentialGroups = groupCredentialNavigation(routeNavGroups, t.settings.nav)
+
   const navGroups = contextualSettingsNavigation(
     credentialGroups,
     showAllCategories,
@@ -575,6 +577,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
         onOpen={(view, page) => {
           if (view === 'providers' && page === 'local') {
             openProviderView('local')
+
             return
           }
 

@@ -27,9 +27,13 @@ class FakeWindow {
     return this.maximized
   }
 
-  isFullScreen() { return this.fullscreen }
+  isFullScreen() {
+    return this.fullscreen
+  }
 
-  setFullScreen(value: boolean) { this.fullscreen = value }
+  setFullScreen(value: boolean) {
+    this.fullscreen = value
+  }
 
   maximize() {
     this.maximized = true

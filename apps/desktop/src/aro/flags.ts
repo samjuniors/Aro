@@ -26,35 +26,38 @@ export const DEFAULT_ARO_FLAGS: Readonly<AroFeatureFlags> = Object.freeze({
   ambientCostHud: true,
   parallelTasksBoard: true,
   inAppBrowserPreview: true,
-  editorDeepLink: true,
+  editorDeepLink: true
 })
 
-export const ARO_FEATURE_METADATA: Record<keyof AroFeatureFlags, { title: string; description: string; slice: string }> = {
+export const ARO_FEATURE_METADATA: Record<
+  keyof AroFeatureFlags,
+  { title: string; description: string; slice: string }
+> = {
   reviewHunks: {
     title: 'Diff-First Visual Review',
     description: 'Hunk-level accept/reject/comment decisions and checkpoint rollback before changes land.',
-    slice: '13.S1',
+    slice: '13.S1'
   },
   ambientCostHud: {
     title: 'Ambient Cost HUD',
     description: 'Real-time token burn forensics, model cost accumulation, and session budget warnings.',
-    slice: '13.S2',
+    slice: '13.S2'
   },
   parallelTasksBoard: {
     title: 'Parallel Tasks Work-Graph',
     description: 'Multi-agent visual task graph with dependency tracking, assignee badges, and criteria checklists.',
-    slice: '13.S3',
+    slice: '13.S3'
   },
   inAppBrowserPreview: {
     title: 'In-App Browser Preview',
     description: 'Interactive embedded web preview for agent-driven web applications and artifacts.',
-    slice: '13.S4',
+    slice: '13.S4'
   },
   editorDeepLink: {
     title: 'IDE Deep-Linking',
     description: 'One-click hunk jump to VS Code, Cursor, Zed, or JetBrains at exact file and line coordinates.',
-    slice: '13.S5',
-  },
+    slice: '13.S5'
+  }
 }
 
 export const ARO_FLAGS_STORAGE_KEY = 'aro.features'
@@ -72,10 +75,18 @@ function getInitialFlags(): AroFeatureFlags {
 
       return {
         reviewHunks: typeof parsed.reviewHunks === 'boolean' ? parsed.reviewHunks : DEFAULT_ARO_FLAGS.reviewHunks,
-        ambientCostHud: typeof parsed.ambientCostHud === 'boolean' ? parsed.ambientCostHud : DEFAULT_ARO_FLAGS.ambientCostHud,
-        parallelTasksBoard: typeof parsed.parallelTasksBoard === 'boolean' ? parsed.parallelTasksBoard : DEFAULT_ARO_FLAGS.parallelTasksBoard,
-        inAppBrowserPreview: typeof parsed.inAppBrowserPreview === 'boolean' ? parsed.inAppBrowserPreview : DEFAULT_ARO_FLAGS.inAppBrowserPreview,
-        editorDeepLink: typeof parsed.editorDeepLink === 'boolean' ? parsed.editorDeepLink : DEFAULT_ARO_FLAGS.editorDeepLink,
+        ambientCostHud:
+          typeof parsed.ambientCostHud === 'boolean' ? parsed.ambientCostHud : DEFAULT_ARO_FLAGS.ambientCostHud,
+        parallelTasksBoard:
+          typeof parsed.parallelTasksBoard === 'boolean'
+            ? parsed.parallelTasksBoard
+            : DEFAULT_ARO_FLAGS.parallelTasksBoard,
+        inAppBrowserPreview:
+          typeof parsed.inAppBrowserPreview === 'boolean'
+            ? parsed.inAppBrowserPreview
+            : DEFAULT_ARO_FLAGS.inAppBrowserPreview,
+        editorDeepLink:
+          typeof parsed.editorDeepLink === 'boolean' ? parsed.editorDeepLink : DEFAULT_ARO_FLAGS.editorDeepLink
       }
     }
   } catch {

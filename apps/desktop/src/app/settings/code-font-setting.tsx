@@ -3,12 +3,7 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
-import {
-  $codeFontFamily,
-  CODE_FONT_SUGGESTIONS,
-  resolveCodeFontFamily,
-  setCodeFontFamily
-} from '@/themes/code-font'
+import { $codeFontFamily, CODE_FONT_SUGGESTIONS, resolveCodeFontFamily, setCodeFontFamily } from '@/themes/code-font'
 
 import { ComboboxInput } from './combobox-input'
 import { ListRow } from './primitives'
@@ -42,9 +37,7 @@ export function CodeFontSetting() {
               onChange={update}
               options={CODE_FONT_SUGGESTIONS}
               placeholder={copy.codeFontPlaceholder}
-              renderOption={font => (
-                <span style={{ fontFamily: resolveCodeFontFamily(font) }}>{font}</span>
-              )}
+              renderOption={font => <span style={{ fontFamily: resolveCodeFontFamily(font) }}>{font}</span>}
               value={value}
             />
             <Button disabled={!value} onClick={reset} size="inline" variant="text">
@@ -56,9 +49,7 @@ export function CodeFontSetting() {
             className="overflow-hidden px-1 py-2 text-sm text-(--ui-text-secondary)"
             style={{ fontFamily: resolveCodeFontFamily(value) }}
           >
-            <span className="mr-2 text-aro-xs text-(--ui-text-tertiary)">
-              {copy.codeFontPreview}
-            </span>
+            <span className="mr-2 text-aro-xs text-(--ui-text-tertiary)">{copy.codeFontPreview}</span>
             <span>const aro = {"{ consistent: true, font: 'JetBrains Mono' }"};</span>
           </div>
         </div>

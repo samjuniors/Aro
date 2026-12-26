@@ -98,7 +98,9 @@ beforeEach(() => {
 afterEach(cleanup)
 
 function openFoldedRows(container: HTMLElement) {
-  container.querySelectorAll<HTMLButtonElement>('[data-aro-tool-card] > div > button[aria-expanded="false"]').forEach(b => fireEvent.click(b))
+  container
+    .querySelectorAll<HTMLButtonElement>('[data-aro-tool-card] > div > button[aria-expanded="false"]')
+    .forEach(b => fireEvent.click(b))
 }
 
 it.each(Object.entries(receipts))(
@@ -118,7 +120,9 @@ it.each(Object.entries(receipts))(
     )
 
     if (receipt.changed) {
-      await waitFor(() => expect(liveUi.container.querySelector('[data-aro-tool-card] button[aria-expanded]')).not.toBeNull())
+      await waitFor(() =>
+        expect(liveUi.container.querySelector('[data-aro-tool-card] button[aria-expanded]')).not.toBeNull()
+      )
       openFoldedRows(liveUi.container)
       await waitFor(() => expect(liveUi.container.querySelector('[data-tool-row][data-file-edit]')).not.toBeNull())
     }

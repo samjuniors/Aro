@@ -87,7 +87,9 @@ export const localEditorsAdapter: ExternalEditorsAdapter = {
   },
 
   setPreferred(id) {
-    if (!EDITOR_CATALOG.some(e => e.id === id)) {return}
+    if (!EDITOR_CATALOG.some(e => e.id === id)) {
+      return
+    }
 
     $preferredIde.set(id)
     persistString(PREFERRED_IDE_KEY, id)
@@ -96,12 +98,16 @@ export const localEditorsAdapter: ExternalEditorsAdapter = {
   open(path, id) {
     const target = path.trim()
 
-    if (!target) {return false}
+    if (!target) {
+      return false
+    }
 
     const preferred = id ?? $preferredIde.get()
     const editor = EDITOR_CATALOG.find(e => e.id === preferred)
 
-    if (!editor) {return false}
+    if (!editor) {
+      return false
+    }
 
     this.setPreferred(editor.id)
 

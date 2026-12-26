@@ -757,9 +757,7 @@ function PlatformDetail({
               <SetupPill active={false}>{m.gatewayStopped}</SetupPill>
             )}
           </div>
-          <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-            {platform.description}
-          </p>
+          <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{platform.description}</p>
           <PlatformHint platform={platform} />
         </div>
       </header>
@@ -837,9 +835,7 @@ function PlatformDetail({
 
       <section>
         <SectionTitle>{m.getCredentials}</SectionTitle>
-        <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-          {introCopy(platform, m)}
-        </p>
+        <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{introCopy(platform, m)}</p>
         {platform.docs_url && (
           <div className="mt-3">
             <Button asChild size="sm" variant="textStrong">
@@ -882,9 +878,7 @@ function PlatformDetail({
               />
             ))
           ) : (
-            <p className="text-aro-xs text-(--ui-text-tertiary)">
-              {m.noTokenNeeded}
-            </p>
+            <p className="text-aro-xs text-(--ui-text-tertiary)">{m.noTokenNeeded}</p>
           )}
         </div>
       </section>
@@ -990,8 +984,7 @@ const PLATFORM_INTRO: Record<string, string> = {
   matrix: 'Sign in to your homeserver with the bot account, then copy the access token, user ID, and homeserver URL.',
   signal:
     'Run a signal-cli REST bridge somewhere reachable, then point OLYQA at the URL and the registered phone number.',
-  whatsapp:
-    'Start the WhatsApp bridge that ships with OLYQA, scan the QR code on first run, then enable the platform.',
+  whatsapp: 'Start the WhatsApp bridge that ships with OLYQA, scan the QR code on first run, then enable the platform.',
   bluebubbles:
     'Run BlueBubbles Server on a Mac with iMessage, expose its API, then point OLYQA at the URL with the server password.',
   homeassistant:

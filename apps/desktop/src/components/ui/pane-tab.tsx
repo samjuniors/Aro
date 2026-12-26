@@ -221,12 +221,7 @@ export const PaneTabLabel = React.forwardRef<HTMLElement, PaneTabLabelProps>(fun
       ref={ref}
       {...props}
     >
-      <span
-        className={cn(
-          'block min-w-0 truncate font-medium group-data-[closeable]/tab:text-clip',
-          className
-        )}
-      >
+      <span className={cn('block min-w-0 truncate font-medium group-data-[closeable]/tab:text-clip', className)}>
         {children}
       </span>
     </Comp>

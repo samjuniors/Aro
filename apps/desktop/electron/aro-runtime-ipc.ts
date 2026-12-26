@@ -58,7 +58,10 @@ export function registerAroRuntimeIpc({
   // A missing profile means 'default', as the supervisor reads it.
   const refuseWhileRemote = (profile?: string) => {
     if (remoteActive(profile || 'default')) {
-      throw new AroRuntimeWorkerError('A remote backend is active; the local OLYQA worker is not started.', 'ARO_REMOTE_ACTIVE')
+      throw new AroRuntimeWorkerError(
+        'A remote backend is active; the local OLYQA worker is not started.',
+        'ARO_REMOTE_ACTIVE'
+      )
     }
   }
 
@@ -88,7 +91,10 @@ export function registerAroRuntimeIpc({
   ipcMain.handle(ARO_RUNTIME_CHANNELS.diagnostics, (_event, profile?: string) => supervisor.getDiagnostics(profile))
   ipcMain.handle(ARO_RUNTIME_CHANNELS.request, (_event, payload: unknown) => {
     if (!isPlainRecord(payload) || typeof payload.method !== 'string' || !payload.method.trim()) {
-      throw new AroRuntimeWorkerError('Invalid aro:runtime:request payload: method must be a non-empty string.', 'ARO_INVALID_REQUEST')
+      throw new AroRuntimeWorkerError(
+        'Invalid aro:runtime:request payload: method must be a non-empty string.',
+        'ARO_INVALID_REQUEST'
+      )
     }
 
     const method = payload.method.trim()
@@ -101,11 +107,20 @@ export function registerAroRuntimeIpc({
     const params = payload.params === undefined ? {} : isPlainRecord(payload.params) ? payload.params : null
 
     if (!params) {
-      throw new AroRuntimeWorkerError('Invalid aro:runtime:request payload: params must be a plain object.', 'ARO_INVALID_REQUEST')
+      throw new AroRuntimeWorkerError(
+        'Invalid aro:runtime:request payload: params must be a plain object.',
+        'ARO_INVALID_REQUEST'
+      )
     }
 
-    const profile = payload.profile === undefined ? undefined : typeof payload.profile === 'string' ? payload.profile : String(payload.profile)
-    const timeoutMs = typeof payload.timeoutMs === 'number' && Number.isFinite(payload.timeoutMs) ? payload.timeoutMs : undefined
+    const profile =
+      payload.profile === undefined
+        ? undefined
+        : typeof payload.profile === 'string'
+          ? payload.profile
+          : String(payload.profile)
+    const timeoutMs =
+      typeof payload.timeoutMs === 'number' && Number.isFinite(payload.timeoutMs) ? payload.timeoutMs : undefined
 
     refuseWhileRemote(profile)
 
@@ -113,10 +128,18 @@ export function registerAroRuntimeIpc({
   })
   ipcMain.handle(ARO_RUNTIME_CHANNELS.respond, (_event, payload: unknown) => {
     if (!isPlainRecord(payload) || (typeof payload.id !== 'number' && typeof payload.id !== 'string')) {
-      throw new AroRuntimeWorkerError('Invalid aro:runtime:respond payload: id must be a string or number.', 'ARO_INVALID_RESPONSE')
+      throw new AroRuntimeWorkerError(
+        'Invalid aro:runtime:respond payload: id must be a string or number.',
+        'ARO_INVALID_RESPONSE'
+      )
     }
 
-    const profile = payload.profile === undefined ? undefined : typeof payload.profile === 'string' ? payload.profile : String(payload.profile)
+    const profile =
+      payload.profile === undefined
+        ? undefined
+        : typeof payload.profile === 'string'
+          ? payload.profile
+          : String(payload.profile)
 
     const error = isPlainRecord(payload.error)
       ? {

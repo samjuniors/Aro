@@ -20,7 +20,17 @@ describe('createHermesServeDesktopAdapter', () => {
     })
 
     assert.equal(plan.compatibilityMode, 'hermes-serve')
-    assert.deepEqual(plan.args, ['-m', 'hermes_cli.main', '--profile', 'work', 'serve', '--host', '127.0.0.1', '--port', '0'])
+    assert.deepEqual(plan.args, [
+      '-m',
+      'hermes_cli.main',
+      '--profile',
+      'work',
+      'serve',
+      '--host',
+      '127.0.0.1',
+      '--port',
+      '0'
+    ])
     assert.equal(plan.env.ARO_OPTIONAL_GATEWAYS, '1')
     assert.equal(plan.env.ARO_OPTIONAL_REMOTE_GATEWAY, '1')
     assert.equal(plan.env.ARO_OPTIONAL_MESSAGING_GATEWAYS, '1')
@@ -58,6 +68,7 @@ describe('createHermesServeDesktopAdapter', () => {
 describe('createDirectStdioDesktopAdapter', () => {
   it('builds a direct stdio worker launch plan with zero HTTP/gateway requirement', () => {
     const adapter = createDirectStdioDesktopAdapter()
+
     const plan = adapter.buildLaunchPlan({
       command: 'E:\\Aro\\.venv\\Scripts\\python.exe',
       profile: 'default'

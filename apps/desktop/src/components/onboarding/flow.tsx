@@ -288,9 +288,7 @@ function ConfirmingModelPanel({
         )}
       >
         <div className="flex items-center gap-2">
-          <span className="text-aro-xs text-muted-foreground">
-            {t.onboarding.defaultModel}
-          </span>
+          <span className="text-aro-xs text-muted-foreground">{t.onboarding.defaultModel}</span>
           {freeTier === true && (
             <span className="rounded-control bg-emerald-500/15 px-1 py-0.5 text-aro-xs font-medium text-emerald-600 dark:text-emerald-400">
               {t.onboarding.freeTier}

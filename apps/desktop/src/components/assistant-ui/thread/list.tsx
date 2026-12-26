@@ -1560,7 +1560,8 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
       <div
         className="size-full overflow-x-hidden overflow-y-auto overscroll-contain"
         data-aro-transcript=""
-        data-following={isAtBottom ? 'true' : 'false'} data-slot="aui_thread-viewport"
+        data-following={isAtBottom ? 'true' : 'false'}
+        data-slot="aui_thread-viewport"
         ref={scrollRef as React.RefCallback<HTMLDivElement>}
       >
         <div

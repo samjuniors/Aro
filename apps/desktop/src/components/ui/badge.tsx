@@ -14,11 +14,9 @@ const badgeVariants = cva(
         default: 'bg-primary/10 text-primary',
         muted: 'bg-muted text-muted-foreground',
         // Status variants use OLYQA status roles with token-derived tints (DESIGN.md §3.4)
-        success:
-          'bg-[color-mix(in_srgb,var(--aro-status-success)_14%,transparent)] text-(--aro-status-success)',
+        success: 'bg-[color-mix(in_srgb,var(--aro-status-success)_14%,transparent)] text-(--aro-status-success)',
         warn: 'bg-[color-mix(in_srgb,var(--aro-status-warn)_14%,transparent)] text-(--aro-status-warn)',
-        destructive:
-          'bg-[color-mix(in_srgb,var(--aro-status-danger)_14%,transparent)] text-(--aro-status-danger)',
+        destructive: 'bg-[color-mix(in_srgb,var(--aro-status-danger)_14%,transparent)] text-(--aro-status-danger)',
         outline: 'border border-(--ui-stroke-tertiary) text-muted-foreground',
         // Solid fill — icon-corner counts (titlebar unread, etc.).
         solid: 'bg-primary text-primary-foreground'

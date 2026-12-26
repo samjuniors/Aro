@@ -122,7 +122,10 @@ export function useWindowsProviderVault({
           message: 'OpenAI API key saved in Windows credential protection.'
         })
       } else if (result.status === 'blocked' || result.status === 'unavailable') {
-        notifyError(new Error(result.message || 'Windows credential prompt is unavailable.'), 'Could not save OpenAI API key')
+        notifyError(
+          new Error(result.message || 'Windows credential prompt is unavailable.'),
+          'Could not save OpenAI API key'
+        )
       }
 
       return result.status
@@ -214,13 +217,7 @@ export function WindowsVaultKeyControl({
             <Trash2 />
           </Button>
         )}
-        <Button
-          className="h-8"
-          disabled={vault.busy}
-          onClick={() => void vault.promptSet()}
-          size="sm"
-          type="button"
-        >
+        <Button className="h-8" disabled={vault.busy} onClick={() => void vault.promptSet()} size="sm" type="button">
           {vault.busy ? <Loader2 className="animate-spin" /> : <KeyRound />}
           {vault.configured ? 'Replace key' : 'Add key'}
         </Button>

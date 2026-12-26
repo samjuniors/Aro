@@ -1,14 +1,6 @@
 import type { FC } from 'react'
 
-import {
-  IconCode,
-  IconEye,
-  IconGlobe,
-  IconLayers,
-  IconMcp,
-  IconSearch,
-  IconTerminal
-} from '@/aro/Icons'
+import { IconCode, IconEye, IconGlobe, IconLayers, IconMcp, IconSearch, IconTerminal } from '@/aro/Icons'
 import type { ChatMessage } from '@/lib/chat-messages'
 import { isSilentTool } from '@/lib/tool-render-class'
 

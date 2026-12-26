@@ -64,7 +64,16 @@ describe('thread detail', () => {
   })
 
   it('finds the live run', () => {
-    expect(activeRunId(detail({ runs: [{ id: 1, status: 'done', ended_at: 2 }, { id: 2, status: 'running' }] }))).toBe(2)
+    expect(
+      activeRunId(
+        detail({
+          runs: [
+            { id: 1, status: 'done', ended_at: 2 },
+            { id: 2, status: 'running' }
+          ]
+        })
+      )
+    ).toBe(2)
     expect(activeRunId(detail())).toBeNull()
   })
 })

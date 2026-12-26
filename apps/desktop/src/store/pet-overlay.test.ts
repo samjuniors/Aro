@@ -12,7 +12,8 @@ afterEach(() => {
 })
 
 it('restores the in-window Companion after a failed pop-out and allows a retry', async () => {
-  const open = vi.fn()
+  const open = vi
+    .fn()
     .mockRejectedValueOnce(new Error('Native window could not open'))
     .mockResolvedValueOnce({ ok: true, bounds })
 

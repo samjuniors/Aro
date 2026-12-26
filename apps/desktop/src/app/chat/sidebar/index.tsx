@@ -106,12 +106,7 @@ import {
   refreshWorktrees,
   scanAndRecordRepos
 } from '@/store/projects'
-import {
-  $prBranchBySession,
-  $pullRequestsByBranch,
-  pullRequestBucket,
-  sessionPrKey
-} from '@/store/pull-requests'
+import { $prBranchBySession, $pullRequestsByBranch, pullRequestBucket, sessionPrKey } from '@/store/pull-requests'
 import { openRouteTile } from '@/store/route-tiles'
 import {
   $cronSessions,
@@ -1526,9 +1521,7 @@ export function ChatSidebar({
         <div className="flex h-[38px] shrink-0 items-center justify-between border-b border-aro-line-soft px-1 pb-1 pt-1.5">
           <div className="flex items-center gap-2">
             <LogoMark size={20} />
-            <span className="font-display text-base font-semibold text-aro-ink">
-              OLYQA{/* i18n-allow: brand */}
-            </span>
+            <span className="font-display text-base font-semibold text-aro-ink">OLYQA{/* i18n-allow: brand */}</span>
           </div>
           <ProfileSwitcher compact />
         </div>

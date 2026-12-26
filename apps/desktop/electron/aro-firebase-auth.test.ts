@@ -21,6 +21,7 @@ function createFakeJwt(claims: Record<string, any>): string {
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url')
   const payload = Buffer.from(JSON.stringify(claims)).toString('base64url')
   const sig = Buffer.from('fakesig123').toString('base64url')
+
   return `${header}.${payload}.${sig}`
 }
 
@@ -118,6 +119,7 @@ describe('aro-firebase-auth', () => {
     const fakeFetcher: any = async (url: string, opts: any) => {
       if (url.includes('oauth2.googleapis.com/token')) {
         expect(opts.method).toBe('POST')
+
         return {
           ok: true,
           json: async () => ({
@@ -126,6 +128,7 @@ describe('aro-firebase-auth', () => {
           })
         }
       }
+
       if (url.includes('identitytoolkit.googleapis.com/v1/accounts:signInWithIdp')) {
         expect(url).toContain('key=fake_api_key')
         const body = JSON.parse(opts.body)
@@ -152,6 +155,7 @@ describe('aro-firebase-auth', () => {
           })
         }
       }
+
       throw new Error(`Unexpected url: ${url}`)
     }
 
@@ -164,6 +168,7 @@ describe('aro-firebase-auth', () => {
       },
       fakeFetcher
     )
+
     expect(googleTokens.id_token).toBe('google_id_token_123')
 
     const firebaseSession = await exchangeGoogleCredentialForFirebaseSession(

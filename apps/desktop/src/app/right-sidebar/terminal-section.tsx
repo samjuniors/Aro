@@ -27,7 +27,12 @@ function folderName(path: string | undefined): string {
     return ''
   }
 
-  return path.split(/[\\/]+/).filter(Boolean).pop() ?? path
+  return (
+    path
+      .split(/[\\/]+/)
+      .filter(Boolean)
+      .pop() ?? path
+  )
 }
 
 export function TerminalSection() {
@@ -49,16 +54,21 @@ export function TerminalSection() {
   return (
     <Tabs
       className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-(--ui-terminal-surface-background)"
-      onValueChange={value => { if (value) { selectTerminal(value) } }}
+      onValueChange={value => {
+        if (value) {
+          selectTerminal(value)
+        }
+      }}
       value={activeId}
     >
       {/* One shell needs no second tab row, like Claude; the row appears once there is a choice. */}
-      {terminals.length > 1 && <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-aro-line-soft bg-aro-sunken/70 px-2">
-        <TabsList
-          aria-label={t.rightSidebar.terminalsAria}
-          className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {terminals.map((term, index) => {
+      {terminals.length > 1 && (
+        <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-aro-line-soft bg-aro-sunken/70 px-2">
+          <TabsList
+            aria-label={t.rightSidebar.terminalsAria}
+            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {terminals.map((term, index) => {
               const isActive = term.id === activeId
 
               const title = terminals.some(other => other.id !== term.id && other.title === term.title)
@@ -90,7 +100,10 @@ export function TerminalSection() {
                     {term.kind === 'agent' ? (
                       <Robot className="shrink-0 text-aro-ink-3" size={13} />
                     ) : (
-                      <IconTerminal className={cn('shrink-0', isActive ? 'text-aro-cyan' : 'text-aro-ink-4')} size={11} />
+                      <IconTerminal
+                        className={cn('shrink-0', isActive ? 'text-aro-cyan' : 'text-aro-ink-4')}
+                        size={11}
+                      />
                     )}
                     <span className="truncate">{title}</span>
                   </TabsTab>
@@ -110,60 +123,60 @@ export function TerminalSection() {
                   </button>
                 </div>
               )
-            })
-          }
-        </TabsList>
+            })}
+          </TabsList>
 
-        <div className="flex shrink-0 items-center gap-1">
-          {cwdLabel && (
-            <span
-              className="hidden max-w-[112px] truncate text-aro-xs text-aro-ink-4 sm:inline"
-              title={activeCwd}
-            >
-              {cwdLabel}
-            </span>
-          )}
-          <Tip label={t.rightSidebar.terminalNew} side="bottom">
-            <button
-              aria-label={t.rightSidebar.terminalNew}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus"
-              onClick={() => createTerminal()}
-              type="button"
-            >
-              <IconPlus size={12} />
-            </button>
-          </Tip>
-          <Tip label={t.aroPanels.clearTerminal} side="bottom">
-            <button
-              aria-label={t.aroPanels.clearTerminal}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus disabled:pointer-events-none disabled:opacity-40"
-              disabled={terminals.length === 0}
-              onClick={() => clearActiveTerminal()}
-              type="button"
-            >
-              <IconTrash size={11} />
-            </button>
-          </Tip>
+          <div className="flex shrink-0 items-center gap-1">
+            {cwdLabel && (
+              <span className="hidden max-w-[112px] truncate text-aro-xs text-aro-ink-4 sm:inline" title={activeCwd}>
+                {cwdLabel}
+              </span>
+            )}
+            <Tip label={t.rightSidebar.terminalNew} side="bottom">
+              <button
+                aria-label={t.rightSidebar.terminalNew}
+                className="flex size-6 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus"
+                onClick={() => createTerminal()}
+                type="button"
+              >
+                <IconPlus size={12} />
+              </button>
+            </Tip>
+            <Tip label={t.aroPanels.clearTerminal} side="bottom">
+              <button
+                aria-label={t.aroPanels.clearTerminal}
+                className="flex size-6 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus disabled:pointer-events-none disabled:opacity-40"
+                disabled={terminals.length === 0}
+                onClick={() => clearActiveTerminal()}
+                type="button"
+              >
+                <IconTrash size={11} />
+              </button>
+            </Tip>
+          </div>
         </div>
-      </div>}
+      )}
 
       {activeId ? (
-        <TabsPanel className="relative min-h-0 flex-1 overflow-hidden bg-(--ui-terminal-surface-background) focus-visible:aro-ring-focus" value={activeId}>
+        <TabsPanel
+          className="relative min-h-0 flex-1 overflow-hidden bg-(--ui-terminal-surface-background) focus-visible:aro-ring-focus"
+          value={activeId}
+        >
           <TerminalSlot activate className="absolute inset-0 h-full w-full" />
         </TabsPanel>
       ) : (
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 px-6 text-center">
-            <div className="flex size-9 items-center justify-center rounded-panel border border-aro-line-soft bg-aro-raise text-aro-ink-3">
-              <IconTerminal size={16} />
-            </div>
-            <div className="space-y-0.5">
-              <p className="text-aro-sm font-medium text-aro-ink">{t.aroPanels.noTerminal}</p>
-              <p className="text-aro-xs text-aro-ink-3">{t.aroPanels.noTerminalHint}</p>
-            </div>
-            <Button icon={IconPlus} onClick={() => createTerminal()} size="xs" variant="secondary">
-              {t.rightSidebar.terminalNew}
-            </Button>
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 px-6 text-center">
+          <div className="flex size-9 items-center justify-center rounded-panel border border-aro-line-soft bg-aro-raise text-aro-ink-3">
+            <IconTerminal size={16} />
           </div>
+          <div className="space-y-0.5">
+            <p className="text-aro-sm font-medium text-aro-ink">{t.aroPanels.noTerminal}</p>
+            <p className="text-aro-xs text-aro-ink-3">{t.aroPanels.noTerminalHint}</p>
+          </div>
+          <Button icon={IconPlus} onClick={() => createTerminal()} size="xs" variant="secondary">
+            {t.rightSidebar.terminalNew}
+          </Button>
+        </div>
       )}
     </Tabs>
   )

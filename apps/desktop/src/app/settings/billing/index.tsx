@@ -87,17 +87,10 @@ function NoticeCard({ notice }: { notice: BillingNoticeView }) {
 
   return (
     <div className={cn('mb-6 rounded-overlay p-4', warn ? 'bg-(--ui-yellow)/10' : 'bg-(--ui-bg-quaternary)')}>
-      <div
-        className={cn(
-          'text-aro-sm font-medium',
-          warn ? 'text-(--ui-yellow)' : 'text-foreground'
-        )}
-      >
+      <div className={cn('text-aro-sm font-medium', warn ? 'text-(--ui-yellow)' : 'text-foreground')}>
         {notice.title}
       </div>
-      <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-        {notice.message}
-      </div>
+      <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{notice.message}</div>
       {notice.action &&
         (notice.action.onSelect ? (
           // In-app action (free-tier sign-in): a plain button, no external-link
@@ -127,9 +120,7 @@ function PaymentMethodAside({ row }: { row: BillingAccountRowView }) {
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       {row.value && (
-        <span className="min-w-0 truncate text-aro-xs font-normal text-(--ui-text-tertiary)">
-          {row.value}
-        </span>
+        <span className="min-w-0 truncate text-aro-xs font-normal text-(--ui-text-tertiary)">{row.value}</span>
       )}
       {row.action && (
         <Button
@@ -158,13 +149,7 @@ function AccountRow({ billing, row }: { billing?: BillingStateResponse; row: Bil
   return (
     <ListRow
       action={<RowValue row={row} />}
-      below={
-        row.caption ? (
-          <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-            {row.caption}
-          </div>
-        ) : undefined
-      }
+      below={row.caption ? <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{row.caption}</div> : undefined}
       description={row.description}
       key={row.id}
       title={row.title}
@@ -276,11 +261,7 @@ function BuyCreditsOutcome({
   const stepUp = useStepUpFlow()
 
   if (busy) {
-    return (
-      <div className="mt-2 text-aro-xs text-(--ui-text-tertiary)">
-        {b.buyCredits.processing}
-      </div>
-    )
+    return <div className="mt-2 text-aro-xs text-(--ui-text-tertiary)">{b.buyCredits.processing}</div>
   }
 
   if (!outcome) {
@@ -366,12 +347,8 @@ function UsageRow({ row }: { row: BillingUsageRowView }) {
     <div className="@container">
       <div className="grid min-w-0 gap-2 py-3 @lg:grid-cols-[minmax(0,180px)_minmax(0,1fr)_220px] @lg:items-center @lg:gap-4">
         <div className="min-w-0">
-          <div className="text-aro-sm font-medium text-foreground">
-            {row.title}
-          </div>
-          <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-            {row.caption}
-          </div>
+          <div className="text-aro-sm font-medium text-foreground">{row.title}</div>
+          <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{row.caption}</div>
         </div>
         <div className="min-w-0">
           <UsageBar bar={row.bar} fallbackLabel={row.title} />
@@ -571,11 +548,7 @@ export function NousProviderBillingPanel({
       {view.plan && (
         <SettingsSection icon={Package} title={b.sections.plan}>
           <CurrentPlanCard onViewPlans={() => setSubView('plans')} plan={view.plan} />
-          {view.planFootnote && (
-            <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-              {view.planFootnote}
-            </div>
-          )}
+          {view.planFootnote && <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{view.planFootnote}</div>}
         </SettingsSection>
       )}
 

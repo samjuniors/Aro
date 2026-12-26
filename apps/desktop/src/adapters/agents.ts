@@ -62,7 +62,8 @@ export interface AgentsAdapter {
 /* ============================ seed catalog ============================ */
 
 const withDefaults = (
-  entry: Partial<AgentAdapterEntry> & Pick<AgentAdapterEntry, 'id' | 'name' | 'vendor' | 'glyph' | 'from' | 'to' | 'kind'>
+  entry: Partial<AgentAdapterEntry> &
+    Pick<AgentAdapterEntry, 'id' | 'name' | 'vendor' | 'glyph' | 'from' | 'to' | 'kind'>
 ): AgentAdapterEntry => ({
   status: 'not-installed',
   version: '',
@@ -81,15 +82,92 @@ const withDefaults = (
  * corpus, not any real runtime connection.
  */
 export const SEED_AGENTS: AgentAdapterEntry[] = [
-  withDefaults({ id: 'aro', name: 'OLYQA Agent', vendor: 'samjuniors', glyph: 'OQ', from: '#6EE7B7', to: '#10B981', kind: 'hybrid', status: 'connected', version: 'v1.5.0',
-    models: [{ id: 'aro-4-405b', label: 'OLYQA 4 405B', ctx: '131k', price: 'free' }, { id: 'aro-4-70b', label: 'OLYQA 4 70B', ctx: '131k', price: 'free' }],
-    strengths: ['Autonomous agent loop', 'Multi-provider execution', 'Terminal and browser'], weakSpots: [], invocations: 0, successRate: 100, p50: '—' }),
-  withDefaults({ id: 'claude-code', name: 'Claude Code', vendor: 'Anthropic', glyph: 'CC', from: '#d4aa91', to: '#c9845b', kind: 'hybrid', status: 'connected', version: '2.1.4', models: [{ id: 'claude-sonnet-4-6', label: 'Sonnet 4.6', ctx: '200k', price: 'provider pricing' }] }),
-  withDefaults({ id: 'codex', name: 'Codex', vendor: 'OpenAI', glyph: 'CX', from: '#babdb8', to: '#86af9a', kind: 'hybrid', status: 'connected', version: '1.9.0', models: [{ id: 'gpt-5.4-codex', label: 'GPT-5.4-Codex', ctx: 'provider managed', price: 'provider pricing' }] }),
-  withDefaults({ id: 'cursor', name: 'Cursor', vendor: 'Cursor', glyph: 'CU', from: '#b4b9c4', to: '#7c8fa8', kind: 'ide', status: 'connected', version: '1.2.0' }),
-  withDefaults({ id: 'hermes', name: 'Hermes', vendor: 'Nous Research', glyph: 'HR', from: '#caaad3', to: '#ac78a7', kind: 'terminal', status: 'connected', version: '4.70b' }),
-  withDefaults({ id: 'glm-code', name: 'GLM Code', vendor: 'Z.ai', glyph: 'GL', from: '#add6c4', to: '#57a98f', kind: 'terminal', status: 'connected', version: '1.4.2' }),
-  withDefaults({ id: 'zed', name: 'Zed', vendor: 'Zed Industries', glyph: 'ZD', from: '#d1c193', to: '#c6a259', kind: 'ide' })
+  withDefaults({
+    id: 'aro',
+    name: 'OLYQA Agent',
+    vendor: 'samjuniors',
+    glyph: 'OQ',
+    from: '#6EE7B7',
+    to: '#10B981',
+    kind: 'hybrid',
+    status: 'connected',
+    version: 'v1.5.0',
+    models: [
+      { id: 'aro-4-405b', label: 'OLYQA 4 405B', ctx: '131k', price: 'free' },
+      { id: 'aro-4-70b', label: 'OLYQA 4 70B', ctx: '131k', price: 'free' }
+    ],
+    strengths: ['Autonomous agent loop', 'Multi-provider execution', 'Terminal and browser'],
+    weakSpots: [],
+    invocations: 0,
+    successRate: 100,
+    p50: '—'
+  }),
+  withDefaults({
+    id: 'claude-code',
+    name: 'Claude Code',
+    vendor: 'Anthropic',
+    glyph: 'CC',
+    from: '#d4aa91',
+    to: '#c9845b',
+    kind: 'hybrid',
+    status: 'connected',
+    version: '2.1.4',
+    models: [{ id: 'claude-sonnet-4-6', label: 'Sonnet 4.6', ctx: '200k', price: 'provider pricing' }]
+  }),
+  withDefaults({
+    id: 'codex',
+    name: 'Codex',
+    vendor: 'OpenAI',
+    glyph: 'CX',
+    from: '#babdb8',
+    to: '#86af9a',
+    kind: 'hybrid',
+    status: 'connected',
+    version: '1.9.0',
+    models: [{ id: 'gpt-5.4-codex', label: 'GPT-5.4-Codex', ctx: 'provider managed', price: 'provider pricing' }]
+  }),
+  withDefaults({
+    id: 'cursor',
+    name: 'Cursor',
+    vendor: 'Cursor',
+    glyph: 'CU',
+    from: '#b4b9c4',
+    to: '#7c8fa8',
+    kind: 'ide',
+    status: 'connected',
+    version: '1.2.0'
+  }),
+  withDefaults({
+    id: 'hermes',
+    name: 'Hermes',
+    vendor: 'Nous Research',
+    glyph: 'HR',
+    from: '#caaad3',
+    to: '#ac78a7',
+    kind: 'terminal',
+    status: 'connected',
+    version: '4.70b'
+  }),
+  withDefaults({
+    id: 'glm-code',
+    name: 'GLM Code',
+    vendor: 'Z.ai',
+    glyph: 'GL',
+    from: '#add6c4',
+    to: '#57a98f',
+    kind: 'terminal',
+    status: 'connected',
+    version: '1.4.2'
+  }),
+  withDefaults({
+    id: 'zed',
+    name: 'Zed',
+    vendor: 'Zed Industries',
+    glyph: 'ZD',
+    from: '#d1c193',
+    to: '#c6a259',
+    kind: 'ide'
+  })
 ]
 
 export function agentById(id: string): AgentAdapterEntry {
@@ -107,22 +185,32 @@ function isAgentStatus(value: unknown): value is AgentStatus {
 }
 
 export function sanitizeCustomAgents(value: unknown): AgentAdapterEntry[] {
-  if (!Array.isArray(value)) {return []}
+  if (!Array.isArray(value)) {
+    return []
+  }
 
   const out: AgentAdapterEntry[] = []
 
   for (const item of value) {
-    if (item == null || typeof item !== 'object') {continue}
+    if (item == null || typeof item !== 'object') {
+      continue
+    }
     const a = item as Record<string, unknown>
 
-    if (typeof a.id !== 'string' || typeof a.name !== 'string' || !isAgentKind(a.kind)) {continue}
+    if (typeof a.id !== 'string' || typeof a.name !== 'string' || !isAgentKind(a.kind)) {
+      continue
+    }
 
     const models = Array.isArray(a.models)
-      ? a.models.filter(
-          (m): m is AgentModelRef =>
-            m != null && typeof m === 'object' &&
-            typeof (m as AgentModelRef).id === 'string' && typeof (m as AgentModelRef).label === 'string'
-        ).map(m => ({ id: m.id, label: m.label, ctx: String(m.ctx ?? ''), price: String(m.price ?? '') }))
+      ? a.models
+          .filter(
+            (m): m is AgentModelRef =>
+              m != null &&
+              typeof m === 'object' &&
+              typeof (m as AgentModelRef).id === 'string' &&
+              typeof (m as AgentModelRef).label === 'string'
+          )
+          .map(m => ({ id: m.id, label: m.label, ctx: String(m.ctx ?? ''), price: String(m.price ?? '') }))
       : []
 
     out.push({
@@ -160,9 +248,13 @@ export const localAgentsAdapter: AgentsAdapter = {
   register(entry) {
     const clean: AgentAdapterEntry = { ...withDefaults(entry), custom: true }
 
-    if (!clean.id || !clean.name) {return null}
+    if (!clean.id || !clean.name) {
+      return null
+    }
 
-    if (localAgentsAdapter.list().some(a => a.id === clean.id)) {return null}
+    if (localAgentsAdapter.list().some(a => a.id === clean.id)) {
+      return null
+    }
 
     $customAgents.set([...$customAgents.get(), clean])
 
@@ -173,7 +265,9 @@ export const localAgentsAdapter: AgentsAdapter = {
     const customs = $customAgents.get()
     const next = customs.filter(a => a.id !== id)
 
-    if (next.length === customs.length) {return false}
+    if (next.length === customs.length) {
+      return false
+    }
 
     $customAgents.set(next)
 

@@ -11,7 +11,6 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   title: ReactNode
 }
 
-
 /**
  * Standard list row primitive for settings, preferences, and selection lists.
  * Follows the Cursor/Zed calm flat design contract with optical icon alignment,
@@ -38,7 +37,8 @@ export function ListRow({
       className={cn(
         'group flex min-w-0 items-center justify-between gap-3 px-3 py-2.5 transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard)',
         'rounded-control border border-transparent',
-        isInteractive && 'cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+        isInteractive &&
+          'cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
         disabled && 'pointer-events-none opacity-50',
         className
       )}
@@ -46,7 +46,12 @@ export function ListRow({
       onKeyDown={event => {
         onKeyDown?.(event)
 
-        if (isInteractive && !event.defaultPrevented && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+        if (
+          isInteractive &&
+          !event.defaultPrevented &&
+          event.target === event.currentTarget &&
+          (event.key === 'Enter' || event.key === ' ')
+        ) {
           event.preventDefault()
           event.currentTarget.click()
         }
@@ -65,16 +70,10 @@ export function ListRow({
             <span className="truncate text-sm font-medium text-foreground">{title}</span>
             {badge}
           </div>
-          {description && (
-            <p className="break-words text-xs leading-relaxed text-muted-foreground">{description}</p>
-          )}
+          {description && <p className="break-words text-xs leading-relaxed text-muted-foreground">{description}</p>}
         </div>
       </div>
-      {action && (
-        <div className="shrink-0 ps-2">
-          {action}
-        </div>
-      )}
+      {action && <div className="shrink-0 ps-2">{action}</div>}
     </div>
   )
 }

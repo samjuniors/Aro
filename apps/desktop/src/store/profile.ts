@@ -629,8 +629,10 @@ export async function ensureGatewayProfile(
 
   const localStdioTarget = Boolean(
     runtime &&
-      $preferredLocalTransport.get() === 'direct-stdio' &&
-      (typeof runtime.isProfileRemote === 'function' ? !runtime.isProfileRemote(target) : isAroDirectStdioActive(null, target))
+    $preferredLocalTransport.get() === 'direct-stdio' &&
+    (typeof runtime.isProfileRemote === 'function'
+      ? !runtime.isProfileRemote(target)
+      : isAroDirectStdioActive(null, target))
   )
 
   if (runtime && localStdioTarget) {

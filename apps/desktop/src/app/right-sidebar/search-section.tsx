@@ -31,40 +31,37 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
   const [truncated, setTruncated] = useState(false)
 
   // BACKEND-TODO(code-search): [D-10, research/11 §2] renderer-side walk only — future backend call is a `search` RPC
-  const performSearch = useCallback(
-    async (needle: string, rootDir: string) => {
-      const q = needle.trim()
+  const performSearch = useCallback(async (needle: string, rootDir: string) => {
+    const q = needle.trim()
 
-      if (q.length < 2 || !rootDir) {
-        setHits([])
-        setScannedFiles(0)
-        setTruncated(false)
-        setSearching(false)
+    if (q.length < 2 || !rootDir) {
+      setHits([])
+      setScannedFiles(0)
+      setTruncated(false)
+      setSearching(false)
 
-        return
-      }
+      return
+    }
 
-      setSearching(true)
+    setSearching(true)
 
-      try {
-        const result = await adapters.codeSearch.search({
-          query: q,
-          root: rootDir
-        })
+    try {
+      const result = await adapters.codeSearch.search({
+        query: q,
+        root: rootDir
+      })
 
-        setHits(result.hits)
-        setScannedFiles(result.scannedFiles)
-        setTruncated(result.truncated)
-      } catch {
-        setHits([])
-        setScannedFiles(0)
-        setTruncated(false)
-      } finally {
-        setSearching(false)
-      }
-    },
-    []
-  )
+      setHits(result.hits)
+      setScannedFiles(result.scannedFiles)
+      setTruncated(result.truncated)
+    } catch {
+      setHits([])
+      setScannedFiles(0)
+      setTruncated(false)
+    } finally {
+      setSearching(false)
+    }
+  }, [])
 
   useEffect(() => {
     const handle = setTimeout(() => {
@@ -88,7 +85,9 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
 
   const formatDisplayPath = useCallback(
     (filePath: string) => {
-      if (!cwd) {return filePath}
+      if (!cwd) {
+        return filePath
+      }
 
       const normalizedCwd = cwd.replace(/[\\/]+$/, '')
 
@@ -144,7 +143,9 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
 
       {/* Scope / Status Note */}
       <div className="flex shrink-0 items-center justify-between border-b border-aro-line-soft bg-aro-sunken/40 px-3 py-1 text-aro-xs tabular-nums text-aro-ink-4">
-        <span>Local scan · {scannedFiles} files checked{truncated ? ' (cap reached)' : ''}</span>
+        <span>
+          Local scan · {scannedFiles} files checked{truncated ? ' (cap reached)' : ''}
+        </span>
         {searching && <span className="animate-pulse text-aro-iris-soft">Scanning…</span>}
       </div>
 
@@ -177,9 +178,7 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
                   <span className="min-w-0 flex-1 truncate text-aro-sm font-medium text-aro-ink-2">
                     {formatDisplayPath(filePath)}
                   </span>
-                  <span className="text-aro-xs tabular-nums text-aro-ink-4">
-                    {fileHits.length}
-                  </span>
+                  <span className="text-aro-xs tabular-nums text-aro-ink-4">{fileHits.length}</span>
                 </button>
                 <div className="divide-y divide-aro-line-soft/60">
                   {fileHits.map((hit, idx) => (

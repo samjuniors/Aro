@@ -31,7 +31,13 @@ import {
 import { $defaultReasoningEffort } from '@/store/session'
 import type { LocalRuntimeJob } from '@/types/hermes'
 
-import { isModelFree, isModelPaid, ModelCatalogMenu, ModelMenuCloseContext, type ModelMenuController } from './model-catalog-menu'
+import {
+  isModelFree,
+  isModelPaid,
+  ModelCatalogMenu,
+  ModelMenuCloseContext,
+  type ModelMenuController
+} from './model-catalog-menu'
 import { MODEL_MENU_ROW_AREA, type ModelMenuRowContribution } from './model-menu-row-decorations'
 
 // Radix calls these on open; jsdom doesn't implement them.
@@ -195,10 +201,7 @@ describe('the reasoning-effort badge (#51833)', () => {
 
 // A minimal controller — these tests are about the CATALOG's own behaviour
 // (what it lists, what it offers), not about what any host does with a pick.
-function renderMenu(
-  current: Partial<ModelMenuController['current']> = {},
-  menuProps: { hideSubmenu?: boolean } = {}
-) {
+function renderMenu(current: Partial<ModelMenuController['current']> = {}, menuProps: { hideSubmenu?: boolean } = {}) {
   const select = vi.fn()
 
   const controller: ModelMenuController = {
@@ -748,12 +751,7 @@ describe('isModelFree helper', () => {
   })
 
   it('identifies on-device / local providers and :free slugs as free', () => {
-    expect(
-      isModelFree(
-        { fastId: null, id: 'deepseek-r1:8b' },
-        { name: 'Ollama', slug: 'ollama' }
-      )
-    ).toBe(true)
+    expect(isModelFree({ fastId: null, id: 'deepseek-r1:8b' }, { name: 'Ollama', slug: 'ollama' })).toBe(true)
 
     expect(
       isModelFree(
@@ -782,19 +780,9 @@ describe('isModelFree helper', () => {
   })
 
   it('correctly categorizes paid models with isModelPaid', () => {
-    expect(
-      isModelPaid(
-        { fastId: null, id: 'gpt-4o' },
-        { name: 'OpenAI', slug: 'openai' }
-      )
-    ).toBe(true)
+    expect(isModelPaid({ fastId: null, id: 'gpt-4o' }, { name: 'OpenAI', slug: 'openai' })).toBe(true)
 
-    expect(
-      isModelPaid(
-        { fastId: null, id: 'ollama-model' },
-        { name: 'Ollama', slug: 'ollama' }
-      )
-    ).toBe(false)
+    expect(isModelPaid({ fastId: null, id: 'ollama-model' }, { name: 'Ollama', slug: 'ollama' })).toBe(false)
   })
 })
 
@@ -894,4 +882,3 @@ describe('submenu suppression in OLYQA mode / hideSubmenu', () => {
     expect(closeMenu).toHaveBeenCalled()
   })
 })
-

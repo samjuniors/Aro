@@ -6,4 +6,3 @@
  */
 
 export * from './hermes-open-target'
-

@@ -38,9 +38,9 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
               </span>
             </div>
             <p className="mt-1.5 text-aro-sm leading-relaxed text-(--ui-text-secondary)">
-              Use OLYQA locally with your own model API keys (OpenAI, Anthropic, Google Gemini, OpenRouter, or compatible
-              local endpoints). Model inference is billed directly by your chosen provider — OLYQA does not charge a
-              subscription or collect payments during Free Beta.
+              Use OLYQA locally with your own model API keys (OpenAI, Anthropic, Google Gemini, OpenRouter, or
+              compatible local endpoints). Model inference is billed directly by your chosen provider — OLYQA does not
+              charge a subscription or collect payments during Free Beta.
             </p>
           </div>
           {onOpenProviders && (
@@ -76,6 +76,7 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
  */
 export function ProviderBillingLinksSection() {
   const { t } = useI18n()
+
   return (
     <SettingsSection icon={ExternalLink} title={t.aroBilling.providerBilling}>
       <div className="rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary)/50 px-3">

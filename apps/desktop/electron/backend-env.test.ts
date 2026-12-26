@@ -320,6 +320,9 @@ test('a malformed .env.encrypted adds no names and never throws', () => {
   withHermesRoot({ '.env': 'TERMINAL_ENV=local\n', '.env.encrypted': '{not json', 'profiles/work/.env': '' }, root => {
     const currentEnv = { PATH: '/usr/bin', OPENAI_API_KEY: 'shell-key' }
 
-    assert.deepEqual(profileBackendParentEnv({ hermesHome: root, profile: 'work', currentEnv, platform: 'linux' }), currentEnv)
+    assert.deepEqual(
+      profileBackendParentEnv({ hermesHome: root, profile: 'work', currentEnv, platform: 'linux' }),
+      currentEnv
+    )
   })
 })

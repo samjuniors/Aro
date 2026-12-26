@@ -19,7 +19,13 @@ function group(id: string, active = false): OverlayNavGroup {
 
 describe('contextual Settings navigation', () => {
   it('shows everyday categories and only one More entry for dormant specialist sections', () => {
-    const groups = [group('overview', true), group('config:model'), group('config:browser'), group('gateway'), group('about')]
+    const groups = [
+      group('overview', true),
+      group('config:model'),
+      group('config:browser'),
+      group('gateway'),
+      group('about')
+    ]
     const openAll = vi.fn()
     const result = contextualSettingsNavigation(groups, false, 'More settings', openAll)
 
@@ -49,7 +55,8 @@ describe('contextual Settings navigation', () => {
   })
 
   it('does not invent a More category if there are no optional sections', () => {
-    expect(contextualSettingsNavigation([group('overview')], false, 'More settings', vi.fn()).map(g => g.id))
-      .toEqual(['overview'])
+    expect(contextualSettingsNavigation([group('overview')], false, 'More settings', vi.fn()).map(g => g.id)).toEqual([
+      'overview'
+    ])
   })
 })

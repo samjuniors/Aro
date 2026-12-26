@@ -138,10 +138,12 @@ test('isWindowsStorePythonAlias: identifies Microsoft Store execution alias', ()
   assert.equal(isWindowsStorePythonAlias('C:\\Users\\User\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe'), true)
   assert.equal(isWindowsStorePythonAlias('python', undefined, 9009), true)
   assert.equal(
-    isWindowsStorePythonAlias('python', 'Python was not found; run without arguments to install from the Microsoft Store'),
+    isWindowsStorePythonAlias(
+      'python',
+      'Python was not found; run without arguments to install from the Microsoft Store'
+    ),
     true
   )
   assert.equal(isWindowsStorePythonAlias('C:\\Python311\\python.exe', 'Python 3.11.9', 0), false)
   assert.equal(isWindowsStorePythonAlias('/usr/bin/python3', 'Python 3.12.0', 0), false)
 })
-

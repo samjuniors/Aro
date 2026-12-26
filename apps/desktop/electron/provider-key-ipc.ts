@@ -51,7 +51,10 @@ export interface RegisterProviderKeyIpcOptions {
   getUserDataPath: () => string
   getHelperPath: () => string | null
   getTrustedPids?: () => number[]
-  resolveTarget: (scope: ProviderKeyScopePayload, options?: { ensureExists?: boolean; withPython?: boolean }) => Promise<LocalProviderTarget>
+  resolveTarget: (
+    scope: ProviderKeyScopePayload,
+    options?: { ensureExists?: boolean; withPython?: boolean }
+  ) => Promise<LocalProviderTarget>
   getOwnerWindow?: (sender: WebContents) => BrowserWindow | null
   enterKey?: typeof enterWindowsOpenAIKey
   runCoordinator?: typeof runProviderKeyMigrationCoordinator
@@ -110,6 +113,7 @@ export function registerProviderKeyIpc({
       new Set([OPENAI_VAULT_SLOT]),
       storage
     )
+
     const st = vault.status(OPENAI_VAULT_SLOT)
 
     return {
@@ -119,29 +123,32 @@ export function registerProviderKeyIpc({
     }
   }
 
-  ipcMain.handle(ARO_PROVIDER_KEY_CHANNELS.status, async (_event, rawScope?: unknown): Promise<ProviderKeyStatusResult> => {
-    if (!isAvailable()) {
-      return { supported: false, managed: false, configured: false }
-    }
-
-    try {
-      const target = await resolveTarget(normalizeScopePayload(rawScope), { ensureExists: false })
-
-      if (!target.local) {
+  ipcMain.handle(
+    ARO_PROVIDER_KEY_CHANNELS.status,
+    async (_event, rawScope?: unknown): Promise<ProviderKeyStatusResult> => {
+      if (!isAvailable()) {
         return { supported: false, managed: false, configured: false }
       }
 
-      if (!target.canonicalHome) {
-        return { supported: true, managed: false, configured: false }
+      try {
+        const target = await resolveTarget(normalizeScopePayload(rawScope), { ensureExists: false })
+
+        if (!target.local) {
+          return { supported: false, managed: false, configured: false }
+        }
+
+        if (!target.canonicalHome) {
+          return { supported: true, managed: false, configured: false }
+        }
+
+        const info = readVaultStatus(target.canonicalHome)
+
+        return { supported: true, managed: info.managed, configured: info.configured }
+      } catch {
+        return { supported: false, managed: false, configured: false }
       }
-
-      const info = readVaultStatus(target.canonicalHome)
-
-      return { supported: true, managed: info.managed, configured: info.configured }
-    } catch {
-      return { supported: false, managed: false, configured: false }
     }
-  })
+  )
 
   ipcMain.handle(
     ARO_PROVIDER_KEY_CHANNELS.promptSet,
@@ -212,7 +219,10 @@ export function registerProviderKeyIpc({
         helperPath
       })
 
-      if (entryStatus === 'saved' && (!isLegacyOpenAISlotRetired(canonicalHome) || hasLegacyOpenAIDotenvAssignment(canonicalHome))) {
+      if (
+        entryStatus === 'saved' &&
+        (!isLegacyOpenAISlotRetired(canonicalHome) || hasLegacyOpenAIDotenvAssignment(canonicalHome))
+      ) {
         if (!target.pythonSpec) {
           const latest = readVaultStatus(canonicalHome)
 
@@ -253,65 +263,68 @@ export function registerProviderKeyIpc({
     }
   )
 
-  ipcMain.handle(ARO_PROVIDER_KEY_CHANNELS.remove, async (_event, rawScope?: unknown): Promise<ProviderKeyRemoveResult> => {
-    if (!isAvailable()) {
-      return { removed: false, managed: false, configured: false }
-    }
+  ipcMain.handle(
+    ARO_PROVIDER_KEY_CHANNELS.remove,
+    async (_event, rawScope?: unknown): Promise<ProviderKeyRemoveResult> => {
+      if (!isAvailable()) {
+        return { removed: false, managed: false, configured: false }
+      }
 
-    const target = await resolveTarget(normalizeScopePayload(rawScope), { ensureExists: false, withPython: true })
+      const target = await resolveTarget(normalizeScopePayload(rawScope), { ensureExists: false, withPython: true })
 
-    if (!target.local || !target.canonicalHome) {
-      return { removed: false, managed: false, configured: false }
-    }
+      if (!target.local || !target.canonicalHome) {
+        return { removed: false, managed: false, configured: false }
+      }
 
-    const canonicalHome = target.canonicalHome
-    const info = readVaultStatus(canonicalHome)
+      const canonicalHome = target.canonicalHome
+      const info = readVaultStatus(canonicalHome)
 
-    if (!info.vault) {
-      return { removed: false, managed: false, configured: false }
-    }
+      if (!info.vault) {
+        return { removed: false, managed: false, configured: false }
+      }
 
-    const hadLegacy = hasLegacyOpenAIDotenvAssignment(canonicalHome)
-    const needsRetire = hadLegacy || !isLegacyOpenAISlotRetired(canonicalHome)
+      const hadLegacy = hasLegacyOpenAIDotenvAssignment(canonicalHome)
+      const needsRetire = hadLegacy || !isLegacyOpenAISlotRetired(canonicalHome)
 
-    if (needsRetire) {
-      if (!target.pythonSpec) {
-        return {
-          removed: false,
-          managed: info.managed,
-          configured: info.configured,
-          message: 'Python runtime unavailable to retire the OpenAI entry in .env.'
+      if (needsRetire) {
+        if (!target.pythonSpec) {
+          return {
+            removed: false,
+            managed: info.managed,
+            configured: info.configured,
+            message: 'Python runtime unavailable to retire the OpenAI entry in .env.'
+          }
+        }
+
+        await supervisor.stop(target.profile)
+
+        try {
+          await runCoordinator({
+            python: target.pythonSpec.command,
+            cwd: target.pythonSpec.cwd,
+            env: target.pythonSpec.env,
+            profileHome: canonicalHome,
+            mode: 'retire',
+            trustedPids: getTrustedPids()
+          })
+        } catch (err) {
+          const latest = readVaultStatus(canonicalHome)
+
+          return {
+            removed: false,
+            managed: latest.managed,
+            configured: latest.configured,
+            message: err instanceof Error ? err.message : 'Exclusive profile transition was blocked.'
+          }
         }
       }
 
-      await supervisor.stop(target.profile)
+      const removed = info.vault.remove(OPENAI_VAULT_SLOT)
+      const after = readVaultStatus(canonicalHome)
 
-      try {
-        await runCoordinator({
-          python: target.pythonSpec.command,
-          cwd: target.pythonSpec.cwd,
-          env: target.pythonSpec.env,
-          profileHome: canonicalHome,
-          mode: 'retire',
-          trustedPids: getTrustedPids()
-        })
-      } catch (err) {
-        const latest = readVaultStatus(canonicalHome)
-
-        return {
-          removed: false,
-          managed: latest.managed,
-          configured: latest.configured,
-          message: err instanceof Error ? err.message : 'Exclusive profile transition was blocked.'
-        }
-      }
+      return { removed: removed || hadLegacy, managed: after.managed, configured: after.configured }
     }
-
-    const removed = info.vault.remove(OPENAI_VAULT_SLOT)
-    const after = readVaultStatus(canonicalHome)
-
-    return { removed: removed || hadLegacy, managed: after.managed, configured: after.configured }
-  })
+  )
 
   return () => {
     for (const channel of Object.values(ARO_PROVIDER_KEY_CHANNELS)) {

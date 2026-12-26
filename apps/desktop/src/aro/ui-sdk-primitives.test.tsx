@@ -16,7 +16,7 @@ import {
   Segmented,
   Select,
   Tabs,
-  Toggle,
+  Toggle
 } from './ui'
 
 declare global {
@@ -26,7 +26,7 @@ declare global {
 let approveConfirm = false
 
 const agent = createAgent({
-  allow: step => !step.confirm || approveConfirm,
+  allow: step => !step.confirm || approveConfirm
 })
 
 beforeAll(() => {
@@ -58,7 +58,7 @@ function WorkspaceControlsHarness() {
         items={[
           { value: 'board', label: 'Board' },
           { value: 'list', label: 'List' },
-          { value: 'timeline', label: 'Timeline' },
+          { value: 'timeline', label: 'Timeline' }
         ]}
         onChange={setViewMode}
         value={viewMode}
@@ -68,7 +68,7 @@ function WorkspaceControlsHarness() {
         items={[
           { value: 'overview', label: 'Overview' },
           { value: 'changes', label: 'Changes', count: 3 },
-          { value: 'logs', label: 'Logs' },
+          { value: 'logs', label: 'Logs' }
         ]}
         onChange={setActiveTab}
         value={activeTab}
@@ -79,15 +79,11 @@ function WorkspaceControlsHarness() {
         options={[
           { value: 'opus-4.6', label: 'Opus 4.6', hint: '200k' },
           { value: 'sonnet-4.6', label: 'Sonnet 4.6', hint: '200k' },
-          { value: 'haiku-4.6', label: 'Haiku 4.6', hint: '200k' },
+          { value: 'haiku-4.6', label: 'Haiku 4.6', hint: '200k' }
         ]}
         value={model}
       />
-      <Checkbox
-        checked={includeHistory}
-        label="Include commit history"
-        onChange={setIncludeHistory}
-      />
+      <Checkbox checked={includeHistory} label="Include commit history" onChange={setIncludeHistory} />
       <Bar aria-label="Context usage" value={64} />
       <output data-testid="state">
         {`${liveSync ? 'on' : 'off'}|${viewMode}|${activeTab}|${model}|${includeHistory ? 'yes' : 'no'}`}
@@ -191,7 +187,7 @@ describe('OLYQA @ui-sdk/react primitives', () => {
             options={[
               { value: 'terminal', label: 'Terminal', hint: 'CLI' },
               { value: 'ide', label: 'IDE', hint: 'Editor' },
-              { value: 'cloud', label: 'Cloud', disabled: true },
+              { value: 'cloud', label: 'Cloud', disabled: true }
             ]}
             value={val}
           />
@@ -421,7 +417,7 @@ describe('OLYQA @ui-sdk/react primitives', () => {
         output_tokens: 200,
         model: 'opus-4.6',
         preview: null,
-        source: null,
+        source: null
       },
       {
         id: 'sess-beta',
@@ -436,8 +432,8 @@ describe('OLYQA @ui-sdk/react primitives', () => {
         output_tokens: 50,
         model: 'sonnet-4.6',
         preview: null,
-        source: null,
-      },
+        source: null
+      }
     ]
 
     render(<SessionPicker activeStoredId="sess-alpha" sessions={sampleSessions} />)
@@ -460,9 +456,7 @@ describe('OLYQA @ui-sdk/react primitives', () => {
   it('exposes all named controls to @ui-sdk/react/agent and executes agent.act steps', async () => {
     render(<WorkspaceControlsHarness />)
 
-    const components = agent
-      .snapshot()
-      .filter(entry => !entry.offPage && entry.component !== 'more')
+    const components = agent.snapshot().filter(entry => !entry.offPage && entry.component !== 'more')
 
     for (const entry of components) {
       expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy()
@@ -476,7 +470,7 @@ describe('OLYQA @ui-sdk/react primitives', () => {
       'Workspace sections',
       'Default model',
       'Include commit history',
-      'Context usage',
+      'Context usage'
     ]) {
       expect(labels, `${label} is missing from agent snapshot`).toContain(label)
     }
@@ -491,8 +485,8 @@ describe('OLYQA @ui-sdk/react primitives', () => {
           { ref: 'List', action: 'toggle' },
           { ref: 'Workspace sections', action: 'setValue', args: ['Logs'] },
           { ref: 'Default model', action: 'setValue', args: ['Sonnet 4.6'] },
-          { ref: 'Include commit history', action: 'toggle' },
-        ],
+          { ref: 'Include commit history', action: 'toggle' }
+        ]
       })
     )
 
@@ -525,7 +519,7 @@ describe('OLYQA @ui-sdk/react primitives', () => {
 
     const refused = await act(async () =>
       agent.act({
-        steps: [{ ref: 'Erase workspace?', action: 'press', args: ['Erase project'] }],
+        steps: [{ ref: 'Erase workspace?', action: 'press', args: ['Erase project'] }]
       })
     )
 
@@ -536,7 +530,7 @@ describe('OLYQA @ui-sdk/react primitives', () => {
 
     const allowed = await act(async () =>
       agent.act({
-        steps: [{ ref: 'Erase workspace?', action: 'press', args: ['Erase project'] }],
+        steps: [{ ref: 'Erase workspace?', action: 'press', args: ['Erase project'] }]
       })
     )
 

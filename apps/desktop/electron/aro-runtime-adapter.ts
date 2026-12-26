@@ -20,10 +20,10 @@ export interface AroRuntimeLaunchPlan {
   compatibilityMode: 'aro-direct-stdio' | 'hermes-serve' | 'hermes-dashboard-fallback'
 }
 
-export function resolveAroRuntimeTransportMode(
-  env: NodeJS.ProcessEnv = process.env
-): 'direct-stdio' | 'hermes-serve' {
-  const raw = String(env.ARO_RUNTIME_TRANSPORT || '').trim().toLowerCase()
+export function resolveAroRuntimeTransportMode(env: NodeJS.ProcessEnv = process.env): 'direct-stdio' | 'hermes-serve' {
+  const raw = String(env.ARO_RUNTIME_TRANSPORT || '')
+    .trim()
+    .toLowerCase()
 
   // Native stdio is the default; hermes serve is an explicit compatibility opt-out (ADR-0031 §8).
   if (raw === 'hermes-serve' || raw === 'serve' || raw === 'compat') {
@@ -79,7 +79,10 @@ export interface AroDesktopRuntimeAdapter {
   }): AroRuntimeLaunchPlan
   inspectVenv(pythonPath: string, options?: RunStartupPreflightOptions): VenvPreflightResult
   preflight(pythonPath: string, options?: RunStartupPreflightOptions): Promise<StartupPreflightOutcome>
-  startWithRetry<T>(operation: (attempt: number) => Promise<T>, options?: BoundedRetryOptions): Promise<{ value: T; attempts: number }>
+  startWithRetry<T>(
+    operation: (attempt: number) => Promise<T>,
+    options?: BoundedRetryOptions
+  ): Promise<{ value: T; attempts: number }>
 }
 
 /**

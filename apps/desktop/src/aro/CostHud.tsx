@@ -54,34 +54,29 @@ const STATUS_CONFIG: Record<
     dotClass: 'bg-aro-mint ring-1 ring-aro-mint/50',
     badgeText: 'Within budget',
     badgeTone: 'bg-aro-mint-tint text-aro-mint-fg border-aro-mint/30',
-    description: 'Expenditure is safely within session limits.',
+    description: 'Expenditure is safely within session limits.'
   },
   caution: {
     dotClass: 'bg-aro-amber ring-1 ring-aro-amber/50',
     badgeText: 'Approaching limit',
     badgeTone: 'bg-aro-amber-tint text-aro-amber-fg border-aro-amber/30',
-    description: 'Approaching soft budget threshold (75%+).',
+    description: 'Approaching soft budget threshold (75%+).'
   },
   warning: {
     dotClass: 'bg-aro-rose-soft ring-1 ring-aro-rose/50',
     badgeText: 'Soft limit reached',
     badgeTone: 'bg-aro-rose-tint text-aro-rose-fg border-aro-rose/30',
-    description: 'Soft budget limit reached. Consider reviewing prompt context.',
+    description: 'Soft budget limit reached. Consider reviewing prompt context.'
   },
   exceeded: {
     dotClass: 'bg-aro-rose animate-pulse ring-2 ring-aro-rose/60',
     badgeText: 'Budget exceeded',
     badgeTone: 'bg-aro-rose-tint text-aro-rose-fg border-aro-rose/40 font-semibold',
-    description: 'Hard budget limit exceeded. Session quota guard tripped.',
-  },
+    description: 'Hard budget limit exceeded. Session quota guard tripped.'
+  }
 }
 
-export function AroCostHud({
-  overrideUsage,
-  overrideBudget,
-  forceEnabled,
-  defaultOpen = false,
-}: AroCostHudProps = {}) {
+export function AroCostHud({ overrideUsage, overrideBudget, forceEnabled, defaultOpen = false }: AroCostHudProps = {}) {
   const { t } = useI18n()
   const features = useStore($aroFeatures)
   const isEnabled = forceEnabled ?? features.ambientCostHud
@@ -136,7 +131,10 @@ export function AroCostHud({
 
   return (
     <Popover onOpenChange={setPopoverOpen} open={popoverOpen}>
-      <Tip label={`Session spend: ${formattedCost} · ${formattedTokens} tokens · Cache hit: ${cacheHitStr}`} side="bottom">
+      <Tip
+        label={`Session spend: ${formattedCost} · ${formattedTokens} tokens · Cache hit: ${cacheHitStr}`}
+        side="bottom"
+      >
         <PopoverTrigger asChild>
           <button
             aria-label={`Session cost: ${formattedCost}, ${formattedTokens} tokens, status: ${status}`}
@@ -167,9 +165,7 @@ export function AroCostHud({
           <IconCoin className="text-aro-iris-soft shrink-0" size={14} />
           <div className="min-w-0 flex-1">
             <h4 className="text-aro-xs font-semibold text-aro-ink">{t.aroCost.forensics}</h4>
-            <p className="text-aro-xs text-aro-ink-4">
-              Slice 13.S2 · Ambient HUD
-            </p>
+            <p className="text-aro-xs text-aro-ink-4">Slice 13.S2 · Ambient HUD</p>
           </div>
           <span className={cn('rounded-full border px-2 py-0.5 text-aro-xs', config.badgeTone)}>
             {config.badgeText}
@@ -206,27 +202,19 @@ export function AroCostHud({
 
         {/* Token Distribution Matrix */}
         <div className="p-3 border-b border-aro-line-soft">
-          <div className="mb-2 text-aro-xs font-medium text-aro-ink-4">
-            Token Distribution
-          </div>
+          <div className="mb-2 text-aro-xs font-medium text-aro-ink-4">Token Distribution</div>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
               <div className="text-aro-xs text-aro-ink-4">Prompt (Input)</div>
-              <div className="text-aro-xs font-semibold text-aro-ink">
-                {formatTokensCount(usage.input)}
-              </div>
+              <div className="text-aro-xs font-semibold text-aro-ink">{formatTokensCount(usage.input)}</div>
             </div>
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
               <div className="text-aro-xs text-aro-ink-4">Completion (Output)</div>
-              <div className="text-aro-xs font-semibold text-aro-ink">
-                {formatTokensCount(usage.output)}
-              </div>
+              <div className="text-aro-xs font-semibold text-aro-ink">{formatTokensCount(usage.output)}</div>
             </div>
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
               <div className="text-aro-xs text-aro-ink-4">{t.aroCost.totalTokens}</div>
-              <div className="text-aro-xs font-semibold text-aro-iris-soft">
-                {formatTokensCount(usage.total)}
-              </div>
+              <div className="text-aro-xs font-semibold text-aro-iris-soft">{formatTokensCount(usage.total)}</div>
             </div>
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
               <div className="text-aro-xs text-aro-ink-4">{t.aroCost.cacheHitRate}</div>
@@ -255,7 +243,7 @@ export function AroCostHud({
               <div
                 className="h-full bg-aro-cyan transition-[width] duration-aro-base ease-aro-out rounded-full"
                 style={{
-                  width: `${Math.min(100, usage.context_percent || Math.round((usage.context_used / usage.context_max) * 100))}%`,
+                  width: `${Math.min(100, usage.context_percent || Math.round((usage.context_used / usage.context_max) * 100))}%`
                 }}
               />
             </div>
@@ -282,9 +270,7 @@ export function AroCostHud({
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="text-aro-xs font-medium text-aro-ink">
-                Set Budget Limits ($USD)
-              </div>
+              <div className="text-aro-xs font-medium text-aro-ink">Set Budget Limits ($USD)</div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-aro-xs text-aro-ink-4 block mb-0.5">Soft Alert ($)</label>
@@ -292,7 +278,7 @@ export function AroCostHud({
                     aria-label={t.aroCost.softLimit}
                     className="w-full rounded-control border border-aro-line bg-aro-sunken px-2 py-1 text-aro-xs text-aro-ink"
                     min="0.1"
-                    onChange={(e) => setSoftInput(e.target.value)}
+                    onChange={e => setSoftInput(e.target.value)}
                     step="0.5"
                     type="number"
                     value={softInput}
@@ -304,7 +290,7 @@ export function AroCostHud({
                     aria-label={t.aroCost.hardLimit}
                     className="w-full rounded-control border border-aro-line bg-aro-sunken px-2 py-1 text-aro-xs text-aro-ink"
                     min="0.2"
-                    onChange={(e) => setHardInput(e.target.value)}
+                    onChange={e => setHardInput(e.target.value)}
                     step="0.5"
                     type="number"
                     value={hardInput}

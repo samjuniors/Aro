@@ -71,18 +71,18 @@ export const useHermesConfigRecord = (profile?: ProfileScope) => {
   // Resolve the request when its observer renders. Retries and outgoing
   // invalidations must keep the identity encoded in this observer's key.
   const requestScope = useMemo(
-    () => profile && typeof profile === 'object'
-      ? { ...profile }
-      : { connectionId, profile: profile ?? activeProfile },
+    () =>
+      profile && typeof profile === 'object' ? { ...profile } : { connectionId, profile: profile ?? activeProfile },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- scopeKey is the stable identity of object-literal profile scopes
     [scopeKey, connectionId, activeProfile]
   )
 
   const slot = configRecordSlot(profile ?? activeProfile, connectionId)
 
-  const writeCache = useMemo(() => writeHermesConfigCache(() =>
-    slot == null ? HERMES_CONFIG_KEY : [...HERMES_CONFIG_KEY, slot] as const
-  ), [slot])
+  const writeCache = useMemo(
+    () => writeHermesConfigCache(() => (slot == null ? HERMES_CONFIG_KEY : ([...HERMES_CONFIG_KEY, slot] as const))),
+    [slot]
+  )
 
   const query = useQuery({
     queryKey: slot == null ? HERMES_CONFIG_KEY : [...HERMES_CONFIG_KEY, slot],
@@ -158,15 +158,12 @@ export const setHermesConfigCache = writeHermesConfigCache(() => hermesConfigKey
 // switching to B and update B's cache even when the HTTP request was pinned
 // to A. Legacy callers without the second argument retain their current
 // active-gateway behavior.
-export const hermesConfigCacheWriter = (
-  profile?: ProfileScope,
-  connectionId?: string | null
-) => {
+export const hermesConfigCacheWriter = (profile?: ProfileScope, connectionId?: string | null) => {
   const pinnedProfile = profile ?? $activeGatewayProfile.get()
 
-  return writeHermesConfigCache(() => connectionId === undefined
-    ? hermesConfigKey(profile)
-    : hermesConfigKey(pinnedProfile, connectionId))
+  return writeHermesConfigCache(() =>
+    connectionId === undefined ? hermesConfigKey(profile) : hermesConfigKey(pinnedProfile, connectionId)
+  )
 }
 
 export const invalidateHermesConfig = (profile?: ProfileScope) =>

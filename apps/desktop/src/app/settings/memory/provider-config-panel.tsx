@@ -116,9 +116,7 @@ export function ProviderConfigPanel({ profile, provider }: { profile?: string; p
           type="button"
         >
           <DisclosureCaret open={expanded} />
-          <span className="text-aro-sm font-medium text-foreground">
-            {config.label} settings
-          </span>
+          <span className="text-aro-sm font-medium text-foreground">{config.label} settings</span>
           {secretFields.map(field => (
             <Pill key={field.key}>{field.is_set ? `${field.label} set` : `${field.label} not set`}</Pill>
           ))}

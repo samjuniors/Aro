@@ -17,7 +17,10 @@ const HUD_SHEET_OVERHANG_PX = 12
  * transcript's rows may not change size, but the available scrollback must, so
  * observing the rows alone cannot update the band.
  */
-export function useHudTranscriptBand(rootRef: RefObject<HTMLDivElement | null>, isPanelHidden: boolean = false): boolean {
+export function useHudTranscriptBand(
+  rootRef: RefObject<HTMLDivElement | null>,
+  isPanelHidden: boolean = false
+): boolean {
   const [filled, setFilled] = useState(false)
 
   useEffect(() => {

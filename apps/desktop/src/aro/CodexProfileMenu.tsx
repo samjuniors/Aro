@@ -89,7 +89,9 @@ export function CodexProfileMenu({ detail, name, variant = 'rail' }: CodexProfil
         >
           {variant === 'card' ? (
             <>
-              <span aria-hidden="true" className="aro-user-avatar">{(name || label).slice(0, 1).toUpperCase()}</span>
+              <span aria-hidden="true" className="aro-user-avatar">
+                {(name || label).slice(0, 1).toUpperCase()}
+              </span>
               <span className="aro-user-name">{name || label}</span>
               {detail && <span className="aro-user-detail">· {detail}</span>}
               <CaretDown aria-hidden="true" className="aro-user-chevron" size={14} />

@@ -196,7 +196,11 @@ function BrowserTabLabel({ tabId }: { tabId: string }) {
   const page = pages[tabId]
   const blank = (page?.url || target.url) === 'about:blank'
 
-  return <span data-preview-browser-tab>{themeName === 'charcoal' && blank ? t.zones.newTab : browserTabLabel(target, page)}</span>
+  return (
+    <span data-preview-browser-tab>
+      {themeName === 'charcoal' && blank ? t.zones.newTab : browserTabLabel(target, page)}
+    </span>
+  )
 }
 
 /** The tab's lead glyph — the same file/tool icon family the file tree and code

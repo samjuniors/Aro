@@ -125,7 +125,6 @@ interface ChatViewProps extends Omit<React.ComponentProps<'div'>, 'onSubmit'> {
   onDismissError?: (messageId: string) => void
 }
 
-
 interface ChatRuntimeBoundaryProps {
   busy: boolean
   children: React.ReactNode

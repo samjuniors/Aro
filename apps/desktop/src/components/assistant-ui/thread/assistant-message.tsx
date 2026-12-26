@@ -32,7 +32,11 @@ import { threadMessageIndex } from '@/components/assistant-ui/thread/thread-mess
 import { MessageTimelineTimestamp } from '@/components/assistant-ui/thread/timeline-timestamp'
 import { useMessageReactions, useTapbackDoubleClick } from '@/components/assistant-ui/thread/use-message-reactions'
 import { AGENT_MESSAGE_RE } from '@/components/assistant-ui/thread/user-message'
-import { isApprovalActivity, isCurrentTurnMessage, isSettledCall } from '@/components/assistant-ui/tool/approval-activity'
+import {
+  isApprovalActivity,
+  isCurrentTurnMessage,
+  isSettledCall
+} from '@/components/assistant-ui/tool/approval-activity'
 import { TooltipIconButton } from '@/components/assistant-ui/tooltip-icon-button'
 import { formatElapsed } from '@/components/chat/activity-timer'
 import { PreviewAttachment } from '@/components/chat/preview-attachment'
@@ -244,7 +248,9 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
       isCurrentTurnMessage(state.thread.messages, state.message.id) &&
       state.message.content.some(part => part.type === 'tool-call' && isApprovalActivity(part)) &&
       state.message.content.every(
-        part => (part.type === 'tool-call' && isApprovalActivity(part) && !isSettledCall(part)) || (part.type === 'text' && !part.text.trim())
+        part =>
+          (part.type === 'tool-call' && isApprovalActivity(part) && !isSettledCall(part)) ||
+          (part.type === 'text' && !part.text.trim())
       )
   )
 
@@ -1246,7 +1252,13 @@ const AssistantFooter: FC<MessageActionProps & { durationS?: number }> = ({ dura
   }
 
   return (
-    <div className={cn('flex min-h-6 flex-col items-end gap-1 pr-(--message-text-indent) pl-(--message-text-indent)', live === 'reserved' && 'invisible')} data-slot="assistant-footer">
+    <div
+      className={cn(
+        'flex min-h-6 flex-col items-end gap-1 pr-(--message-text-indent) pl-(--message-text-indent)',
+        live === 'reserved' && 'invisible'
+      )}
+      data-slot="assistant-footer"
+    >
       <BranchPickerPrimitive.Root
         className="inline-flex h-6 items-center gap-1 text-xs text-muted-foreground"
         hideWhenSingleBranch

@@ -146,7 +146,11 @@ export function AroAppearanceSettings() {
               motion.
             </p>
           </div>
-          <Switch aria-label={t.aroAppearance.ambientLayer} checked={ambientStars} onCheckedChange={handleToggleAmbientStars} />
+          <Switch
+            aria-label={t.aroAppearance.ambientLayer}
+            checked={ambientStars}
+            onCheckedChange={handleToggleAmbientStars}
+          />
         </div>
       </section>
     </div>

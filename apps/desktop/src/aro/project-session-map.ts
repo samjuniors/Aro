@@ -46,7 +46,9 @@ function readInitialMap(): Record<string, string> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
 
-    if (!raw) {return {}}
+    if (!raw) {
+      return {}
+    }
     const parsed = JSON.parse(raw)
 
     return typeof parsed === 'object' && parsed !== null ? parsed : {}
@@ -56,7 +58,9 @@ function readInitialMap(): Record<string, string> {
 }
 
 function persistMap(map: Record<string, string>): void {
-  if (typeof window === 'undefined' || !window.localStorage) {return}
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return
+  }
 
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(map))
@@ -88,11 +92,10 @@ export function resolveAroDraftProjectId(draftProjectId: null | string, projectS
  * Assign a session to a project.
  * Immediately persists in OLYQA store, then coordinates with Hermes backend.
  */
-export async function assignSessionToProject(
-  sessionId: string,
-  targetProjectId: string
-): Promise<void> {
-  if (!sessionId || !targetProjectId) {return}
+export async function assignSessionToProject(sessionId: string, targetProjectId: string): Promise<void> {
+  if (!sessionId || !targetProjectId) {
+    return
+  }
 
   // 1. Update local atom and localStorage immediately (instant UI response)
   const current = { ...$aroSessionProjectMap.get(), [sessionId]: targetProjectId }
@@ -104,11 +107,7 @@ export async function assignSessionToProject(
   const project = allProjects.find(p => p.id === targetProjectId)
   const treeNode = $projectTree.get().find(n => n.id === targetProjectId)
 
-  const projectCwd =
-    projectRootCwd(treeNode) ||
-    project?.primary_path ||
-    project?.folders?.[0]?.path ||
-    ''
+  const projectCwd = projectRootCwd(treeNode) || project?.primary_path || project?.folders?.[0]?.path || ''
 
   const session = $sessions.get().find((s: SessionInfo) => s.id === sessionId)
 
@@ -198,7 +197,14 @@ export function removeProjectFromMap(projectId: string): void {
  */
 export function resolveAroSessionProjectId(
   session: SessionInfo,
-  projects: Array<{ id: string; name?: string; color?: string | null; archived?: boolean; primary_path?: string | null; folders?: Array<{ path: string }> }>,
+  projects: Array<{
+    id: string
+    name?: string
+    color?: string | null
+    archived?: boolean
+    primary_path?: string | null
+    folders?: Array<{ path: string }>
+  }>,
   owners?: ReadonlyMap<string, string>,
   aroMap: Record<string, string> = $aroSessionProjectMap.get()
 ): string | null {
@@ -254,7 +260,9 @@ if (typeof window !== 'undefined') {
 
   // Also watch $selectedStoredSessionId for immediate binding on send and draft cleanup
   $selectedStoredSessionId.subscribe((selectedId: string | null) => {
-    if (!selectedId || selectedId.startsWith('draft_')) {return}
+    if (!selectedId || selectedId.startsWith('draft_')) {
+      return
+    }
 
     const draftPid = $aroDraftProjectId.get()
     const allSessions = $sessions.get()

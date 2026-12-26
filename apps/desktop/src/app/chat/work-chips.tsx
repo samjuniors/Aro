@@ -1,7 +1,12 @@
 import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
 
-import { $rightSidebarSection, $workspaceOpenTabs, type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
+import {
+  $rightSidebarSection,
+  $workspaceOpenTabs,
+  type ContextSectionId,
+  openWorkspaceTab
+} from '@/app/right-sidebar/store'
 import { IconBranch, IconFolder, IconGit, IconGlobe, IconList, IconPanelRight, IconTerminal } from '@/aro/Icons'
 import { $paneVisible, isPaneVisible } from '@/components/pane-shell/tree/store'
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
@@ -182,12 +187,16 @@ export function BranchBar() {
       {status.defaultBranch && status.defaultBranch !== status.branch ? (
         <>
           <span className="truncate">{status.defaultBranch}</span>
-          <span aria-hidden="true" className="text-aro-ink-4">→</span>
+          <span aria-hidden="true" className="text-aro-ink-4">
+            →
+          </span>
         </>
       ) : null}
       <IconBranch className="shrink-0 text-aro-ink-3" size={14} />
       <span className="min-w-0 truncate text-aro-ink">{status.branch}</span>
-      {status.changed > 0 ? <span className="ms-auto shrink-0 text-aro-ink-3">{t.aroSummary.changedCount(status.changed)}</span> : null}
+      {status.changed > 0 ? (
+        <span className="ms-auto shrink-0 text-aro-ink-3">{t.aroSummary.changedCount(status.changed)}</span>
+      ) : null}
     </div>
   )
 }

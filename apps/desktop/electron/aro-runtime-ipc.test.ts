@@ -70,8 +70,10 @@ describe('registerAroRuntimeIpc', () => {
 
     const res = await handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: 'config.get', params: {} })
     assert.deepEqual(res, { echoed: 'config.get' })
-    assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: ' desktop.rest ', params: {} }),
-      /Desktop API bridge/)
+    assert.throws(
+      () => handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: ' desktop.rest ', params: {} }),
+      /Desktop API bridge/
+    )
     assert.equal(vi.mocked(supervisor.request).mock.calls.length, 1)
 
     assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: '' }))
@@ -148,7 +150,10 @@ describe('registerAroRuntimeIpc', () => {
       remoteActive: profile => profile === 'work'
     })
 
-    assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: 'config.get', profile: 'work' }), /remote backend/)
+    assert.throws(
+      () => handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: 'config.get', profile: 'work' }),
+      /remote backend/
+    )
     handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: 'config.get', profile: 'p2' })
     handlers.get(ARO_RUNTIME_CHANNELS.start)?.({}, 'p2')
     assert.equal(vi.mocked(supervisor.request).mock.calls.length, 1)

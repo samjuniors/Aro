@@ -37,8 +37,7 @@ import { installRendererAnimationPauseState } from './lib/renderer-loop-pause'
 import { installSelectionCopyColorGuard } from './lib/selection-copy-colors'
 import { ThemeProvider } from './themes/context'
 
-const isOutsideElectron =
-  typeof window !== 'undefined' && (!window.hermesDesktop || window.location.port === '3000')
+const isOutsideElectron = typeof window !== 'undefined' && (!window.hermesDesktop || window.location.port === '3000')
 
 if (isOutsideElectron) {
   // Standalone browser mode: safe stub for ambient listeners outside Electron shell
@@ -127,13 +126,11 @@ if (isOutsideElectron) {
   }
 }
 
-
 installClipboardShim()
 // Chromium serializes selection copies (Cmd+C, right-click Copy) with the
 // theme's computed colors inlined; without this guard a dark-theme selection
 // pastes as near-white text into light-background targets.
 installSelectionCopyColorGuard()
-
 
 // The perf probe ships in dev, and in a production build ONLY when explicitly
 // opted in (VITE_PERF_PROBE=1) — this lets the perf harness measure a real,
@@ -197,20 +194,20 @@ if (winParam === 'overlay') {
   // animations stop producing frames when nobody can see them.
   installRendererAnimationPauseState()
 
-    createRoot(document.getElementById('root')!).render(
-      <StrictMode>
-        <RootErrorBoundary>
-          <QueryClientProvider client={queryClient}>
-            <I18nProvider>
-              <ThemeProvider>
-                <HapticsProvider>
-                  {/* ONE tooltip provider for the whole app. Every `Tip` used to
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <RootErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <I18nProvider>
+            <ThemeProvider>
+              <HapticsProvider>
+                {/* ONE tooltip provider for the whole app. Every `Tip` used to
                       carry its own, and with ~107 call sites those subtrees
                       dominated unrelated interactions (52,784 TooltipProvider
                       renders in a single sash drag). Radix's provider holds only
                       refs and stable callbacks, so hoisting is what it's for. */}
-                  <RootTooltipProvider>
-                    {/* useTransitions={false}: react-router v7's HashRouter wraps every
+                <RootTooltipProvider>
+                  {/* useTransitions={false}: react-router v7's HashRouter wraps every
                       route state update in React.startTransition() by default. In
                       React 19's concurrent renderer, transitions are non-urgent — React
                       can yield mid-render and resume later. When the app is under load
@@ -219,15 +216,15 @@ if (winParam === 'overlay') {
                       the route change commit. The session sidebar highlight + main pane
                       both freeze for seconds despite the main thread being free.
                       Disabling transitions makes navigate() commit at default priority. */}
-                    <HashRouter useTransitions={false}>
-                      <App />
-                    </HashRouter>
-                  </RootTooltipProvider>
-                </HapticsProvider>
-              </ThemeProvider>
-            </I18nProvider>
-          </QueryClientProvider>
-        </RootErrorBoundary>
-      </StrictMode>
-    )
+                  <HashRouter useTransitions={false}>
+                    <App />
+                  </HashRouter>
+                </RootTooltipProvider>
+              </HapticsProvider>
+            </ThemeProvider>
+          </I18nProvider>
+        </QueryClientProvider>
+      </RootErrorBoundary>
+    </StrictMode>
+  )
 }

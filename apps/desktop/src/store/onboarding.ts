@@ -385,8 +385,10 @@ async function fetchProviderDefaultModel(
   // `hermes model` does (for Nous it honors the user's free/paid tier from the
   // live Portal, so a free user gets a free model rather than a paid default like opus).
   let recommendedModel = ''
+
   try {
     const recommended = await getRecommendedDefaultModel(String(matched.slug), profile)
+
     if (recommended.model) {
       recommendedModel = recommended.model
     }
@@ -466,8 +468,10 @@ async function completeWithModelConfirm(
     // (e.g., stale custom model name or invalid suffix in prior config), fall back to
     // the provider's authoritative recommended default from the live API.
     const candidates = [defaults.defaultModel]
+
     try {
       const rec = await getRecommendedDefaultModel(defaults.providerSlug, ctx.scope)
+
       if (rec?.model && !candidates.includes(rec.model)) {
         candidates.push(rec.model)
       }
@@ -476,7 +480,10 @@ async function completeWithModelConfirm(
     }
 
     for (const candidate of candidates) {
-      if (!candidate) {continue}
+      if (!candidate) {
+        continue
+      }
+
       try {
         const res = await setMainModelAssignment(
           {
@@ -496,6 +503,7 @@ async function completeWithModelConfirm(
         notifyGatewayTools(res.gateway_tools)
         defaults.defaultModel = candidate
         saved = true
+
         break
       } catch (error) {
         lastError = error

@@ -139,11 +139,7 @@ export function AutoReloadRow({
         action={<RowValue row={row} />}
         below={
           <>
-            {row.caption ? (
-              <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-                {row.caption}
-              </div>
-            ) : null}
+            {row.caption ? <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{row.caption}</div> : null}
             <BillingRefusalInline refusal={refusal} />
             {message && <InlineMessage kind={message.kind}>{b[message.text]}</InlineMessage>}
           </>
@@ -170,12 +166,8 @@ export function AutoReloadRow({
     <div className="@container">
       <div className={cn('grid gap-3 py-3 @lg:items-start', LIST_ROW_COLUMNS)}>
         <div className="min-w-0">
-          <div className="text-aro-sm font-medium text-foreground">
-            {row.title}
-          </div>
-          <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-            {row.description}
-          </div>
+          <div className="text-aro-sm font-medium text-foreground">{row.title}</div>
+          <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">{row.description}</div>
           <div className="mt-3 grid [grid-template-areas:'stack']">
             {/* EDIT layer — always in layout (reserves exact height); hidden until editing. */}
             <div aria-hidden={!editing} className={cn('space-y-2 [grid-area:stack]', !editing && 'invisible')}>
@@ -284,12 +276,7 @@ export function AutoReloadRow({
 // A one-line success/error note under the row — the only consumer of this shape.
 function InlineMessage({ children, kind }: { children: string; kind: 'error' | 'success' }) {
   return (
-    <div
-      className={cn(
-        'mt-2 text-aro-xs',
-        kind === 'error' ? 'text-destructive' : 'text-(--ui-text-tertiary)'
-      )}
-    >
+    <div className={cn('mt-2 text-aro-xs', kind === 'error' ? 'text-destructive' : 'text-(--ui-text-tertiary)')}>
       {children}
     </div>
   )

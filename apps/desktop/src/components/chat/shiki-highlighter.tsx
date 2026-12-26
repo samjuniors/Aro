@@ -193,9 +193,7 @@ export const SyntaxHighlighter: FC<HermesSyntaxHighlighterProps> = ({
     <CodeCard data-streaming={defer ? 'true' : undefined}>
       {/* Code header: quiet language label + the real actions (run in terminal / copy). */}
       <div className="flex h-8 items-center justify-between gap-2 border-b border-aro-line-soft pl-3 pr-1.5">
-        <span className="min-w-0 truncate text-aro-xs text-aro-ink-3">
-          {language || 'code'}
-        </span>
+        <span className="min-w-0 truncate text-aro-xs text-aro-ink-3">{language || 'code'}</span>
         {/* Prototype prose-code head: actions are ALWAYS visible (the
             prototype's 22×20 controls), not hover-revealed. */}
         <div className="flex shrink-0 items-center gap-1">

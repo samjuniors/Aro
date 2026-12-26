@@ -195,26 +195,26 @@ const ARO_FRESH_IDEAS = [
   {
     chooseProject: true,
     icon: IconFolder,
-    label: 'Attach a project',
+    label: 'Attach a project'
   },
   {
     icon: IconPulse,
     label: 'Explain a repository',
     prompt:
-      'Walk through the architecture of this repository — the main pieces, how they connect, and where the tricky parts live.',
+      'Walk through the architecture of this repository — the main pieces, how they connect, and where the tricky parts live.'
   },
   {
     icon: IconList,
     label: 'Plan a refactor',
     prompt:
-      'Plan a refactor of this module so flushes are throttled and the state machine is cleanly separated. Start with a plan, no edits yet.',
+      'Plan a refactor of this module so flushes are throttled and the state machine is cleanly separated. Start with a plan, no edits yet.'
   },
   {
     icon: IconLayout,
     label: 'Build a landing page',
     prompt:
-      'Draft and build a minimal, well-typographed landing page for a developer tool — one hero, three feature cards, no clutter.',
-  },
+      'Draft and build a minimal, well-typographed landing page for a developer tool — one hero, three feature cards, no clutter.'
+  }
 ] as const
 
 export function Intro({ personality, seed }: IntroProps) {
@@ -250,16 +250,24 @@ export function Intro({ personality, seed }: IntroProps) {
       <div className="w-full min-w-0">
         {isAro ? (
           <>
-            {noProjects || autopilot ? <div aria-hidden="true" className="aro-fresh-mark">
-              {charcoal ? (
-                <span className="charcoal-welcome-mark">
-                  <Seal size={56} weight="light" />
-                  <Terminal size={24} />
-                </span>
-              ) : <LogoMark size={44} />}
-            </div> : null}
+            {noProjects || autopilot ? (
+              <div aria-hidden="true" className="aro-fresh-mark">
+                {charcoal ? (
+                  <span className="charcoal-welcome-mark">
+                    <Seal size={56} weight="light" />
+                    <Terminal size={24} />
+                  </span>
+                ) : (
+                  <LogoMark size={44} />
+                )}
+              </div>
+            ) : null}
             <h1 className="m-0 font-display text-3xl font-medium text-balance wrap-anywhere text-aro-ink">
-              {autopilot ? autopilotProject?.name || t.aroAutopilot.leadTitle : noProjects ? t.aroHome.startTitle : t.aroHome.greeting('')}
+              {autopilot
+                ? autopilotProject?.name || t.aroAutopilot.leadTitle
+                : noProjects
+                  ? t.aroHome.startTitle
+                  : t.aroHome.greeting('')}
             </h1>
             {autopilot ? (
               <p className="aro-start-body mx-auto mt-2 max-w-md text-center text-aro-md text-pretty wrap-anywhere text-aro-ink-2">
@@ -274,7 +282,9 @@ export function Intro({ personality, seed }: IntroProps) {
                 <div className="aro-start-cards pointer-events-auto">
                   <button
                     className="aro-start-card"
-                    onClick={() => void pickProjectFolder().then(dir => (dir?.trim() ? startTaskInFolder(dir.trim()) : undefined))}
+                    onClick={() =>
+                      void pickProjectFolder().then(dir => (dir?.trim() ? startTaskInFolder(dir.trim()) : undefined))
+                    }
                     type="button"
                   >
                     <IconFolder size={22} />
@@ -302,53 +312,50 @@ export function Intro({ personality, seed }: IntroProps) {
         className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-2"
         data-slot="fresh-suggestions"
       >
-        {isAro ? (
-          ARO_FRESH_IDEAS.map((idea, index) => {
-            const Icon = idea.icon
+        {isAro
+          ? ARO_FRESH_IDEAS.map((idea, index) => {
+              const Icon = idea.icon
 
-            return (
+              return (
+                <button
+                  className="fresh-suggestion animate-aro-rise"
+                  data-slot="fresh-suggestion-chip"
+                  key={idea.label}
+                  onClick={() => {
+                    if ('chooseProject' in idea && idea.chooseProject) {
+                      openProjectCreate()
+                    } else if ('prompt' in idea && idea.prompt) {
+                      requestComposerInsert(idea.prompt, { mode: 'block', target: 'active' })
+                      requestComposerFocus('active')
+                    }
+                  }}
+                  style={{ animationDelay: `${120 + index * 70}ms` }}
+                  type="button"
+                >
+                  <Icon size={14} />
+                  <span>{idea.label}</span>
+                </button>
+              )
+            })
+          : FRESH_IDEAS.map(idea => (
               <button
-                className="fresh-suggestion animate-aro-rise"
+                className="group inline-flex items-center gap-1.5 rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-quaternary) px-3 py-1.5 text-xs font-medium text-(--ui-text-secondary) transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:border-(--ui-stroke-secondary) hover:bg-(--chrome-action-hover) hover:text-(--ui-text-primary)"
                 data-slot="fresh-suggestion-chip"
                 key={idea.label}
                 onClick={() => {
-                  if ('chooseProject' in idea && idea.chooseProject) {
-                    openProjectCreate()
-                  } else if ('prompt' in idea && idea.prompt) {
-                    requestComposerInsert(idea.prompt, { mode: 'block', target: 'active' })
-                    requestComposerFocus('active')
-                  }
+                  requestComposerInsert(idea.prompt, { mode: 'block', target: 'active' })
+                  requestComposerFocus('active')
                 }}
-                style={{ animationDelay: `${120 + index * 70}ms` }}
                 type="button"
               >
-                <Icon size={14} />
+                <Codicon
+                  className="size-3 text-(--ui-text-tertiary) transition-colors group-hover:text-(--ui-text-primary)"
+                  name={idea.icon}
+                />
                 <span>{idea.label}</span>
               </button>
-            )
-          })
-        ) : (
-          FRESH_IDEAS.map(idea => (
-            <button
-              className="group inline-flex items-center gap-1.5 rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-quaternary) px-3 py-1.5 text-xs font-medium text-(--ui-text-secondary) transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:border-(--ui-stroke-secondary) hover:bg-(--chrome-action-hover) hover:text-(--ui-text-primary)"
-              data-slot="fresh-suggestion-chip"
-              key={idea.label}
-              onClick={() => {
-                requestComposerInsert(idea.prompt, { mode: 'block', target: 'active' })
-                requestComposerFocus('active')
-              }}
-              type="button"
-            >
-              <Codicon
-                className="size-3 text-(--ui-text-tertiary) transition-colors group-hover:text-(--ui-text-primary)"
-                name={idea.icon}
-              />
-              <span>{idea.label}</span>
-            </button>
-          ))
-        )}
+            ))}
       </div>
     </div>
   )
 }
-

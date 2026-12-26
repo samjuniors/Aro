@@ -33,7 +33,10 @@ const INSTRUCTIONS =
 /** First line, no wrapping quotes or bullets, at most 90 characters; '' for NONE. */
 export function cleanSuggestion(raw: string): string {
   const line = (raw.split('\n').find(l => l.trim()) ?? '').trim()
-  const text = line.replace(/^[-*•\d.)\s]+/, '').replace(/^["'“”‘’`]+|["'“”‘’`]+$/g, '').trim()
+  const text = line
+    .replace(/^[-*•\d.)\s]+/, '')
+    .replace(/^["'“”‘’`]+|["'“”‘’`]+$/g, '')
+    .trim()
 
   if (!text || /^none\.?$/i.test(text) || text.length > 90) {
     return ''

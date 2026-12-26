@@ -39,9 +39,7 @@ export function Field({
 }
 
 export function FieldHint({ children, error }: { children: ReactNode; error?: boolean }) {
-  return (
-    <p className={cn('text-aro-xs leading-4', error ? 'text-destructive' : 'text-muted-foreground')}>{children}</p>
-  )
+  return <p className={cn('text-aro-xs leading-4', error ? 'text-destructive' : 'text-muted-foreground')}>{children}</p>
 }
 
 export function FieldMessage({
@@ -69,4 +67,3 @@ export function FieldMessage({
     </p>
   )
 }
-

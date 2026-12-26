@@ -30,6 +30,7 @@ describe('AroAppearanceSettings', () => {
     for (const retired of ['OLYQA Standard', 'Claude Code Desktop', 'Editorial Reference', 'Cursor 2.x Lineage']) {
       expect(screen.queryByText(retired)).toBeNull()
     }
+
     expect(screen.queryByRole('button', { name: 'Codex Desktop' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Obsidian' })).toBeNull()
 

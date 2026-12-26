@@ -21,12 +21,7 @@ export interface AroStartupMarkProps extends React.SVGProps<SVGSVGElement> {
  * Signal Green in light mode (docs/brand/BRAND.md). An optional restrained light sweep
  * is masked to the bands and honours prefers-reduced-motion.
  */
-export function AroStartupMark({
-  animated = true,
-  className,
-  size = 52,
-  ...props
-}: AroStartupMarkProps) {
+export function AroStartupMark({ animated = true, className, size = 52, ...props }: AroStartupMarkProps) {
   const rawId = useId()
   // Clean alphanumeric string for valid SVG id references
   const id = rawId.replace(/[^a-zA-Z0-9-_]/g, '')
@@ -51,20 +46,19 @@ export function AroStartupMark({
     >
       <defs>
         {/* Specular light sweep gradient with soft falloff */}
-        <linearGradient
-          gradientTransform="rotate(22 0.5 0.5)"
-          id={shimmerId}
-          x1="0%"
-          x2="100%"
-          y1="0%"
-          y2="0%"
-        >
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" /> {/* design-allow: specular highlight light sweep stops */}
-          <stop offset="38%" stopColor="#FFFFFF" stopOpacity="0" /> {/* design-allow: specular highlight light sweep stops */}
-          <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0.45" /> {/* design-allow: specular highlight light sweep stops */}
-          <stop offset="52%" stopColor="#FFFFFF" stopOpacity="0.55" /> {/* design-allow: specular highlight light sweep stops */}
-          <stop offset="62%" stopColor="#FFFFFF" stopOpacity="0" /> {/* design-allow: specular highlight light sweep stops */}
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" /> {/* design-allow: specular highlight light sweep stops */}
+        <linearGradient gradientTransform="rotate(22 0.5 0.5)" id={shimmerId} x1="0%" x2="100%" y1="0%" y2="0%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />{' '}
+          {/* design-allow: specular highlight light sweep stops */}
+          <stop offset="38%" stopColor="#FFFFFF" stopOpacity="0" />{' '}
+          {/* design-allow: specular highlight light sweep stops */}
+          <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0.45" />{' '}
+          {/* design-allow: specular highlight light sweep stops */}
+          <stop offset="52%" stopColor="#FFFFFF" stopOpacity="0.55" />{' '}
+          {/* design-allow: specular highlight light sweep stops */}
+          <stop offset="62%" stopColor="#FFFFFF" stopOpacity="0" />{' '}
+          {/* design-allow: specular highlight light sweep stops */}
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />{' '}
+          {/* design-allow: specular highlight light sweep stops */}
         </linearGradient>
 
         {/* Silhouette mask limiting the sweep to the mark's bands */}
@@ -78,14 +72,7 @@ export function AroStartupMark({
 
       {shouldAnimate && (
         <g mask={`url(#${maskId})`}>
-          <rect
-            className="aro-startup-mark-shimmer"
-            fill={`url(#${shimmerId})`}
-            height="100"
-            width="100"
-            x="0"
-            y="0"
-          />
+          <rect className="aro-startup-mark-shimmer" fill={`url(#${shimmerId})`} height="100" width="100" x="0" y="0" />
         </g>
       )}
     </svg>

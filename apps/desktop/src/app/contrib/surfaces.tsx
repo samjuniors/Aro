@@ -103,7 +103,11 @@ export const StatusbarSurface = memo(function StatusbarSurface({
   const guideOpening = useStore($guideOpening)
   const freshDraftReady = useStore($freshDraftReady)
   const gatewayScope = `${activeConnectionId ?? ''}\0${activeGatewayProfile}`
-  const { inferenceStatus, statusSnapshot } = useStatusSnapshot(effectiveGatewayState, actions.requestGateway, gatewayScope)
+  const { inferenceStatus, statusSnapshot } = useStatusSnapshot(
+    effectiveGatewayState,
+    actions.requestGateway,
+    gatewayScope
+  )
   const extraLeftItems = useStatusbarContributions('left')
   const extraRightItems = useStatusbarContributions('right')
 

@@ -26,9 +26,7 @@ describe('FleetSection', () => {
     render(<FleetSection />)
 
     expect(screen.getByText('No subagents running')).toBeDefined()
-    expect(
-      screen.getByText(/When the agent delegates work to subagents or background workers/i)
-    ).toBeDefined()
+    expect(screen.getByText(/When the agent delegates work to subagents or background workers/i)).toBeDefined()
   })
 
   it('renders active and completed subagents with stats and filtering', () => {

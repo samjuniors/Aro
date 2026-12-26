@@ -217,7 +217,12 @@ describe('limit reset (#98852)', () => {
 })
 
 describe('OLYQA Cloud sign-in rejection (aro_cloud_sign_in)', () => {
-  const surface = parseErrorSurface({ code: 'aro_cloud_sign_in', layer: 'auth', provider: 'aro-cloud', retryable: false })
+  const surface = parseErrorSurface({
+    code: 'aro_cloud_sign_in',
+    layer: 'auth',
+    provider: 'aro-cloud',
+    retryable: false
+  })
 
   it('says to sign in to OLYQA Cloud, not to replace an API key', () => {
     const text = errorCardText(en.assistant.thread, surface)

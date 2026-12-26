@@ -9,6 +9,7 @@ describe('OLYQA Settings conditional config writes', () => {
       checkpoints: { enabled: false },
       providers: { private: { api_key: 'not-in-a-dirty-field' } }
     }
+
     const patch = { approvals: { mode: 'smart' }, checkpoints: { enabled: true } }
 
     expect(expectedConfigFields(oldConfig, patch)).toEqual([
@@ -23,6 +24,7 @@ describe('OLYQA Settings conditional config writes', () => {
       { integration: { 'one.two': null } },
       { integration: { 'one.two': 'new', 'other.test': true } }
     )
+
     expect(expectations).toEqual([
       { path: ['integration', 'one.two'], present: true, value: null },
       { path: ['integration', 'other.test'], present: false }
@@ -30,8 +32,9 @@ describe('OLYQA Settings conditional config writes', () => {
   })
 
   it('compares a whole non-object branch when replacing its shape', () => {
-    expect(expectedConfigFields({ model: 'old' }, { model: { default: 'new' } }))
-      .toEqual([{ path: ['model'], present: true, value: 'old' }])
+    expect(expectedConfigFields({ model: 'old' }, { model: { default: 'new' } })).toEqual([
+      { path: ['model'], present: true, value: 'old' }
+    ])
   })
 
   it('preserves newer unrelated cache siblings after a partial save', () => {

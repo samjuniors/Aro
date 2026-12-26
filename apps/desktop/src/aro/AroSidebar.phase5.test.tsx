@@ -200,9 +200,7 @@ describe('Phase 5: Keyboard Navigation & Selection', () => {
 
 describe('Phase 5: Context Menu Actions & Right Click', () => {
   it('supports right-click on session row to reveal context menu actions including Copy title', async () => {
-    const mockSessions: SessionInfo[] = [
-      makeSession({ id: 'row-1', title: 'Alpha Chat' })
-    ]
+    const mockSessions: SessionInfo[] = [makeSession({ id: 'row-1', title: 'Alpha Chat' })]
 
     $sessions.set(mockSessions)
 

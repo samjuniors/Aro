@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* eslint-disable no-restricted-globals */
+
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -40,9 +40,7 @@ describe('OLYQA Developer Settings', () => {
     render(<AroDeveloperSettings />)
     fireEvent.click(screen.getByText('OLYQA tools and diagnostics'))
 
-    for (const [label, route] of [
-      ['OLYQA Doctor', ARO_DOCTOR_ROUTE]
-    ] as const) {
+    for (const [label, route] of [['OLYQA Doctor', ARO_DOCTOR_ROUTE]] as const) {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(label) }))
       expect(navigate).toHaveBeenLastCalledWith(route)
     }

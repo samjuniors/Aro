@@ -390,9 +390,7 @@ function ModelResults({
                       <span className="text-aro-xs tabular-nums text-muted-foreground">{loadProgress.percent}%</span>
                     </span>
                   )}
-                  {locked && (
-                    <span className="shrink-0 text-aro-xs opacity-80">{copy.pro}</span>
-                  )}
+                  {locked && <span className="shrink-0 text-aro-xs opacity-80">{copy.pro}</span>}
                   <ModelPrice isCurrent={isCurrent} price={price} />
                 </CommandItem>
               )
@@ -591,9 +589,7 @@ function ProviderHeading({ provider }: { provider: ModelOptionProvider }) {
         {copy.freeTier}
       </span>
     ) : provider.free_tier === false ? (
-      <span className="rounded-control bg-primary/15 px-1 py-0.5 text-aro-xs font-medium text-primary">
-        {copy.pro}
-      </span>
+      <span className="rounded-control bg-primary/15 px-1 py-0.5 text-aro-xs font-medium text-primary">{copy.pro}</span>
     ) : null
 
   return (

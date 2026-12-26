@@ -224,17 +224,13 @@ export function ListRow({
             {wide && action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
           </div>
           {description && (
-            <div className="mt-0.5 max-w-prose text-aro-sm wrap-anywhere text-(--ui-text-tertiary)">
-              {description}
-            </div>
+            <div className="mt-0.5 max-w-prose text-aro-sm wrap-anywhere text-(--ui-text-tertiary)">{description}</div>
           )}
           {hint && <div className="mt-1 block text-aro-xs text-muted-foreground">{hint}</div>}
           {below}
         </div>
         {!wide && action && (
-          <div className="flex min-w-0 flex-wrap items-center gap-2 @lg:justify-self-end @lg:justify-end">
-            {action}
-          </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-2 @lg:justify-self-end @lg:justify-end">{action}</div>
         )}
       </div>
     </div>

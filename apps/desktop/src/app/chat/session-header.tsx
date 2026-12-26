@@ -3,11 +3,7 @@ import { useMemo, useState } from 'react'
 
 import { $workspaceOpenTabs, openWorkspaceTab } from '@/app/right-sidebar/store'
 import { $titlebarActionsSlot, $titlebarTitleSlot, TitlebarSlot } from '@/app/shell/titlebar-slots'
-import {
-  IconBranch,
-  IconMore,
-  IconPanelRight
-} from '@/aro/Icons'
+import { IconBranch, IconMore, IconPanelRight } from '@/aro/Icons'
 import { $paneVisible } from '@/components/pane-shell/tree/store'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
@@ -87,7 +83,6 @@ export function SessionHeader({
 
   const sessionId = selectedSessionId || activeSessionId
 
-
   const activeStoredSession =
     ((selectedSessionId || activeSessionId) &&
       sessions.find(session => sessionMatchesStoredId(session, selectedSessionId || activeSessionId || ''))) ||
@@ -100,7 +95,6 @@ export function SessionHeader({
     [selectedSessionId, activeSessionId].filter(Boolean).every(id => id!.startsWith('draft_')) &&
     messagesEmpty &&
     !busy
-
 
   const title = activeStoredSession ? sessionTitle(activeStoredSession) : NEW_SESSION_TITLE
   const showSessionSwitcher = Boolean(activeStoredSession && !activeStoredSession.id.startsWith('draft_'))
@@ -166,45 +160,53 @@ export function SessionHeader({
       )}
       {!isEmptyDraft && (
         <TitlebarSlot slot={$titlebarTitleSlot}>
-        <div className="flex min-w-0 items-center gap-1.5" data-aro-chat-title="">
-          {showProfileTag && <ProfileTag className="mr-1 shrink-0" profile={activeStoredSession?.profile} />}
+          <div className="flex min-w-0 items-center gap-1.5" data-aro-chat-title="">
+            {showProfileTag && <ProfileTag className="mr-1 shrink-0" profile={activeStoredSession?.profile} />}
 
-          {/* Codex-style title: the task, then its project. Switching tasks lives in the sidebar. */}
-          {showSessionSwitcher && (
-            <div className="aro-session-title flex max-w-[460px] min-w-0 items-center gap-2 px-1.5 py-1">
-              <span className="min-w-0 truncate text-aro-md font-medium text-aro-ink" title={title}>{title}</span>
-              {busy && <span aria-label={t.aroShell.working} className="aro-session-working" role="status"><Codicon className="aro-summary-spin" name="loading" /></span>}
-              {cwd && <span className="shrink-0 truncate text-aro-md text-aro-ink-3">{resolveProjectDisplayName(cwd)}</span>}
-            </div>
-          )}
+            {/* Codex-style title: the task, then its project. Switching tasks lives in the sidebar. */}
+            {showSessionSwitcher && (
+              <div className="aro-session-title flex max-w-[460px] min-w-0 items-center gap-2 px-1.5 py-1">
+                <span className="min-w-0 truncate text-aro-md font-medium text-aro-ink" title={title}>
+                  {title}
+                </span>
+                {busy && (
+                  <span aria-label={t.aroShell.working} className="aro-session-working" role="status">
+                    <Codicon className="aro-summary-spin" name="loading" />
+                  </span>
+                )}
+                {cwd && (
+                  <span className="shrink-0 truncate text-aro-md text-aro-ink-3">{resolveProjectDisplayName(cwd)}</span>
+                )}
+              </div>
+            )}
 
-          <SessionActionsMenu
-            align="start"
-            onDelete={selectedSessionId ? onDeleteSelectedSession : undefined}
-            onPin={selectedSessionId ? onToggleSelectedPin : undefined}
-            pinned={selectedIsPinned}
-            profile={activeStoredSession?.profile}
-            sessionId={selectedSessionId || activeSessionId || ''}
-            sideOffset={8}
-            title={title}
-          >
-            <button
-              aria-label={t.aroShell.sessionActions}
-              className="flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
-              data-slot="chat-actions-trigger"
-              type="button"
+            <SessionActionsMenu
+              align="start"
+              onDelete={selectedSessionId ? onDeleteSelectedSession : undefined}
+              onPin={selectedSessionId ? onToggleSelectedPin : undefined}
+              pinned={selectedIsPinned}
+              profile={activeStoredSession?.profile}
+              sessionId={selectedSessionId || activeSessionId || ''}
+              sideOffset={8}
+              title={title}
             >
-              <IconMore size={13} />
-            </button>
-          </SessionActionsMenu>
+              <button
+                aria-label={t.aroShell.sessionActions}
+                className="flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+                data-slot="chat-actions-trigger"
+                type="button"
+              >
+                <IconMore size={13} />
+              </button>
+            </SessionActionsMenu>
 
-          {branch && (
-            <span className="aro-session-branch hidden items-center gap-1 text-aro-xs text-aro-ink-4 lg:flex">
-              <IconBranch size={10} />
-              <span className="truncate max-w-[120px]">{branch}</span>
-            </span>
-          )}
-        </div>
+            {branch && (
+              <span className="aro-session-branch hidden items-center gap-1 text-aro-xs text-aro-ink-4 lg:flex">
+                <IconBranch size={10} />
+                <span className="truncate max-w-[120px]">{branch}</span>
+              </span>
+            )}
+          </div>
         </TitlebarSlot>
       )}
 
@@ -213,9 +215,17 @@ export function SessionHeader({
           <PinnedSummary
             added={repoStatus?.added ?? 0}
             busy={Boolean(busy)}
-            completed={((activeSessionId && subagents[activeSessionId]) || (sessionId && subagents[sessionId]) || []).filter(agent => agent.status === 'completed').length}
+            completed={
+              ((activeSessionId && subagents[activeSessionId]) || (sessionId && subagents[sessionId]) || []).filter(
+                agent => agent.status === 'completed'
+              ).length
+            }
             removed={repoStatus?.removed ?? 0}
-            running={((activeSessionId && subagents[activeSessionId]) || (sessionId && subagents[sessionId]) || []).filter(agent => agent.status === 'running' || agent.status === 'queued').length}
+            running={
+              ((activeSessionId && subagents[activeSessionId]) || (sessionId && subagents[sessionId]) || []).filter(
+                agent => agent.status === 'running' || agent.status === 'queued'
+              ).length
+            }
             sessionKey={activeStoredSession?.id || sessionId || 'draft'}
             title={resolveProjectDisplayName(cwd, title)}
           />
@@ -224,20 +234,20 @@ export function SessionHeader({
         {/* A fresh draft has no summary, so this is its one way into the side panel and back out. */}
         {isEmptyDraft && (
           <TitlebarSlot slot={$titlebarActionsSlot}>
-          <Tip label={<TipKeybindLabel actionId="view.toggleRightSidebar" text={t.zones.newTab} />} side="bottom">
-            <button
-              aria-label={`${t.zones.newTab} · ${t.aroSummary.togglePanel}`}
-              aria-pressed={fileBrowserOpen}
-              className="aro-header-icon pointer-events-auto"
-              data-aro-new-tab-menu=""
-              data-aro-panel-toggle=""
-              data-tour="right-pane-toggle"
-              onClick={fileBrowserOpen ? () => toggleRightSide() : openWorkspaceNewTab}
-              type="button"
-            >
-              <IconPanelRight size={16} />
-            </button>
-          </Tip>
+            <Tip label={<TipKeybindLabel actionId="view.toggleRightSidebar" text={t.zones.newTab} />} side="bottom">
+              <button
+                aria-label={`${t.zones.newTab} · ${t.aroSummary.togglePanel}`}
+                aria-pressed={fileBrowserOpen}
+                className="aro-header-icon pointer-events-auto"
+                data-aro-new-tab-menu=""
+                data-aro-panel-toggle=""
+                data-tour="right-pane-toggle"
+                onClick={fileBrowserOpen ? () => toggleRightSide() : openWorkspaceNewTab}
+                type="button"
+              >
+                <IconPanelRight size={16} />
+              </button>
+            </Tip>
           </TitlebarSlot>
         )}
       </div>

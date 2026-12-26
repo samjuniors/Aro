@@ -1,12 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useMemo, useState } from 'react'
 
-import {
-  IconCheck,
-  IconChevronDown,
-  IconTerminal,
-  IconWarning
-} from '@/aro/Icons'
+import { IconCheck, IconChevronDown, IconTerminal, IconWarning } from '@/aro/Icons'
 import { Badge, Panel } from '@/aro/ui'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useI18n } from '@/i18n'
@@ -40,10 +35,7 @@ export function FleetSection() {
     [subagents]
   )
 
-  const completedCount = useMemo(
-    () => subagents.filter(s => s.status === 'completed').length,
-    [subagents]
-  )
+  const completedCount = useMemo(() => subagents.filter(s => s.status === 'completed').length, [subagents])
 
   const failedCount = useMemo(
     () => subagents.filter(s => s.status === 'failed' || s.status === 'interrupted').length,
@@ -99,9 +91,7 @@ export function FleetSection() {
           <button
             className={cn(
               'rounded-control px-2 py-0.5 text-aro-xs tabular-nums font-medium transition-colors',
-              filter === 'all'
-                ? 'bg-aro-hover text-aro-ink'
-                : 'text-aro-ink-3 hover:text-aro-ink hover:bg-aro-hover/50'
+              filter === 'all' ? 'bg-aro-hover text-aro-ink' : 'text-aro-ink-3 hover:text-aro-ink hover:bg-aro-hover/50'
             )}
             onClick={() => setFilter('all')}
             type="button"
@@ -133,9 +123,7 @@ export function FleetSection() {
             Done ({completedCount})
           </button>
           {failedCount > 0 && (
-            <span className="ml-auto text-aro-xs tabular-nums text-aro-rose">
-              {failedCount} failed
-            </span>
+            <span className="ml-auto text-aro-xs tabular-nums text-aro-rose">{failedCount} failed</span>
           )}
         </div>
       </Panel>
@@ -209,9 +197,7 @@ export function FleetSection() {
                       </span>
                     )}
                     {agent.durationSeconds !== undefined && agent.durationSeconds > 0 && (
-                      <span className="text-aro-xs tabular-nums text-aro-ink-4">
-                        {agent.durationSeconds}s
-                      </span>
+                      <span className="text-aro-xs tabular-nums text-aro-ink-4">{agent.durationSeconds}s</span>
                     )}
                   </div>
                 </div>
@@ -222,12 +208,8 @@ export function FleetSection() {
                 <div className="border-t border-aro-line-soft/50 bg-aro-sunken/40 px-3 py-2.5 text-aro-sm space-y-2">
                   {agent.summary && (
                     <div>
-                      <div className="text-aro-xs font-medium text-aro-ink-4 mb-0.5">
-                        Summary
-                      </div>
-                      <p className="text-aro-ink-2 leading-relaxed text-aro-sm">
-                        {agent.summary}
-                      </p>
+                      <div className="text-aro-xs font-medium text-aro-ink-4 mb-0.5">Summary</div>
+                      <p className="text-aro-ink-2 leading-relaxed text-aro-sm">{agent.summary}</p>
                     </div>
                   )}
 
@@ -248,16 +230,11 @@ export function FleetSection() {
 
                   {agent.stream && agent.stream.length > 0 && (
                     <div>
-                      <div className="text-aro-xs font-medium text-aro-ink-4 mb-1">
-                        Recent Activity Stream
-                      </div>
+                      <div className="text-aro-xs font-medium text-aro-ink-4 mb-1">Recent Activity Stream</div>
                       <div className="max-h-36 overflow-y-auto space-y-1 rounded-control bg-aro-sunken p-2 font-aro-mono text-aro-xs">
                         {agent.stream.slice(-6).map((item, idx) => (
                           <div
-                            className={cn(
-                              'leading-snug truncate',
-                              item.isError ? 'text-aro-rose' : 'text-aro-ink-3'
-                            )}
+                            className={cn('leading-snug truncate', item.isError ? 'text-aro-rose' : 'text-aro-ink-3')}
                             key={idx}
                           >
                             <span className="text-aro-ink-4 mr-1">[{item.kind}]</span>

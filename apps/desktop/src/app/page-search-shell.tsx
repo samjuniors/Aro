@@ -97,10 +97,13 @@ export function PageSearchShell({
         draggable titlebar strip that is `calc()`'d around the icon clusters
         (see app-shell.tsx), so window dragging still works here.
       */}
-      <header className={cn('page-shell-header shrink-0', (heading || hasTabs || !searchHidden) && 'pt-[calc(var(--titlebar-height)+0.5rem)]')}>
-        {heading && (
-          <h1 className="px-3 pb-3 text-aro-xl font-semibold wrap-anywhere text-foreground">{heading}</h1>
+      <header
+        className={cn(
+          'page-shell-header shrink-0',
+          (heading || hasTabs || !searchHidden) && 'pt-[calc(var(--titlebar-height)+0.5rem)]'
         )}
+      >
+        {heading && <h1 className="px-3 pb-3 text-aro-xl font-semibold wrap-anywhere text-foreground">{heading}</h1>}
         {(hasTabs || !searchHidden) && (
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3 pb-2">
             <div className="flex min-w-0 items-center justify-start">

@@ -41,6 +41,7 @@ function readStore(io: AroAccountStoreIo): Record<string, any> {
   try {
     const raw = io.readStoreText()
     const parsed = JSON.parse(raw)
+
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
   } catch {
     return {}
@@ -51,26 +52,32 @@ function readStore(io: AroAccountStoreIo): Record<string, any> {
  * Loads and decrypts the account session for a profile.
  * Returns null if no session exists or decryption fails.
  */
-export function loadAroAccountSession(
-  io: AroAccountStoreIo,
-  profileKey = 'default'
-): AroAccountSession | null {
+export function loadAroAccountSession(io: AroAccountStoreIo, profileKey = 'default'): AroAccountSession | null {
   const store = readStore(io)
   const entry = store[profileKey]
+
   // OLYQA account credentials must never be read from legacy plaintext envelopes.
-  if (!entry || entry.encoding !== 'safeStorage' || typeof entry.value !== 'string') {return null}
+  if (!entry || entry.encoding !== 'safeStorage' || typeof entry.value !== 'string') {
+    return null
+  }
 
   try {
     const decrypted = io.decrypt(entry)
-    if (!decrypted) {return null}
+
+    if (!decrypted) {
+      return null
+    }
 
     const session: AroAccountSession = JSON.parse(decrypted)
+
     if (!session || typeof session !== 'object' || !session.uid || !session.idToken) {
       return null
     }
+
     return session
   } catch (err: any) {
     io.rememberLog?.(`[aro-account-store] Failed to decrypt session for profile ${profileKey}: ${err?.message || err}`)
+
     return null
   }
 }
@@ -91,11 +98,13 @@ export function persistAroAccountSession(
       delete store[profileKey]
       io.writeStoreText(JSON.stringify(store, null, 2))
     }
+
     return
   }
 
   const plaintext = JSON.stringify(session)
   const encrypted = io.encrypt(plaintext)
+
   if (!encrypted || encrypted.encoding !== 'safeStorage' || typeof encrypted.value !== 'string' || !encrypted.value) {
     throw new Error('OS secure storage encryption unavailable; refusing to persist credentials in plaintext')
   }
@@ -113,11 +122,18 @@ export function listStoredAroAccounts(io: AroAccountStoreIo): SanitizedAroAccoun
   const results: SanitizedAroAccount[] = []
 
   for (const [profileKey, secret] of Object.entries(store)) {
-    if (secret?.encoding !== 'safeStorage' || typeof secret.value !== 'string') {continue}
+    if (secret?.encoding !== 'safeStorage' || typeof secret.value !== 'string') {
+      continue
+    }
+
     try {
       const decrypted = io.decrypt(secret)
-      if (!decrypted) {continue}
+
+      if (!decrypted) {
+        continue
+      }
       const session: AroAccountSession = JSON.parse(decrypted)
+
       if (session?.uid) {
         results.push({
           uid: session.uid,

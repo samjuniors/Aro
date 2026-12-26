@@ -79,7 +79,8 @@ export function prLinks(detail: ThreadDetail): string[] {
   return [...new Set(texts.flatMap(text => (text ?? '').match(PR_URL) ?? []))]
 }
 
-export type ActivityKind = 'comment' | 'started' | 'note' | 'blocked' | 'unblocked' | 'review' | 'done' | 'stopped' | 'failed'
+export type ActivityKind =
+  'comment' | 'started' | 'note' | 'blocked' | 'unblocked' | 'review' | 'done' | 'stopped' | 'failed'
 
 export interface ActivityItem {
   key: string

@@ -64,6 +64,9 @@ describe('css !important ratchet', () => {
       return
     }
 
-    expect(shrank, `Counts dropped. Lower the baseline: UPDATE_RATCHET=1 npx vitest run css-important\n${shrank.join('\n')}`).toEqual([])
+    expect(
+      shrank,
+      `Counts dropped. Lower the baseline: UPDATE_RATCHET=1 npx vitest run css-important\n${shrank.join('\n')}`
+    ).toEqual([])
   })
 })

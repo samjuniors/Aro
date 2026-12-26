@@ -83,11 +83,10 @@ export function buildConfigSearchEntries(
 
   return sections.flatMap(section => {
     const context = copy.sections[section.id] ?? section.label
+
     // The command palette and rendered Settings now share one capability-aware
     // descriptor pipeline, so results never point to a dormant provider field.
-    const visibleFields = visibleAroConfigSettings(
-      aroConfigSettingDescriptors({ section: section.id, schema, config })
-    )
+    const visibleFields = visibleAroConfigSettings(aroConfigSettingDescriptors({ section: section.id, schema, config }))
 
     return visibleFields.map(({ key, schema: field }) => ({
       context,

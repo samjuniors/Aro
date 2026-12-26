@@ -696,7 +696,11 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
           ) : null}
           {labeled(
             b.editor.title,
-            <Input onChange={event => setTitle(event.target.value)} placeholder={b.bot.titlePlaceholder} value={title} />
+            <Input
+              onChange={event => setTitle(event.target.value)}
+              placeholder={b.bot.titlePlaceholder}
+              value={title}
+            />
           )}
           {labeled(
             b.editor.description,
@@ -922,9 +926,7 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
                       onToggle={(name, enabled) => toggleCap('toolsets', name, enabled)}
                     />
                   </div>
-                  <div className="text-aro-xs leading-4 text-(--ui-text-quaternary)">
-                    {b.editor.defaultToolsHint}
-                  </div>
+                  <div className="text-aro-xs leading-4 text-(--ui-text-quaternary)">{b.editor.defaultToolsHint}</div>
                 </div>
               ) : caps.mcp.length === 0 ? (
                 <div className="px-2 py-3 text-center text-xs text-(--ui-text-tertiary)">{b.tools.noMcpServers}</div>

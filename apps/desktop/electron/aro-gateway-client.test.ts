@@ -17,6 +17,7 @@ describe('aro-gateway-client', () => {
     const pinned = 'https://aro-cloud-gateway.example.workers.dev'
     expect(assertTrustedAroGatewayOrigin(pinned, pinned)).toBe(pinned)
     expect(assertTrustedAroGatewayOrigin(pinned + '/', pinned)).toBe(pinned)
+
     for (const untrusted of [
       'https://attacker.example',
       'http://aro-cloud-gateway.example.workers.dev',
@@ -28,12 +29,14 @@ describe('aro-gateway-client', () => {
     ]) {
       expect(() => assertTrustedAroGatewayOrigin(untrusted, pinned)).toThrow()
     }
+
     expect(() => assertTrustedAroGatewayOrigin(pinned, undefined)).toThrow(/not configured/i)
   })
 
   it('checks gateway readiness', async () => {
     const fakeFetcher: any = async (url: string) => {
       expect(url).toBe('https://gateway.aro.dev/ready')
+
       return {
         ok: true,
         json: async () => ({ service: 'aro-cloud-gateway', status: 'ready', ai: true })
@@ -48,9 +51,11 @@ describe('aro-gateway-client', () => {
 
   it('fetches /v1/me with bearer token', async () => {
     let capturedAuth = ''
+
     const fakeFetcher: any = async (url: string, opts: any) => {
       expect(url).toBe('https://gateway.aro.dev/v1/me')
       capturedAuth = opts.headers.Authorization
+
       return {
         ok: true,
         json: async () => ({ subject: 'uid_123', mode: 'bring_your_own_key', managed_billing: false })
@@ -82,9 +87,11 @@ describe('aro-gateway-client', () => {
 
   it('forwards BYOK AI request with proper headers', async () => {
     let capturedHeaders: any = null
+
     const fakeFetcher: any = async (url: string, opts: any) => {
       expect(url).toBe('https://gateway.aro.dev/v1/ai/openai/chat/completions')
       capturedHeaders = opts.headers
+
       return {
         ok: true,
         status: 200,
@@ -109,13 +116,7 @@ describe('aro-gateway-client', () => {
 
   it('rejects unauthorized AI routes', async () => {
     await expect(
-      callGatewayAi(
-        'https://gateway.aro.dev',
-        'token',
-        'key',
-        '/v1/ai/unknown/route',
-        { model: 'm' }
-      )
+      callGatewayAi('https://gateway.aro.dev', 'token', 'key', '/v1/ai/unknown/route', { model: 'm' })
     ).rejects.toThrow(/not an authorized AI route/i)
   })
 })

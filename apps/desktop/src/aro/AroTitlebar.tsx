@@ -224,11 +224,7 @@ export function AroTitlebar() {
       ? currentProfileName
       : ''
 
-  const botDisplayName =
-    workspaceOwnerLabels.default ||
-    botScope?.workspaceTabTitle ||
-    profileDisplayName ||
-    'OLYQA'
+  const botDisplayName = workspaceOwnerLabels.default || botScope?.workspaceTabTitle || profileDisplayName || 'OLYQA'
 
   const botName = botDisplayName
   const botInitials = getInitials(profileDisplayName || botName || 'OLYQA')
@@ -305,15 +301,18 @@ export function AroTitlebar() {
       <div className="flex items-center gap-2 shrink-0" data-no-drag>
         {!leftSideOpen && (
           <Tip label={t.aroTitlebar.showSidebarTip} side="bottom">
-            <IconButton icon={IconPanelLeft} label={t.aroTitlebar.showSidebar} onClick={() => toggleLeftSide()} size={28} />
+            <IconButton
+              icon={IconPanelLeft}
+              label={t.aroTitlebar.showSidebar}
+              onClick={() => toggleLeftSide()}
+              size={28}
+            />
           </Tip>
         )}
 
         <div className="flex items-center gap-1.5 px-1 select-none">
           <LogoMark size={18} />
-          <span className="font-semibold text-aro-xs text-aro-ink">
-            OLYQA
-          </span>
+          <span className="font-semibold text-aro-xs text-aro-ink">OLYQA</span>
         </div>
         <WorkspaceModeMenu variant="titlebar" />
       </div>
@@ -350,7 +349,12 @@ export function AroTitlebar() {
       <div className="flex items-center gap-1.5 shrink-0" data-no-drag>
         {/* Search icon button */}
         <Tip label={t.aroTitlebar.searchTip} side="bottom">
-          <IconButton icon={IconSearch} label={t.aroTitlebar.search} onClick={event => openCommandPalette(event.currentTarget)} size={28} />
+          <IconButton
+            icon={IconSearch}
+            label={t.aroTitlebar.search}
+            onClick={event => openCommandPalette(event.currentTarget)}
+            size={28}
+          />
         </Tip>
 
         {/* Ambient Token / Cost HUD & Quota Guard (Slice 13.S2) */}
@@ -408,9 +412,7 @@ export function AroTitlebar() {
             {/* Profile / Bot Roster */}
             {profiles.length > 0 && (
               <>
-                <div className="px-2 pt-2 pb-1 text-aro-xs font-medium text-aro-ink-4">
-                  Switch Bot Profile
-                </div>
+                <div className="px-2 pt-2 pb-1 text-aro-xs font-medium text-aro-ink-4">Switch Bot Profile</div>
                 <div className="max-h-48 overflow-y-auto space-y-0.5">
                   {profiles.map(p => {
                     const isSelected = p.name === currentProfileName
@@ -467,9 +469,7 @@ export function AroTitlebar() {
             side="bottom"
             sideOffset={6}
           >
-            <div className="px-2 pt-1 pb-1 text-aro-xs font-medium text-aro-ink-4">
-              Themes
-            </div>
+            <div className="px-2 pt-1 pb-1 text-aro-xs font-medium text-aro-ink-4">Themes</div>
 
             <div aria-label={t.aroTitlebar.themeSwitcher} className="quick-theme-row" role="group">
               {ARO_THEMES.map(t => (

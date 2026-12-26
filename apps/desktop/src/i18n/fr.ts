@@ -3958,10 +3958,12 @@ export const frOverrides = {
     offDesc: 'Modifications et shell autonomes. Protégé par des règles de refus strictes.',
     planLabel: "Planifier d'abord (Plan)",
     planShort: "Planifier d'abord",
-    planDesc: 'Lecture et planification uniquement. Modifications et commandes refusées tant que vous ne changez pas de mode.',
+    planDesc:
+      'Lecture et planification uniquement. Modifications et commandes refusées tant que vous ne changez pas de mode.',
     acceptEditsLabel: 'Accepter les modifications',
     acceptEditsShort: 'Accepter les modifications',
-    acceptEditsDesc: 'Applique les modifications de fichiers sans demander. Demande toujours avant les commandes risquées.',
+    acceptEditsDesc:
+      'Applique les modifications de fichiers sans demander. Demande toujours avant les commandes risquées.',
     yoloBypass: 'Contournement YOLO',
     nextSession: ' (prochaine session)',
     yoloDesc: 'Ignorer les demandes d’approbation pour cette session',
@@ -3969,8 +3971,10 @@ export const frOverrides = {
     hardline: 'Les règles de refus strictes et votre liste de refus s’appliquent toujours, même avec YOLO activé.',
     updateFailed: 'Échec de la mise à jour du mode d’approbation',
     yoloFailed: 'Échec du changement du contournement YOLO',
-    triggerLabel: (mode: string, yolo: boolean) => `Mode d’approbation : ${mode}${yolo ? ' (contournement YOLO actif)' : ''}`,
-    triggerTip: (mode: string, yolo: boolean) => `Mode d’approbation : ${mode}${yolo ? ' · contournement YOLO actif' : ''} · cliquer pour changer`
+    triggerLabel: (mode: string, yolo: boolean) =>
+      `Mode d’approbation : ${mode}${yolo ? ' (contournement YOLO actif)' : ''}`,
+    triggerTip: (mode: string, yolo: boolean) =>
+      `Mode d’approbation : ${mode}${yolo ? ' · contournement YOLO actif' : ''} · cliquer pour changer`
   },
   aroLaunchpad: {
     changesLabel: 'Modifications',
@@ -3989,7 +3993,8 @@ export const frOverrides = {
   },
   aroAgents: {
     pageTitle: 'Adaptateurs d’agents de code',
-    pageDescription: 'Catalogue de référence des définitions d’agents de code et des sous-agents de session OLYQA en direct. Les entrées du catalogue sont des spécifications de référence ; les enregistrements personnalisés ne stockent que des métadonnées locales.',
+    pageDescription:
+      'Catalogue de référence des définitions d’agents de code et des sous-agents de session OLYQA en direct. Les entrées du catalogue sont des spécifications de référence ; les enregistrements personnalisés ne stockent que des métadonnées locales.',
     executionNotice: 'Avis d’exécution de l’agent',
     catalogStatistics: 'Statistiques du catalogue',
     totalAdapters: 'Total des adaptateurs',
@@ -4125,7 +4130,8 @@ export const frOverrides = {
     resultsAria: 'Résultats des compétences',
     reviewUpdate: 'Examiner la mise à jour',
     reviewRemoval: 'Examiner la suppression',
-    cancelTitle: 'Seules les tâches en file d’attente peuvent être annulées ; les installations en cours ne peuvent pas être interrompues',
+    cancelTitle:
+      'Seules les tâches en file d’attente peuvent être annulées ; les installations en cours ne peuvent pas être interrompues',
     blocked: 'L’installation est bloquée en attendant la revue de sécurité.',
     selectPrompt: 'Sélectionnez une compétence pour prévisualiser les instructions et vérifier la sécurité.',
     bulkUnavailable: 'La mise à jour groupée est indisponible en mode direct ; examinez chaque compétence ci-dessous'
@@ -4182,7 +4188,8 @@ export const frOverrides = {
   },
   aroReview: {
     title: 'Examiner les modifications',
-    cleanHint: 'Arbre de travail propre. Aucune modification non validée dans le dépôt. Lorsque des fichiers sont modifiés, ils apparaissent ici sous forme de blocs à examiner.',
+    cleanHint:
+      'Arbre de travail propre. Aucune modification non validée dans le dépôt. Lorsque des fichiers sont modifiés, ils apparaissent ici sous forme de blocs à examiner.',
     restoreCheckpoint: 'Restaurer le point de contrôle',
     comment: 'Commenter',
     openInEditor: 'Ouvrir dans l’éditeur',
@@ -4280,7 +4287,8 @@ export const frOverrides = {
     configureVoice: 'Configurer la voix du compagnon OLYQA'
   },
   aroLive: {
-    localTitle: 'Vos propres tâches, conservées sur cet appareil (conductor.workspace.v3.tasks). Ce ne sont pas des todos d’agent et elles ne quittent jamais l’application.',
+    localTitle:
+      'Vos propres tâches, conservées sur cet appareil (conductor.workspace.v3.tasks). Ce ne sont pas des todos d’agent et elles ne quittent jamais l’application.',
     offlineTitle: 'Aucun flux de données en direct actif n’est connecté.',
     switchSession: 'Changer de session',
     searchSessions: 'Rechercher des sessions',
@@ -4343,19 +4351,22 @@ export const frOverrides = {
     noSources: 'Aucune source jointe à cette conversation.',
     savedSecurity: 'Préférences de sécurité enregistrées',
     billedByPrefix: 'Les abonnements, soldes et frais ci-dessous sont facturés par',
-    billedBySuffix: 'pour l\'inférence Nous Portal, pas par OLYQA. Les crédits Nous sont des crédits de fournisseur externe, jamais des crédits OLYQA.',
+    billedBySuffix:
+      "pour l'inférence Nous Portal, pas par OLYQA. Les crédits Nous sont des crédits de fournisseur externe, jamais des crédits OLYQA.",
     loadingMemoryProvider: 'Chargement des réglages du fournisseur de mémoire…',
     toggleThinking: 'Activer ou désactiver la réflexion',
     directResponseModel: 'Modèle à réponse directe',
-    switchExternalIde: 'Changer d\'IDE externe',
+    switchExternalIde: "Changer d'IDE externe",
     copyProjectPath: 'Copier le chemin du projet',
     moaPresets: 'Préréglages MoA',
     timelineScrubber: 'Curseur de la chronologie',
     agentsBuiltInTitle: 'Les entrées du catalogue intégré',
-    agentsBuiltInBody: 'sont des spécifications de référence issues du catalogue du prototype, pas des installations locales vérifiées.',
-    agentsCustomTitle: 'L\'enregistrement d\'un agent personnalisé',
-    agentsCustomBody: 'enregistre les métadonnées de l\'adaptateur localement dans les préférences de l\'espace de travail',
-    agentsCustomTail: 'il ne crée pas de processus exécutable et n\'enregistre aucun outil auprès du backend OLYQA.',
+    agentsBuiltInBody:
+      'sont des spécifications de référence issues du catalogue du prototype, pas des installations locales vérifiées.',
+    agentsCustomTitle: "L'enregistrement d'un agent personnalisé",
+    agentsCustomBody:
+      "enregistre les métadonnées de l'adaptateur localement dans les préférences de l'espace de travail",
+    agentsCustomTail: "il ne crée pas de processus exécutable et n'enregistre aucun outil auprès du backend OLYQA.",
     agentsLiveBody: 'ci-dessous sont de vrais sous-agents en direct, transmis par les événements du gateway OLYQA.',
     bridgeDemoPrefix: 'Exécution en',
     bridgeDemoMode: 'mode démo / test',
@@ -4368,38 +4379,43 @@ export const frOverrides = {
     noRejectedHunks: 'Aucun bloc rejeté',
     blockedByDependency: 'Bloqué par une dépendance inachevée',
     decompose: 'Décomposer',
-    decomposeLive: 'Demandez à l\'agent de décomposer un objectif — les nouvelles tâches arrivent sur ce tableau',
-    decomposeChat: 'Demandez à l\'agent dans la conversation de planifier ou décomposer un objectif',
+    decomposeLive: "Demandez à l'agent de décomposer un objectif — les nouvelles tâches arrivent sur ce tableau",
+    decomposeChat: "Demandez à l'agent dans la conversation de planifier ou décomposer un objectif",
     addToMyTodos: 'Ajouter à mes tâches',
     copiedToTodos: 'Copiée dans votre liste de tâches locale',
     split: 'Scinder',
     startTask: 'Démarrer',
     noTasks: 'Aucune tâche',
     restoreCheckpointShort: 'Restaurer',
-    splitPrompt: (title: string) => `Scinde cette tâche en sous-tâches plus petites et mets à jour ta liste de tâches : ${title}`,
+    splitPrompt: (title: string) =>
+      `Scinde cette tâche en sous-tâches plus petites et mets à jour ta liste de tâches : ${title}`,
     chatUnavailable: 'Impossible d’ouvrir le champ de message. Demandez plutôt à l’agent dans la conversation.',
-    fixPrompt: (path: string, hunk: string, comment: string) => `Corrige ce commentaire de revue dans ${path} (bloc ${hunk}) : ${comment}`,
+    fixPrompt: (path: string, hunk: string, comment: string) =>
+      `Corrige ce commentaire de revue dans ${path} (bloc ${hunk}) : ${comment}`,
     deleteTask: 'Supprimer la tâche',
     removedFromTodos: 'Retirée de votre liste de tâches locale',
     unknownStep: 'Étape inconnue',
     workspace: 'Espace de travail',
     openDiagram: 'Ouvrir le diagramme',
-    dismissTool: 'Masquer l\'outil',
+    dismissTool: "Masquer l'outil",
     searchEmoji: 'Rechercher…',
-    moreEmoji: 'Plus d\'émojis',
+    moreEmoji: "Plus d'émojis",
     reactedByAro: 'Réaction de OLYQA',
     conversationTimeline: 'Chronologie de la conversation',
     searchLabel: 'Recherche',
     generatedImage: 'Image générée',
     runInTerminal: 'Exécuter dans le terminal',
-    loadingAro: 'Chargement d\'OLYQA',
-    nothingConnectsTitle: 'Rien ne se connecte ni ne s\'installe pour l\'instant.',
-    nothingConnectsBody: 'OLYQA proposera de les relier, ou d\'installer un plugin, quand une tâche en aura besoin, et demandera d\'abord.',
-    hatchingProgress: 'Progression de l\'éclosion',
-    moreActions: 'Plus d\'actions',
+    loadingAro: "Chargement d'OLYQA",
+    nothingConnectsTitle: "Rien ne se connecte ni ne s'installe pour l'instant.",
+    nothingConnectsBody:
+      "OLYQA proposera de les relier, ou d'installer un plugin, quand une tâche en aura besoin, et demandera d'abord.",
+    hatchingProgress: "Progression de l'éclosion",
+    moreActions: "Plus d'actions",
     closeDialog: 'Fermer la boîte de dialogue',
-    hunksRejected: (count: number) => `${count} bloc${count === 1 ? '' : 's'} rejeté${count === 1 ? '' : 's'} — verdict enregistré localement`,
-    reviewVerdict: (accepted: number, total: number, rejected: number) => `Verdict : ${accepted}/${total} blocs acceptés · ${rejected} rejetés`,
+    hunksRejected: (count: number) =>
+      `${count} bloc${count === 1 ? '' : 's'} rejeté${count === 1 ? '' : 's'} — verdict enregistré localement`,
+    reviewVerdict: (accepted: number, total: number, rejected: number) =>
+      `Verdict : ${accepted}/${total} blocs acceptés · ${rejected} rejetés`,
     acceptHunks: (accepted: number, total: number) => `Accepter ${accepted}/${total} blocs`,
     embedTitle: (name: string) => `Intégration ${name}`
   },
@@ -4423,7 +4439,8 @@ export const frOverrides = {
     stepOf: (n: number, total: number) => `Étape ${n} sur ${total}`
   },
   aroPrivacy: {
-    uploadsClosed: 'Le partage d’usage et l’envoi de diagnostics sont désactivés dans cette version. Rien ne quitte votre machine ; les journaux restent locaux et peuvent toujours être copiés ou ouverts.'
+    uploadsClosed:
+      'Le partage d’usage et l’envoi de diagnostics sont désactivés dans cette version. Rien ne quitte votre machine ; les journaux restent locaux et peuvent toujours être copiés ou ouverts.'
   },
   aroTour: {
     composerTitle: 'Demandez ce que vous voulez',
@@ -5239,8 +5256,7 @@ export const frOverrides = {
     manualBody:
       "Vous avez installé OLYQA depuis la ligne de commande, les mises à jour s'y effectuent donc aussi. Collez ceci dans votre terminal :",
     manualPickedUp: 'OLYQA prendra en compte la nouvelle version au prochain lancement.',
-    manualBodyBackend:
-      'Le backend OLYQA est géré en dehors de cette app. Exécutez ceci sur le serveur qui l’héberge :',
+    manualBodyBackend: 'Le backend OLYQA est géré en dehors de cette app. Exécutez ceci sur le serveur qui l’héberge :',
     manualPickedUpBackend: 'Le backend chargera la nouvelle version une fois la mise à jour terminée.',
     guiSkewTitle: "Mettre à jour l'application de bureau",
     guiSkewBody:
@@ -5427,8 +5443,7 @@ export const frOverrides = {
     headerTitle: 'Configurons OLYQA Agent pour vous',
     headerDesc:
       'Connectez un fournisseur de modèles pour commencer à discuter. La plupart des options nécessitent un clic.',
-    preparingInstall:
-      "OLYQA finalise l'installation. Cela prend généralement moins d'une minute au premier lancement.",
+    preparingInstall: "OLYQA finalise l'installation. Cela prend généralement moins d'une minute au premier lancement.",
     starting: 'Démarrage de OLYQA…',
     lookingUpProviders: 'Recherche des fournisseurs...',
     collapse: 'Réduire',
@@ -5927,16 +5942,16 @@ export const frOverrides = {
       address: 'Adresse',
       addressPlaceholder: 'Saisir une adresse',
       blankPageBody: "Saisissez une adresse ci-dessus pour naviguer, ou demandez à OLYQA d'ouvrir une page.",
-      browserOptions: "Options du navigateur",
-      showFullUrl: "Afficher l’URL complète",
-      showFullUrlDescription: "Afficher le chemin, la requête et le fragment dans la barre d’adresse",
+      browserOptions: 'Options du navigateur',
+      showFullUrl: 'Afficher l’URL complète',
+      showFullUrlDescription: 'Afficher le chemin, la requête et le fragment dans la barre d’adresse',
       settings: 'Paramètres du navigateur',
-      pageZoom: "Zoom de la page",
-      devicePreview: "Aperçu appareil",
-      capturePage: "Enregistrer une capture",
-      fullWidth: "Pleine largeur",
-      mobileViewport: "Mobile",
-      tabletViewport: "Tablette",
+      pageZoom: 'Zoom de la page',
+      devicePreview: 'Aperçu appareil',
+      capturePage: 'Enregistrer une capture',
+      fullWidth: 'Pleine largeur',
+      mobileViewport: 'Mobile',
+      tabletViewport: 'Tablette',
       finishedRestarting: message =>
         `OLYQA a terminé le redémarrage du serveur d'aperçu${message ? `: ${message}` : ''}`,
       failedRestarting: message => `Échec du redémarrage du serveur : ${message}`,

@@ -1,8 +1,4 @@
-import {
-  type ComponentType,
-  type FormEvent,
-  type ReactNode,
-} from 'react'
+import { type ComponentType, type FormEvent, type ReactNode } from 'react'
 
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -18,7 +14,7 @@ import {
   PageHeader,
   PageShell,
   Stack,
-  Toolbar,
+  Toolbar
 } from './layout'
 import { Loader } from './loader'
 
@@ -44,7 +40,7 @@ export function StateBox({
   description,
   minHeight = '14rem',
   state,
-  title,
+  title
 }: StateBoxProps) {
   if (state === 'idle') {
     return <>{children}</>
@@ -62,21 +58,13 @@ export function StateBox({
         {state === 'loading' && (
           <>
             <Loader className="size-8" />
-            <p className="text-xs font-medium text-muted-foreground">
-              {title ?? 'Loading content…'}
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">{title ?? 'Loading content…'}</p>
           </>
         )}
         {state === 'empty' && (
           <>
             <div className="size-8 rounded-control bg-muted/60 text-muted-foreground flex items-center justify-center">
-              <svg
-                aria-hidden="true"
-                className="size-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg aria-hidden="true" className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
                   strokeLinecap="round"
@@ -85,27 +73,15 @@ export function StateBox({
                 />
               </svg>
             </div>
-            <p className="text-sm font-medium text-foreground">
-              {title ?? 'Nothing here yet'}
-            </p>
-            {description && (
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {description}
-              </p>
-            )}
+            <p className="text-sm font-medium text-foreground">{title ?? 'Nothing here yet'}</p>
+            {description && <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>}
             {action && <div className="mt-2">{action}</div>}
           </>
         )}
         {state === 'error' && (
           <>
             <div className="size-8 rounded-control bg-destructive/15 text-destructive flex items-center justify-center">
-              <svg
-                aria-hidden="true"
-                className="size-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg aria-hidden="true" className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
                   strokeLinecap="round"
@@ -114,14 +90,8 @@ export function StateBox({
                 />
               </svg>
             </div>
-            <p className="text-sm font-medium text-destructive">
-              {title ?? 'Something went wrong'}
-            </p>
-            {description && (
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {description}
-              </p>
-            )}
+            <p className="text-sm font-medium text-destructive">{title ?? 'Something went wrong'}</p>
+            {description && <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>}
             {action && <div className="mt-2">{action}</div>}
           </>
         )}
@@ -155,7 +125,7 @@ export function PageTemplate({
   icon,
   meta,
   title,
-  variant = 'default',
+  variant = 'default'
 }: PageTemplateProps) {
   return (
     <PageShell className={cn('@container', className)} variant={variant}>
@@ -213,17 +183,11 @@ export function ListPageTemplate({
   state = 'idle',
   title,
   toolbarEnd,
-  toolbarStart,
+  toolbarStart
 }: ListPageTemplateProps) {
   return (
     <PageShell className={cn('@container', className)}>
-      <PageHeader
-        actions={actions}
-        description={description}
-        icon={icon}
-        meta={meta}
-        title={title}
-      />
+      <PageHeader actions={actions} description={description} icon={icon} meta={meta} title={title} />
       <Toolbar
         end={toolbarEnd}
         start={
@@ -241,12 +205,7 @@ export function ListPageTemplate({
           </div>
         }
       />
-      <StateBox
-        action={emptyAction}
-        description={emptyDescription}
-        state={state}
-        title={emptyTitle}
-      >
+      <StateBox action={emptyAction} description={emptyDescription} state={state} title={emptyTitle}>
         {items ? (
           <Stack dividers gap={1}>
             {items.map((item, idx) => (
@@ -292,17 +251,12 @@ export function FormPageTemplate({
   onSubmit,
   primaryActionLabel = 'Save changes',
   secondaryActionLabel = 'Reset',
-  title,
+  title
 }: FormPageTemplateProps) {
   return (
     <PageShell className={cn('@container', className)} variant="narrow">
       <form onSubmit={onSubmit}>
-        <PageHeader
-          breadcrumb={breadcrumb}
-          description={description}
-          icon={icon}
-          title={title}
-        />
+        <PageHeader breadcrumb={breadcrumb} description={description} icon={icon} title={title} />
         <div className="flex flex-col gap-6">{children}</div>
         <ActionBar
           destructive={destructiveAction}
@@ -313,12 +267,7 @@ export function FormPageTemplate({
           }
           secondary={
             onReset && (
-              <Button
-                disabled={isSubmitting}
-                onClick={onReset}
-                type="button"
-                variant="secondary"
-              >
+              <Button disabled={isSubmitting} onClick={onReset} type="button" variant="secondary">
                 {secondaryActionLabel}
               </Button>
             )
@@ -355,7 +304,7 @@ export function MasterDetailOverlayTemplate({
   detailActions,
   detailDescription,
   detailTitle,
-  navItems,
+  navItems
 }: MasterDetailOverlayTemplateProps) {
   return (
     <OverlaySplitLayout className={cn('@container', className)}>
@@ -363,12 +312,12 @@ export function MasterDetailOverlayTemplate({
         <div className="flex flex-col gap-1 p-2">
           {navItems.map(item => {
             const Icon = item.icon
+
             return (
               <button
                 className={cn(
                   'flex items-center gap-2.5 rounded-control px-2.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-(--chrome-action-hover) hover:text-foreground text-start',
-                  item.active &&
-                    'bg-(--ui-bg-tertiary) text-foreground font-semibold shadow-xs'
+                  item.active && 'bg-(--ui-bg-tertiary) text-foreground font-semibold shadow-xs'
                 )}
                 key={item.id}
                 onClick={item.onClick}
@@ -382,11 +331,7 @@ export function MasterDetailOverlayTemplate({
         </div>
       </OverlaySidebar>
       <OverlayMain>
-        <PageHeader
-          actions={detailActions}
-          description={detailDescription}
-          title={detailTitle}
-        />
+        <PageHeader actions={detailActions} description={detailDescription} title={detailTitle} />
         <div className="flex-1 overflow-y-auto">{children}</div>
       </OverlayMain>
     </OverlaySplitLayout>
@@ -416,15 +361,11 @@ export function SettingsSubpageTemplate({
   isDirty = false,
   onReset,
   onSave,
-  title,
+  title
 }: SettingsSubpageTemplateProps) {
   return (
     <div className={cn('@container flex flex-col gap-6 p-1', className)}>
-      <PageHeader
-        breadcrumb={breadcrumb}
-        description={description}
-        title={title}
-      />
+      <PageHeader breadcrumb={breadcrumb} description={description} title={title} />
       <div className="flex flex-col gap-6">{children}</div>
       {isDirty && onSave && (
         <ActionBar
@@ -470,7 +411,7 @@ export function DialogTemplate({
   onClose,
   primaryAction,
   secondaryAction,
-  title,
+  title
 }: DialogTemplateProps) {
   const { t } = useI18n()
 
@@ -483,23 +424,11 @@ export function DialogTemplate({
     >
       <div className="flex items-start justify-between border-b border-(--ui-stroke-tertiary)/60 p-4">
         <div>
-          <h2 className="text-base font-semibold text-foreground">
-            {title}
-          </h2>
-          {description && (
-            <p className="mt-1 text-xs text-muted-foreground leading-normal">
-              {description}
-            </p>
-          )}
+          <h2 className="text-base font-semibold text-foreground">{title}</h2>
+          {description && <p className="mt-1 text-xs text-muted-foreground leading-normal">{description}</p>}
         </div>
         {onClose && (
-          <Button
-            aria-label={t.aroUi.closeDialog}
-            className="size-7 p-0"
-            onClick={onClose}
-            size="xs"
-            variant="ghost"
-          >
+          <Button aria-label={t.aroUi.closeDialog} className="size-7 p-0" onClick={onClose} size="xs" variant="ghost">
             ✕
           </Button>
         )}

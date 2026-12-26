@@ -144,7 +144,7 @@ describe('OLYQA Live Adapters & Pure Functions (live.tsx)', () => {
         id: 'usr_1',
         title: 'Review PR',
         status: 'doing',
-        createdAt: '2026-10-13T10:00:00Z',
+        createdAt: '2026-10-13T10:00:00Z'
       }
 
       const card = userTaskToCard(task, 0)

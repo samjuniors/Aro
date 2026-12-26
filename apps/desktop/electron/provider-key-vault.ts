@@ -5,7 +5,12 @@ import * as path from 'node:path'
 import type { safeStorage } from 'electron'
 
 import { isProviderKeySlot, isProviderKeyValue } from './provider-key-pipe'
-import { PROVIDER_KEY_DIRECTORY, providerKeyDirectoryExists, providerKeyProfileId, removeProviderKeyRecords } from './provider-key-vault-files.mjs'
+import {
+  PROVIDER_KEY_DIRECTORY,
+  providerKeyDirectoryExists,
+  providerKeyProfileId,
+  removeProviderKeyRecords
+} from './provider-key-vault-files.mjs'
 
 const FILE_LIMIT = 1024 * 1024
 
@@ -68,8 +73,14 @@ export function openWindowsProviderKeyVault(
   function decode(slot: string, ciphertext: Buffer): string {
     const record: unknown = JSON.parse(storage.decryptString(ciphertext))
 
-    if (!Array.isArray(record) || record.length !== 4 || record[0] !== 1 || record[1] !== profileId ||
-        record[2] !== slot || !isProviderKeyValue(record[3])) {
+    if (
+      !Array.isArray(record) ||
+      record.length !== 4 ||
+      record[0] !== 1 ||
+      record[1] !== profileId ||
+      record[2] !== slot ||
+      !isProviderKeyValue(record[3])
+    ) {
       throw new Error(errors.unreadable)
     }
 

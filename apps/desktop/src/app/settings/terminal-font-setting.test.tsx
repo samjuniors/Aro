@@ -41,7 +41,11 @@ vi.mock('@/store/notifications', () => ({
 }))
 
 vi.mock('../hooks/use-config-record', () => ({
-  useHermesConfigRecord: () => ({ data: mocks.loadedConfig, dataUpdatedAt: mocks.configUpdatedAt, writeCache: mocks.cache })
+  useHermesConfigRecord: () => ({
+    data: mocks.loadedConfig,
+    dataUpdatedAt: mocks.configUpdatedAt,
+    writeCache: mocks.cache
+  })
 }))
 
 vi.mock('../hooks/use-on-profile-switch', () => ({

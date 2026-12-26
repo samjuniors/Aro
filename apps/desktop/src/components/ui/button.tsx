@@ -108,9 +108,7 @@ function Button({
               exactly what the live one did. The spinner sits in a wrapper so
               it is never a direct-child svg — the size variants' `has-[>svg]`
               would otherwise switch to icon padding and shave the width. */}
-          <span className="inline-flex items-center gap-[inherit] opacity-0">
-            {children}
-          </span>
+          <span className="inline-flex items-center gap-[inherit] opacity-0">{children}</span>
           <span aria-hidden className="absolute inset-0 grid place-items-center">
             <Loader2 className="animate-spin" />
           </span>

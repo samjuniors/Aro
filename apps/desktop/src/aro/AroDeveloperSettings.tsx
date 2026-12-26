@@ -21,7 +21,10 @@ export function AroDeveloperSettings() {
   return (
     <div className="mt-5 space-y-4">
       <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
-        <summary className="cursor-pointer text-aro-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.experimentalFeatures)}>
+        <summary
+          className="cursor-pointer text-aro-sm font-medium text-foreground"
+          id={settingElementId(SETTING_IDS.advanced.experimentalFeatures)}
+        >
           Experimental OLYQA capabilities
         </summary>
         <p className="mt-2 text-aro-xs text-muted-foreground">
@@ -65,13 +68,23 @@ export function AroDeveloperSettings() {
       </details>
 
       <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
-        <summary className="cursor-pointer text-aro-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.aroTools)}>
+        <summary
+          className="cursor-pointer text-aro-sm font-medium text-foreground"
+          id={settingElementId(SETTING_IDS.advanced.aroTools)}
+        >
           OLYQA tools and diagnostics
         </summary>
         <div className="mt-3 grid gap-2">
-          {([
-            { label: 'OLYQA Doctor', description: 'Readiness and diagnostics', route: ARO_DOCTOR_ROUTE, icon: ChevronRight }
-          ] as const).map(item => (
+          {(
+            [
+              {
+                label: 'OLYQA Doctor',
+                description: 'Readiness and diagnostics',
+                route: ARO_DOCTOR_ROUTE,
+                icon: ChevronRight
+              }
+            ] as const
+          ).map(item => (
             <button
               className="rounded-panel border border-(--ui-border-soft) p-3 text-left transition-colors hover:bg-card/60 focus-visible:ring-2 focus-visible:ring-ring"
               key={item.route}

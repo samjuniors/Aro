@@ -27,7 +27,11 @@ export function useAgentTerminal({ active, id, procId }: { active: boolean; id: 
   const termRef = useRef<Terminal | null>(null)
   const webglRef = useRef<WebglAddon | null>(null)
   const fitRef = useRef<(() => void) | null>(null)
-  const { latestFontFamilyRef, latestFontSizeRef, mountedRef } = useTerminalFontController({ fitRef, termRef, webglRef })
+  const { latestFontFamilyRef, latestFontSizeRef, mountedRef } = useTerminalFontController({
+    fitRef,
+    termRef,
+    webglRef
+  })
 
   const surfaceTheme = () => {
     const ansi = renderedMode === 'dark' ? (theme.darkTerminal ?? theme.terminal) : theme.terminal
@@ -63,6 +67,7 @@ export function useAgentTerminal({ active, id, procId }: { active: boolean; id: 
     let unregister = () => {}
 
     let unregisterReader = () => {}
+
     let unregisterClearer = () => {}
 
     const term = new Terminal({

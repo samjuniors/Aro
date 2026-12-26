@@ -23,6 +23,7 @@ const TERMINAL_FONT_SIZE_KEY = 'hermes.desktop.terminal-font-size.v1'
 
 function normalizeTerminalFontSize(value: unknown): number {
   const num = Number(value)
+
   return Number.isFinite(num) && num >= 9 && num <= 24 ? Math.round(num) : DEFAULT_TERMINAL_FONT_SIZE
 }
 
@@ -35,6 +36,7 @@ export const $terminalFontSize = atom<number>(
 export function setTerminalFontSize(value: number): void {
   const normalized = normalizeTerminalFontSize(value)
   $terminalFontSize.set(normalized)
+
   if (typeof window !== 'undefined') {
     if (normalized === DEFAULT_TERMINAL_FONT_SIZE) {
       localStorage.removeItem(TERMINAL_FONT_SIZE_KEY)
@@ -144,12 +146,7 @@ interface ApplyTerminalFontSizeOptions {
   term: TerminalFontTarget
 }
 
-export function applyTerminalFontSize({
-  clearTextureAtlas,
-  fit,
-  fontSize,
-  term
-}: ApplyTerminalFontSizeOptions): void {
+export function applyTerminalFontSize({ clearTextureAtlas, fit, fontSize, term }: ApplyTerminalFontSizeOptions): void {
   term.options.fontSize = fontSize
   fit()
 

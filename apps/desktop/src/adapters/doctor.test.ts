@@ -39,7 +39,10 @@ describe('onboarding-doctor adapter (local)', () => {
 
     const checks = await localDoctorAdapter.sweep()
 
-    expect(checks.find(c => c.id === 'workspace')).toMatchObject({ state: 'ok', detail: 'Folder attached: /home/z/SamAgent' })
+    expect(checks.find(c => c.id === 'workspace')).toMatchObject({
+      state: 'ok',
+      detail: 'Folder attached: /home/z/SamAgent'
+    })
 
     $currentCwd.set('')
 

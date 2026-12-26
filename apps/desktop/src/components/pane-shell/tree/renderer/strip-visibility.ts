@@ -131,8 +131,10 @@ export function tabStripVisibleForZone(zone: {
 }
 
 export function isAroWorkspaceSidebar(ids: readonly string[]): boolean {
-  return typeof document !== 'undefined' &&
+  return (
+    typeof document !== 'undefined' &&
     document.documentElement.dataset.aroUi === 'true' &&
     ids.length > 0 &&
     ids.every(id => id === 'sessions' || id === 'hermes-bots:pane')
+  )
 }

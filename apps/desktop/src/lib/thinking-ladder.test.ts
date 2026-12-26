@@ -7,19 +7,40 @@ const base = { canDisable: true, maxIdx: 4, supportsReasoning: true }
 describe('thinkingLadder', () => {
   it('gives each family its own levels', () => {
     expect(thinkingLadder({ ...base, model: 'claude-opus-4-8', provider: 'anthropic' })).toEqual([
-      'none', 'low', 'medium', 'high', 'xhigh', 'max'
+      'none',
+      'low',
+      'medium',
+      'high',
+      'xhigh',
+      'max'
     ])
     expect(thinkingLadder({ ...base, model: 'claude-sonnet-4-6', provider: 'anthropic' })).toEqual([
-      'none', 'low', 'medium', 'high', 'max'
+      'none',
+      'low',
+      'medium',
+      'high',
+      'max'
     ])
     expect(thinkingLadder({ ...base, model: 'claude-sonnet-4-5', provider: 'anthropic' })).toEqual([
-      'none', 'low', 'medium', 'high', 'xhigh'
+      'none',
+      'low',
+      'medium',
+      'high',
+      'xhigh'
     ])
     expect(thinkingLadder({ ...base, canDisable: false, model: 'gpt-5-codex', provider: 'openai-codex' })).toEqual([
-      'minimal', 'low', 'medium', 'high', 'xhigh'
+      'minimal',
+      'low',
+      'medium',
+      'high',
+      'xhigh'
     ])
     expect(thinkingLadder({ ...base, maxIdx: 3, model: 'grok-4', provider: 'xai' })).toEqual([
-      'none', 'minimal', 'low', 'medium', 'high'
+      'none',
+      'minimal',
+      'low',
+      'medium',
+      'high'
     ])
   })
 

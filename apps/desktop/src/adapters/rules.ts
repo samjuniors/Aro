@@ -31,7 +31,9 @@ export interface RulesAdapter {
 /* ============================ persistence ============================ */
 
 export function sanitizeRules(value: unknown): string[] {
-  if (!Array.isArray(value)) {return []}
+  if (!Array.isArray(value)) {
+    return []
+  }
 
   return value.filter((item): item is string => typeof item === 'string')
 }
@@ -48,11 +50,15 @@ export const localRulesAdapter: RulesAdapter = {
   add(rule) {
     const text = rule.trim()
 
-    if (!text) {return false}
+    if (!text) {
+      return false
+    }
 
     const rules = $rules.get()
 
-    if (rules.includes(text)) {return false}
+    if (rules.includes(text)) {
+      return false
+    }
 
     $rules.set([...rules, text])
 
@@ -62,7 +68,9 @@ export const localRulesAdapter: RulesAdapter = {
   remove(index) {
     const rules = $rules.get()
 
-    if (index < 0 || index >= rules.length) {return false}
+    if (index < 0 || index >= rules.length) {
+      return false
+    }
 
     $rules.set([...rules.slice(0, index), ...rules.slice(index + 1)])
 

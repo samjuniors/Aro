@@ -45,7 +45,11 @@ describe('code-search adapter (local)', () => {
   it('walks the real workspace through the fs bridge, skipping ignored dirs', async () => {
     readDir.mockImplementation(async (path: string) => {
       if (path === '/w') {
-        return dir('/w', [['src', true], ['node_modules', true], ['README.md', false]])
+        return dir('/w', [
+          ['src', true],
+          ['node_modules', true],
+          ['README.md', false]
+        ])
       }
 
       if (path === '/w/src') {
@@ -55,9 +59,13 @@ describe('code-search adapter (local)', () => {
       return { entries: [] }
     })
     readFileText.mockImplementation(async (path: string) => {
-      if (path === '/w/README.md') {return file(path, 'hello world')}
+      if (path === '/w/README.md') {
+        return file(path, 'hello world')
+      }
 
-      if (path === '/w/src/main.ts') {return file(path, 'const world = greet()')}
+      if (path === '/w/src/main.ts') {
+        return file(path, 'const world = greet()')
+      }
 
       throw new Error('unreadable')
     })
@@ -76,7 +84,12 @@ describe('code-search adapter (local)', () => {
   })
 
   it('caps results at the prototype limit and reports truncation', async () => {
-    readDir.mockResolvedValue(dir('/w', Array.from({ length: 80 }, (_, i): [string, boolean] => [`f${i}.ts`, false])))
+    readDir.mockResolvedValue(
+      dir(
+        '/w',
+        Array.from({ length: 80 }, (_, i): [string, boolean] => [`f${i}.ts`, false])
+      )
+    )
     readFileText.mockImplementation(async (path: string) => file(path, 'needle needle'))
 
     const result = await localCodeSearchAdapter.search({ query: 'needle', root: '/w' })
@@ -86,11 +99,21 @@ describe('code-search adapter (local)', () => {
   })
 
   it('skips binary and oversized files honestly', async () => {
-    readDir.mockResolvedValue(dir('/w', [['a.ts', false], ['b.txt', false], ['c.ts', false]]))
+    readDir.mockResolvedValue(
+      dir('/w', [
+        ['a.ts', false],
+        ['b.txt', false],
+        ['c.ts', false]
+      ])
+    )
     readFileText.mockImplementation(async (path: string) => {
-      if (path === '/w/a.ts') {return file(path, 'needle', { binary: true })}
+      if (path === '/w/a.ts') {
+        return file(path, 'needle', { binary: true })
+      }
 
-      if (path === '/w/c.ts') {return file(path, 'needle', { byteSize: 10 * 1024 * 1024 })}
+      if (path === '/w/c.ts') {
+        return file(path, 'needle', { byteSize: 10 * 1024 * 1024 })
+      }
 
       return file(path, 'needle')
     })

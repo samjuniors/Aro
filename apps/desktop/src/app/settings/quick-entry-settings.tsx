@@ -89,9 +89,7 @@ export function QuickEntrySettings() {
           status && (
             <div
               className={
-                state.error
-                  ? 'mt-1 text-aro-xs text-amber-500/90'
-                  : 'mt-1 text-aro-xs text-(--ui-text-tertiary)'
+                state.error ? 'mt-1 text-aro-xs text-amber-500/90' : 'mt-1 text-aro-xs text-(--ui-text-tertiary)'
               }
             >
               {status}

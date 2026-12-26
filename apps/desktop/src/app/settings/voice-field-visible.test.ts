@@ -43,8 +43,13 @@ describe('voiceFieldVisible', () => {
 
   it('shows live-only controls only for modes resolved as GPT-Live without changing config', () => {
     for (const [mode, isLive] of [
-      [undefined, false], ['chained', false], ['unknown', false],
-      ['gpt-live', true], [' GPT_LIVE ', true], ['gptlive', true], ['live', true]
+      [undefined, false],
+      ['chained', false],
+      ['unknown', false],
+      ['gpt-live', true],
+      [' GPT_LIVE ', true],
+      ['gptlive', true],
+      ['live', true]
     ] as const) {
       const config = cfg({ voice: { voice_chat_mode: mode, gpt_live: { voice: 'cedar', instructions: 'saved' } } })
       const before = JSON.stringify(config)

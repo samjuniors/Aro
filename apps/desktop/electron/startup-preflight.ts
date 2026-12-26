@@ -1,11 +1,7 @@
 import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 
-export type PreflightFailureCode =
-  | 'broken-venv'
-  | 'import-failed'
-  | 'missing-interpreter'
-  | 'probe-timeout'
+export type PreflightFailureCode = 'broken-venv' | 'import-failed' | 'missing-interpreter' | 'probe-timeout'
 
 export interface VenvPreflightOk {
   ok: true
@@ -84,10 +80,7 @@ export function parsePyvenvCfgHome(content: string): string | null {
  * opened under another Windows user profile where `uv` trampolines fail with
  * opaque `os error 2` messages).
  */
-export function inspectVenvPyvenvCfg(
-  pythonPath: string,
-  options: InspectVenvOptions = {}
-): VenvPreflightResult {
+export function inspectVenvPyvenvCfg(pythonPath: string, options: InspectVenvOptions = {}): VenvPreflightResult {
   const isWindows = options.isWindows ?? process.platform === 'win32'
   const pathMod = isWindows ? path.win32 : path.posix
   const fileExists = options.fileExists ?? defaultFileExists

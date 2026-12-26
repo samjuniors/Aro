@@ -1,10 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { FIRST_SESSION_TOUR_KEY, firstSessionTourSeen, planFirstSessionTour, showFirstSessionTour } from './first-session-tour'
+import {
+  FIRST_SESSION_TOUR_KEY,
+  firstSessionTourSeen,
+  planFirstSessionTour,
+  showFirstSessionTour
+} from './first-session-tour'
 
 const startTour = vi.fn(async () => undefined)
 
-vi.mock('@/lib/tour', () => ({ startTour: (...args: unknown[]) => (startTour as (...a: unknown[]) => unknown)(...args) }))
+vi.mock('@/lib/tour', () => ({
+  startTour: (...args: unknown[]) => (startTour as (...a: unknown[]) => unknown)(...args)
+}))
 
 describe('first-session tour', () => {
   afterEach(() => {
@@ -13,12 +20,11 @@ describe('first-session tour', () => {
   })
 
   it('plans only the steps whose targets are visible, in order', () => {
-    const steps = planFirstSessionTour(selector => selector.includes('composer-root') || selector.includes('right-pane-toggle'))
+    const steps = planFirstSessionTour(
+      selector => selector.includes('composer-root') || selector.includes('right-pane-toggle')
+    )
 
-    expect(steps.map(step => step.selector)).toEqual([
-      "[data-slot='composer-root']",
-      '[data-tour="right-pane-toggle"]'
-    ])
+    expect(steps.map(step => step.selector)).toEqual(["[data-slot='composer-root']", '[data-tour="right-pane-toggle"]'])
     expect(steps.every(step => step.title && step.text)).toBe(true)
     expect(planFirstSessionTour(() => false)).toEqual([])
   })

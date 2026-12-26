@@ -212,7 +212,15 @@ export interface PinnedSummaryProps {
   removed: number
 }
 
-export function PinnedSummary({ busy = false, sessionKey, title, running, completed, added, removed }: PinnedSummaryProps) {
+export function PinnedSummary({
+  busy = false,
+  sessionKey,
+  title,
+  running,
+  completed,
+  added,
+  removed
+}: PinnedSummaryProps) {
   const { t } = useI18n()
   const legacyWorkspaceOpen = useStore($fileBrowserOpen)
   const treeWorkspaceOpen = useStore($paneVisible('files'))
@@ -262,14 +270,16 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     return () => observer.disconnect()
   }, [])
 
-  const popoverOpen = (hasWork || busy || wanted) && isOverviewPanelVisible(
-    sessionKey,
-    fileBrowserOpen,
-    workspacePct,
-    toggledHidden[sessionKey] ?? false,
-    forcedOpen[sessionKey] ?? false,
-    manualClosed[sessionKey] ?? false
-  )
+  const popoverOpen =
+    (hasWork || busy || wanted) &&
+    isOverviewPanelVisible(
+      sessionKey,
+      fileBrowserOpen,
+      workspacePct,
+      toggledHidden[sessionKey] ?? false,
+      forcedOpen[sessionKey] ?? false,
+      manualClosed[sessionKey] ?? false
+    )
 
   const open = rail ? railOpen : popoverOpen
 
@@ -289,9 +299,8 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     const raf = requestAnimationFrame(() => {
       update()
 
-      const targetEl =
-        (document.querySelector('.aro-workspace-sidebar') ||
-          document.querySelector('[data-aro-context-pane="files"]')) as HTMLElement | null
+      const targetEl = (document.querySelector('.aro-workspace-sidebar') ||
+        document.querySelector('[data-aro-context-pane="files"]')) as HTMLElement | null
 
       if (typeof ResizeObserver !== 'undefined' && targetEl && !observer) {
         observer = new ResizeObserver(() => update())
@@ -301,9 +310,8 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
 
     window.addEventListener('resize', update)
 
-    const el =
-      (document.querySelector('.aro-workspace-sidebar') ||
-        document.querySelector('[data-aro-context-pane="files"]')) as HTMLElement | null
+    const el = (document.querySelector('.aro-workspace-sidebar') ||
+      document.querySelector('[data-aro-context-pane="files"]')) as HTMLElement | null
 
     if (typeof ResizeObserver !== 'undefined' && el) {
       observer = new ResizeObserver(() => {
@@ -370,33 +378,29 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     $summaryCollapsed.setKey(sessionKey, !isCollapsed)
   }
 
-
   return (
     <div className="aro-pinned-summary-anchor" data-rail={rail || undefined} ref={anchorRef}>
       <TitlebarSlot slot={$titlebarActionsSlot}>
-      <Tip label={open ? t.aroSummary.hide : t.aroSummary.show} side="bottom">
-        <Button
-          aria-controls={panelId}
-          aria-expanded={open}
-          aria-label={open ? t.aroSummary.hide : t.aroSummary.show}
-          className={cn(open && 'bg-aro-hover text-aro-ink')}
-          data-aro-pinned-summary-trigger=""
-          onClick={handleToggle}
-          size="icon-sm"
-          variant="ghost"
-        >
-          <IconSummary size={16} />
-        </Button>
-      </Tip>
-      <HeaderWorkButtons />
+        <Tip label={open ? t.aroSummary.hide : t.aroSummary.show} side="bottom">
+          <Button
+            aria-controls={panelId}
+            aria-expanded={open}
+            aria-label={open ? t.aroSummary.hide : t.aroSummary.show}
+            className={cn(open && 'bg-aro-hover text-aro-ink')}
+            data-aro-pinned-summary-trigger=""
+            onClick={handleToggle}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <IconSummary size={16} />
+          </Button>
+        </Tip>
+        <HeaderWorkButtons />
       </TitlebarSlot>
       <aside
         aria-hidden={!open}
         aria-label={t.aroSummary.taskSummary}
-        className={cn(
-          'aro-pinned-summary shadow-aro-e2',
-          isCollapsed && 'pb-3'
-        )}
+        className={cn('aro-pinned-summary shadow-aro-e2', isCollapsed && 'pb-3')}
         id={panelId}
         inert={!open}
       >
@@ -410,7 +414,10 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
             type="button"
           >
             <IconChevronDown
-              className={cn('shrink-0 text-aro-ink-3 transition-transform duration-aro-slow', isCollapsed && '-rotate-90')}
+              className={cn(
+                'shrink-0 text-aro-ink-3 transition-transform duration-aro-slow',
+                isCollapsed && '-rotate-90'
+              )}
               size={14}
             />
             <span className="truncate font-semibold text-aro-ink text-aro-sm font-aro-sans">{title || 'OLYQA'}</span>
@@ -436,10 +443,12 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 p-1.5 shadow-aro-e3">
                 <DropdownMenuItem onSelect={() => openSection('terminal')}>
-                  <IconTerminal size={16} />{t.aroSummary.openTerminal}
+                  <IconTerminal size={16} />
+                  {t.aroSummary.openTerminal}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => openSection('context')}>
-                  <IconGlobe size={16} />{t.aroSummary.viewContext}
+                  <IconGlobe size={16} />
+                  {t.aroSummary.viewContext}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="px-2 py-1 text-aro-xs font-medium text-aro-ink-4">
@@ -508,17 +517,23 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
                 </DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
-
           </div>
         </div>
 
         <div className="aro-summary-disclosure" data-open={!isCollapsed} inert={isCollapsed}>
-          <div><PinnedSummaryContent added={added} completed={completed} openSection={openSection}
-            prefs={visPrefs} removed={removed} running={running} sessionKey={sessionKey} /></div>
+          <div>
+            <PinnedSummaryContent
+              added={added}
+              completed={completed}
+              openSection={openSection}
+              prefs={visPrefs}
+              removed={removed}
+              running={running}
+              sessionKey={sessionKey}
+            />
+          </div>
         </div>
       </aside>
     </div>
   )
 }
-
-

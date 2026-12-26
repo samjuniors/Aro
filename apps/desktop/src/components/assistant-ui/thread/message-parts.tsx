@@ -296,9 +296,7 @@ const ThinkingDisclosure: FC<{
       <ScaffoldRow
         onToggle={() => setUserOpen(!open)}
         open={open}
-        trailing={
-          <TimelineTimestamp className={SCAFFOLD_META_CLASS} completedAt={completedAt} timestamp={timestamp} />
-        }
+        trailing={<TimelineTimestamp className={SCAFFOLD_META_CLASS} completedAt={completedAt} timestamp={timestamp} />}
       >
         <IconClock className="shrink-0" size={14} />
         <span className={cn(SCAFFOLD_LABEL_CLASS, 'truncate', pending && 'shimmer')}>{thoughtLabel}</span>

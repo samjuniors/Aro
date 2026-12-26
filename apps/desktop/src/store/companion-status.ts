@@ -27,7 +27,12 @@ export function resolveCompanionStatus({
   busy: boolean
 }): CompanionStatus {
   if (voiceStatus === 'recording' || conversationStatus === 'listening') {
-    return { label: 'Listening', visual: 'listening', petOverride: 'waiting', hint: 'Microphone active — OLYQA is listening' }
+    return {
+      label: 'Listening',
+      visual: 'listening',
+      petOverride: 'waiting',
+      hint: 'Microphone active — OLYQA is listening'
+    }
   }
 
   if (conversationStatus === 'speaking') {
@@ -39,7 +44,12 @@ export function resolveCompanionStatus({
   }
 
   if (activity.awaitingInput) {
-    return { label: 'Needs input', visual: 'thinking', petOverride: 'waiting', hint: 'An agent needs your approval or answer' }
+    return {
+      label: 'Needs input',
+      visual: 'thinking',
+      petOverride: 'waiting',
+      hint: 'An agent needs your approval or answer'
+    }
   }
 
   if (activity.error) {

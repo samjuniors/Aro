@@ -13,15 +13,19 @@ it('gives a route page the work surface while keeping the existing workspace and
   const onSearchChange = vi.fn()
 
   function Fixture({ routeOpen }: { routeOpen: boolean }) {
-    return <>
-      <input aria-label="Tool draft" defaultValue="Unsaved tool work" />
-      <PageSearchShell onSearchChange={() => {}} searchPlaceholder="Embedded search" searchValue="">
-        <input aria-label="Embedded draft" defaultValue="Embedded form" />
-      </PageSearchShell>
-      {routeOpen && <PageSearchShell fullWindow onSearchChange={onSearchChange} searchPlaceholder="Route search" searchValue="">
-        <button type="button">Existing capability action</button>
-      </PageSearchShell>}
-    </>
+    return (
+      <>
+        <input aria-label="Tool draft" defaultValue="Unsaved tool work" />
+        <PageSearchShell onSearchChange={() => {}} searchPlaceholder="Embedded search" searchValue="">
+          <input aria-label="Embedded draft" defaultValue="Embedded form" />
+        </PageSearchShell>
+        {routeOpen && (
+          <PageSearchShell fullWindow onSearchChange={onSearchChange} searchPlaceholder="Route search" searchValue="">
+            <button type="button">Existing capability action</button>
+          </PageSearchShell>
+        )}
+      </>
+    )
   }
 
   const view = render(<Fixture routeOpen={false} />)

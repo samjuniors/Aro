@@ -41,7 +41,15 @@ export function newTaskFolder(): string {
 /** `newTaskFolder`, live, or the default folder from Settings. An atom, because the React Compiler
  *  would keep the first answer of a plain call made while rendering. */
 export const $newTaskFolder = computed(
-  [$newChatWorkspaceTarget, $currentCwd, $projectScope, $projectTree, $projects, $activeProjectId, $configuredDefaultProjectDir],
+  [
+    $newChatWorkspaceTarget,
+    $currentCwd,
+    $projectScope,
+    $projectTree,
+    $projects,
+    $activeProjectId,
+    $configuredDefaultProjectDir
+  ],
   (_target, _cwd, _scope, _tree, _projects, _active, fallback) => newTaskFolder() || fallback.trim()
 )
 
@@ -72,7 +80,11 @@ export async function startTaskInFolder(dir: string): Promise<void> {
   let projectId = projectIdForCwd(dir)
 
   if (!projectId) {
-    const name = dir.replace(/[/\\]+$/, '').split(/[/\\]/).pop() || dir
+    const name =
+      dir
+        .replace(/[/\\]+$/, '')
+        .split(/[/\\]/)
+        .pop() || dir
     const created = await createProject({ name, folders: [dir], primaryPath: dir, use: true }).catch(() => null)
     projectId = created?.id ?? null
   }

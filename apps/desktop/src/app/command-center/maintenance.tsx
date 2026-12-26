@@ -230,9 +230,7 @@ export function MaintenancePanel() {
 
         {share && Object.keys(share.urls).length > 0 && (
           <div className="mt-2 rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) p-3">
-            <div className="mb-1.5 text-aro-xs font-medium text-muted-foreground">
-              {mm.debugShareLinks}
-            </div>
+            <div className="mb-1.5 text-aro-xs font-medium text-muted-foreground">{mm.debugShareLinks}</div>
             {Object.entries(share.urls).map(([key, url]) => (
               <div className="flex items-center justify-between gap-2 py-1" key={key}>
                 <span className="min-w-0 truncate font-mono text-aro-xs">
@@ -350,11 +348,7 @@ export function MaintenancePanel() {
 }
 
 function SectionLabel({ children }: { children: string }) {
-  return (
-    <div className="mb-1.5 text-aro-xs font-medium text-(--ui-text-tertiary)">
-      {children}
-    </div>
-  )
+  return <div className="mb-1.5 text-aro-xs font-medium text-(--ui-text-tertiary)">{children}</div>
 }
 
 function OpRow({
@@ -372,9 +366,7 @@ function OpRow({
     <div className="flex items-center justify-between gap-3 py-2">
       <div className="min-w-0">
         <div className="text-aro-sm font-medium">{label}</div>
-        <div className="mt-0.5 text-aro-xs text-(--ui-text-tertiary)">
-          {description}
-        </div>
+        <div className="mt-0.5 text-aro-xs text-(--ui-text-tertiary)">{description}</div>
       </div>
       <Button disabled={disabled} onClick={onRun} size="xs" variant="textStrong">
         {label}
@@ -402,9 +394,7 @@ function MemoryFileRow({
     <div className="flex items-center justify-between gap-3 py-2">
       <div className="min-w-0">
         <span className="text-aro-sm font-medium">{label}</span>
-        <span className="ml-2 text-aro-xs text-(--ui-text-tertiary)">
-          {sizeLabel}
-        </span>
+        <span className="ml-2 text-aro-xs text-(--ui-text-tertiary)">{sizeLabel}</span>
       </div>
       <Button
         className="text-destructive hover:text-destructive"

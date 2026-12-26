@@ -163,18 +163,26 @@ export function composeSoul({ name, title, description, roster, customSoul }: Co
   }
 
   const lines = [
-    `# ${displayName({
-      name,
-      title
-    }, undefined, 'OLYQA')}`,
+    `# ${displayName(
+      {
+        name,
+        title
+      },
+      undefined,
+      'OLYQA'
+    )}`,
     '',
     title ? `**Role:** ${title}` : null,
     description ? `**Mission:** ${description}` : null,
     '',
-    `You are ${displayName({
-      name,
-      title
-    }, undefined, 'OLYQA')}, a persistent named agent (profile \`${name}\`) on this machine.`,
+    `You are ${displayName(
+      {
+        name,
+        title
+      },
+      undefined,
+      'OLYQA'
+    )}, a persistent named agent (profile \`${name}\`) on this machine.`,
     'You keep your own memory, skills, and conversation history across sessions.'
   ]
 

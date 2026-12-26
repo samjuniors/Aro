@@ -289,15 +289,15 @@ export function PersistentTerminal({ onAddSelectionToChat }: PersistentTerminalP
       typeof ResizeObserver === 'undefined'
         ? null
         : new ResizeObserver(() => {
-          scheduleMeasure('resize-observer')
-        })
+            scheduleMeasure('resize-observer')
+          })
 
     const positionObserver =
       typeof MutationObserver === 'undefined'
         ? null
         : new MutationObserver(() => {
-          scheduleMeasure('ancestor-mutation')
-        })
+            scheduleMeasure('ancestor-mutation')
+          })
 
     pauseController = createRendererLoopPauseController(handleVisibilityChange, { pauseWhenUnfocused: true })
 

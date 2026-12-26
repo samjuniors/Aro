@@ -1,11 +1,5 @@
 import { useStore } from '@nanostores/react'
-import {
-  memo,
-  type ReactNode,
-  useEffect,
-  useMemo,
-  useState
-} from 'react'
+import { memo, type ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { setEnvVar } from '@/api/config'
 import { getToolsets, setToolsetEnabled } from '@/api/toolsets'
@@ -342,10 +336,7 @@ function PackageRow({
             )}
             {unavailableServers.map(server =>
               server.sentence ? (
-                <div
-                  className="mt-0.5 text-aro-xs break-words text-(--ui-text-secondary)"
-                  key={server.name}
-                >
+                <div className="mt-0.5 text-aro-xs break-words text-(--ui-text-secondary)" key={server.name}>
                   {server.sentence}
                 </div>
               ) : null
@@ -566,9 +557,7 @@ export const PluginsTab = memo(function PluginsTab({
         {/* Header: what the two columns mean, and the controls that act on
             the whole page (install, folder, rescan). */}
         <div className="flex flex-wrap items-start justify-between gap-3 px-3 pt-3 pb-2">
-          <p className="min-w-0 flex-1 text-aro-xs text-(--ui-text-tertiary)">
-            {p.pageBlurb}
-          </p>
+          <p className="min-w-0 flex-1 text-aro-xs text-(--ui-text-tertiary)">{p.pageBlurb}</p>
           <div className="flex shrink-0 items-center gap-1">
             <Button
               onClick={() => openPluginInstallRequest({ profile: scope, repo: '' })}
@@ -731,7 +720,6 @@ export const PluginsTab = memo(function PluginsTab({
           </div>
         )}
       </div>
-
     </div>
   )
 })

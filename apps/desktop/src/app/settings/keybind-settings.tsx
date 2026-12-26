@@ -216,9 +216,7 @@ function CategoryHeader({ label, onToggle, open }: { label: string; onToggle: ()
       onClick={onToggle}
       type="button"
     >
-      <span className="min-w-0 truncate text-aro-xs font-medium text-muted-foreground">
-        {label}
-      </span>
+      <span className="min-w-0 truncate text-aro-xs font-medium text-muted-foreground">{label}</span>
       <DisclosureCaret
         className="text-(--ui-text-tertiary) opacity-0 transition group-hover/kbd-cat:opacity-100"
         open={open}

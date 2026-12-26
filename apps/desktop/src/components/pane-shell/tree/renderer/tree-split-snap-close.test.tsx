@@ -23,6 +23,7 @@ beforeAll(() => {
   vi.stubGlobal('CSS', { ...globalThis.CSS, escape: (value: string) => value })
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
     cb(0)
+
     return null as unknown as number
   })
   vi.stubGlobal('cancelAnimationFrame', () => undefined)
@@ -85,10 +86,7 @@ describe('TreeSplit Snap-to-Close', () => {
   it('adds will-snap indicator when dragging workspace panel <= 240px and closes on release', () => {
     const tree = split(
       'row',
-      [
-        group(['workspace'], { id: 'grp-main' }),
-        group(['files'], { id: 'grp-files' })
-      ],
+      [group(['workspace'], { id: 'grp-main' }), group(['files'], { id: 'grp-files' })],
       [1, 1],
       'spl-root'
     )

@@ -1,24 +1,14 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import {
-  ActionBar,
-  FormRow,
-  Inline,
-  PageHeader,
-  PageShell,
-  Section,
-  Stack,
-  Toolbar,
-} from '../layout'
+import { ActionBar, FormRow, Inline, PageHeader, PageShell, Section, Stack, Toolbar } from '../layout'
 
 afterEach(cleanup)
 
 describe('Layout primitives', () => {
   it('renders PageShell with default and variant max-width classes', () => {
-    const { container, rerender } = render(
-      <PageShell data-testid="shell">Content</PageShell>
-    )
+    const { container, rerender } = render(<PageShell data-testid="shell">Content</PageShell>)
+
     expect(screen.getByTestId('shell')).toBeTruthy()
     expect(container.querySelector('.max-w-\\[75rem\\]')).not.toBeNull()
 
@@ -58,6 +48,7 @@ describe('Layout primitives', () => {
         <div>Section Body</div>
       </Section>
     )
+
     expect(screen.getByText('Profile')).toBeTruthy()
     expect(screen.getByText('Section Body')).toBeTruthy()
     expect(container.querySelector('.rounded-panel')).not.toBeNull()
@@ -96,6 +87,7 @@ describe('Layout primitives', () => {
         <div>B</div>
       </Stack>
     )
+
     const stackEl = stackContainer.firstElementChild as HTMLElement
     expect(stackEl.className).toContain('gap-6')
     expect(stackEl.className).toContain('flex-col')
@@ -106,6 +98,7 @@ describe('Layout primitives', () => {
         <span>Tag 2</span>
       </Inline>
     )
+
     const inlineEl = inlineContainer.firstElementChild as HTMLElement
     expect(inlineEl.className).toContain('gap-2')
     expect(inlineEl.className).toContain('flex-row')
@@ -113,12 +106,7 @@ describe('Layout primitives', () => {
   })
 
   it('renders Toolbar and ActionBar with proper semantic placement', () => {
-    render(
-      <Toolbar
-        end={<button>Export</button>}
-        start={<input placeholder="Search..." />}
-      />
-    )
+    render(<Toolbar end={<button>Export</button>} start={<input placeholder="Search..." />} />)
     expect(screen.getByPlaceholderText('Search...')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Export' })).toBeTruthy()
 

@@ -60,6 +60,7 @@ function createFakeChild(pid = 4242): FakeChild {
   child.stdout = stdout
   child.stderr = stderr
   child.writtenLines = writtenLines
+
   child.kill = () => {
     child.killed = true
     child.signalCode = 'SIGTERM'
@@ -67,14 +68,17 @@ function createFakeChild(pid = 4242): FakeChild {
 
     return true
   }
+
   child.emitLine = (obj: Record<string, unknown>) => {
     stdout.write(`${JSON.stringify(obj)}\n`)
   }
+
   child.crash = (code = 1, signal: NodeJS.Signals | null = null) => {
     child.exitCode = code
     child.signalCode = signal
     child.emit('exit', code, signal)
   }
+
   stdin.on('finish', () => {
     if (child.exitCode === null && child.signalCode === null) {
       child.exitCode = 0
@@ -167,7 +171,10 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
       params: { type: 'stream.delta', payload: { session_id: 's1', delta: 'hello' } }
     })
     await new Promise(resolve => setImmediate(resolve))
-    assert.equal(events.some(e => e.type === 'stream.delta' && e.payload.delta === 'hello'), true)
+    assert.equal(
+      events.some(e => e.type === 'stream.delta' && e.payload.delta === 'hello'),
+      true
+    )
 
     // Interactive server->client approval request & response
     fake.emitLine({
@@ -195,22 +202,28 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
 
   it('closes only still-open turns with a recoverable error frame when the worker dies', async () => {
     const spawned: FakeChild[] = []
+
     const supervisor = createAroRuntimeSupervisor({
       restartBackoffMs: 10_000,
       resolveWorkerSpec: () => ({ command: 'python', cwd: '.' }),
       spawnChild: () => {
         const fake = createFakeChild(5000 + spawned.length)
         spawned.push(fake)
-        queueMicrotask(() => fake.emitLine({ jsonrpc: '2.0', method: 'event', params: { type: 'gateway.ready', payload: {} } }))
+        queueMicrotask(() =>
+          fake.emitLine({ jsonrpc: '2.0', method: 'event', params: { type: 'gateway.ready', payload: {} } })
+        )
+
         return fake as unknown as ChildProcess
       }
     })
+
     const events: AroRuntimeEventFrame[] = []
     supervisor.onEvent(frame => void events.push(frame))
     await supervisor.start('default')
 
     const event = (type: string, session_id: string) =>
       spawned[0].emitLine({ jsonrpc: '2.0', method: 'event', params: { type, session_id, payload: {} } })
+
     event('message.start', 'live')
     event('message.start', 'done')
     event('message.complete', 'done')
@@ -220,7 +233,10 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
     spawned[0].crash(1)
 
     const closed = events.filter(frame => frame.type === 'message.complete')
-    assert.deepEqual(closed.map(frame => frame.sessionId), ['live'])
+    assert.deepEqual(
+      closed.map(frame => frame.sessionId),
+      ['live']
+    )
     assert.equal(closed[0].payload.status, 'error')
     assert.equal(closed[0].payload.recoverable, true)
     assert.match(String(closed[0].payload.error), /exited unexpectedly/)
@@ -230,19 +246,25 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
   it('answers the cloud ID-token request in main for the worker profile only, never via the renderer', async () => {
     const asked: string[] = []
     const children: FakeChild[] = []
+
     const supervisor = createAroRuntimeSupervisor({
       resolveWorkerSpec: () => ({ command: 'python', cwd: '.' }),
       resolveCloudIdToken: async profile => {
         asked.push(profile)
+
         return profile === 'work' ? { idToken: 'id-token-for-work', gatewayOrigin: 'https://gw.example' } : null
       },
       spawnChild: () => {
         const fake = createFakeChild(7000 + children.length)
         children.push(fake)
-        queueMicrotask(() => fake.emitLine({ jsonrpc: '2.0', method: 'event', params: { type: 'gateway.ready', payload: {} } }))
+        queueMicrotask(() =>
+          fake.emitLine({ jsonrpc: '2.0', method: 'event', params: { type: 'gateway.ready', payload: {} } })
+        )
+
         return fake as unknown as ChildProcess
       }
     })
+
     const forwarded: AroRuntimeServerRequest[] = []
     supervisor.onServerRequest(req => void forwarded.push(req))
     await supervisor.start('work')
@@ -256,8 +278,14 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
     await settle()
 
     assert.deepEqual(asked, ['work', 'default'])
-    assert.deepEqual(work.writtenLines.find(line => line.id === 'w1'), { jsonrpc: '2.0', id: 'w1', result: { id_token: 'id-token-for-work', gateway_origin: 'https://gw.example' } })
-    const signedOut = other.writtenLines.find(line => line.id === 'd1') as { error?: { code: number }; result?: unknown }
+    assert.deepEqual(
+      work.writtenLines.find(line => line.id === 'w1'),
+      { jsonrpc: '2.0', id: 'w1', result: { id_token: 'id-token-for-work', gateway_origin: 'https://gw.example' } }
+    )
+    const signedOut = other.writtenLines.find(line => line.id === 'd1') as {
+      error?: { code: number }
+      result?: unknown
+    }
     assert.equal(signedOut.error?.code, 4401)
     assert.equal(signedOut.result, undefined)
     assert.equal(forwarded.length, 0, 'token requests never reach renderer listeners')
@@ -266,13 +294,18 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
 
   it('rejects the cloud ID-token request when the app has no OLYQA Cloud sign-in', async () => {
     const fake = createFakeChild(7100)
+
     const supervisor = createAroRuntimeSupervisor({
       resolveWorkerSpec: () => ({ command: 'python', cwd: '.' }),
       spawnChild: () => {
-        queueMicrotask(() => fake.emitLine({ jsonrpc: '2.0', method: 'event', params: { type: 'gateway.ready', payload: {} } }))
+        queueMicrotask(() =>
+          fake.emitLine({ jsonrpc: '2.0', method: 'event', params: { type: 'gateway.ready', payload: {} } })
+        )
+
         return fake as unknown as ChildProcess
       }
     })
+
     await supervisor.start('default')
     fake.emitLine({ jsonrpc: '2.0', id: 9, method: ARO_CLOUD_ID_TOKEN_METHOD, params: {} })
     await new Promise(resolve => setTimeout(resolve, 20))

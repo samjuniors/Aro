@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  classifyLocalBootFailure,
-  DEFAULT_CAUSE_RESOLUTIONS,
-  localBootFailureCopy
-} from './boot-failure-cause'
+import { classifyLocalBootFailure, DEFAULT_CAUSE_RESOLUTIONS, localBootFailureCopy } from './boot-failure-cause'
 
 const CAUSES = {
   antivirusQuarantine: 'antivirus quarantine copy',
@@ -29,11 +25,15 @@ describe('local boot failure classification (Step 7)', () => {
       )
     ).toBe('brokenVenv')
     expect(
-      classifyLocalBootFailure('error: uv trampoline failed to spawn Python child process: entity not found (os error 2)')
+      classifyLocalBootFailure(
+        'error: uv trampoline failed to spawn Python child process: entity not found (os error 2)'
+      )
     ).toBe('brokenVenv')
 
     // 1b. Runtime missing
-    expect(classifyLocalBootFailure('Hermes installation is missing or incomplete in ~/.aro/venv')).toBe('installMissing')
+    expect(classifyLocalBootFailure('Hermes installation is missing or incomplete in ~/.aro/venv')).toBe(
+      'installMissing'
+    )
     expect(classifyLocalBootFailure('ModuleNotFoundError: No module named hermes_cli')).toBe('installMissing')
 
     // 2. Port in use
@@ -45,8 +45,14 @@ describe('local boot failure classification (Step 7)', () => {
     expect(classifyLocalBootFailure('Backend exited repeatedly (restart count exceeded)')).toBe('crashLoop')
 
     // 4. Antivirus quarantine
-    expect(classifyLocalBootFailure('Operation did not complete successfully because the file contains a virus or potentially unwanted software')).toBe('antivirusQuarantine')
-    expect(classifyLocalBootFailure('Threat detected: Aro.exe quarantined by Windows Defender')).toBe('antivirusQuarantine')
+    expect(
+      classifyLocalBootFailure(
+        'Operation did not complete successfully because the file contains a virus or potentially unwanted software'
+      )
+    ).toBe('antivirusQuarantine')
+    expect(classifyLocalBootFailure('Threat detected: Aro.exe quarantined by Windows Defender')).toBe(
+      'antivirusQuarantine'
+    )
 
     // 5. Disk full
     expect(classifyLocalBootFailure('OSError: [Errno 28] No space left on device')).toBe('diskFull')
@@ -60,10 +66,14 @@ describe('local boot failure classification (Step 7)', () => {
     expect(classifyLocalBootFailure("EACCES: permission denied, open '/home/x/.hermes/state.db'")).toBe('permission')
     expect(classifyLocalBootFailure('Timed out connecting to OLYQA backend after 45000ms')).toBe('timedOut')
     expect(
-      classifyLocalBootFailure('Hermes backend exited with code 9009 (Python was not found; run without arguments to install from the Microsoft Store)')
+      classifyLocalBootFailure(
+        'Hermes backend exited with code 9009 (Python was not found; run without arguments to install from the Microsoft Store)'
+      )
     ).toBe('windowsStoreAlias')
     expect(
-      classifyLocalBootFailure('Hermes backend exited before it became ready (1).\nRecent backend output:\nTraceback (most recent call last):\n  File "x.py"')
+      classifyLocalBootFailure(
+        'Hermes backend exited before it became ready (1).\nRecent backend output:\nTraceback (most recent call last):\n  File "x.py"'
+      )
     ).toBe('exitedEarly')
     expect(classifyLocalBootFailure(null)).toBeNull()
   })
@@ -119,6 +129,8 @@ describe('local boot failure classification (Step 7)', () => {
         "Setting up OLYQA stopped during the 'Products' step.\nDetails: RuntimeError: an update is still running (Another OLYQA update is already running (started 24s ago, process 36244)."
       )
     ).toBe('setupBusy')
-    expect(classifyLocalBootFailure('OLYQA agent worker (default) did not emit gateway.ready within 90000ms')).toBe('timedOut')
+    expect(classifyLocalBootFailure('OLYQA agent worker (default) did not emit gateway.ready within 90000ms')).toBe(
+      'timedOut'
+    )
   })
 })

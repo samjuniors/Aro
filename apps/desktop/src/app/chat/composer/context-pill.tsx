@@ -13,7 +13,7 @@ export function ContextPill({
   gateway?: HermesGateway | null
   sessionId?: string | null
 }) {
-  const fallbackRequest = async <T = unknown>() => undefined as unknown as T
+  const fallbackRequest = async <T = unknown,>() => undefined as unknown as T
 
   const { breakdown } = useContextBreakdown({
     busy: Boolean(busy),
@@ -42,12 +42,7 @@ export function ContextPill({
         data-aro-context-ring=""
         role="img"
       >
-        <Ring
-          size={16}
-          stroke={2.2}
-          tone={percent >= 80 ? 'var(--aro-amber)' : 'var(--aro-ink-3)'}
-          value={percent}
-        />
+        <Ring size={16} stroke={2.2} tone={percent >= 80 ? 'var(--aro-amber)' : 'var(--aro-ink-3)'} value={percent} />
         <span className="tabular-nums">{percent}%</span>
       </div>
     </Tip>

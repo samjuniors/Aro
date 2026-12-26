@@ -51,8 +51,13 @@ it('loads the focused repository on open, follows A to B to A, and refreshes aft
   }
 
   const calls = list.mock.calls.length
-  act(() => { $busy.set(true) })
-  act(() => { $busy.set(false); $workspaceChangeTick.set($workspaceChangeTick.get() + 1) })
+  act(() => {
+    $busy.set(true)
+  })
+  act(() => {
+    $busy.set(false)
+    $workspaceChangeTick.set($workspaceChangeTick.get() + 1)
+  })
   await waitFor(() => expect(list.mock.calls.length).toBeGreaterThan(calls))
   expect(list.mock.lastCall?.[0]).toBe($currentCwd.get())
 })

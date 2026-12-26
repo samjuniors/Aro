@@ -80,9 +80,7 @@ export function TipBubble({ action, anchor, keybind, onClose, side, text, title 
             {/* Held off full strength so the title still leads. Everything here
                 is currentColor-relative, so it follows whatever the accent's
                 foreground is rather than pinning a grey that only works on glass. */}
-            <p className="mt-0.5 text-aro-xs text-current/85">
-              {text}
-            </p>
+            <p className="mt-0.5 text-aro-xs text-current/85">{text}</p>
             {combo && <KbdCombo className="mt-2" combo={combo} size="sm" variant="inverted" />}
             {action && (
               // The CTA: still not a focus trap — the button is tabbable when

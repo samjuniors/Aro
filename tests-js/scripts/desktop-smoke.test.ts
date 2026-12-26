@@ -174,6 +174,7 @@ test.each(['aro_cli', 'hermes_cli'])('a %s backend bound to the tree by environm
     // The app can resolve the venv shim to a shared interpreter before
     // spawning; neither the interpreter nor argv names the installed tree.
     const interpreter = path.join(home, 'system-python', 'python3.11')
+
     const base = { pid: process.pid, parentPid: 1, executable: interpreter, cwd: home,
       command: `"${interpreter}" "-m" "${cliPackage}.main" serve --host 127.0.0.1 --port 0` }
 

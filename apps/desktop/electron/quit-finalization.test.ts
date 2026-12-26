@@ -118,12 +118,14 @@ test('the admitted bound is looser than the final-phase bound, and arming twice 
   assert.equal(hardExit.mock.calls.length, 0)
 
   const posixSchedule = vi.fn()
+
   const posixFinalization = createQuitFinalization({
     isWindows: false,
     admittedTimeoutMs: 30_000,
     schedule: posixSchedule,
     hardExit: vi.fn()
   })
+
   posixFinalization.armAdmitted()
 
   assert.equal(posixSchedule.mock.calls.length, 0)

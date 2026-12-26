@@ -33,28 +33,37 @@ export const ALLOWED_AI_ROUTES = new Set([
  */
 export function assertTrustedAroGatewayOrigin(requestedUrl: string, configuredUrl?: string): string {
   const normalize = (input?: string): string => {
-    if (!input || typeof input !== 'string') {throw new Error('Trusted OLYQA Cloud Gateway is not configured')}
+    if (!input || typeof input !== 'string') {
+      throw new Error('Trusted OLYQA Cloud Gateway is not configured')
+    }
     let url: URL
+
     try {
       url = new URL(input)
     } catch {
       throw new Error('Invalid OLYQA Cloud Gateway URL')
     }
+
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') {
       throw new Error('OLYQA Cloud Gateway requires a clean HTTPS origin')
     }
+
     return url.origin
   }
+
   const pinned = normalize(configuredUrl)
+
   if (normalize(requestedUrl) !== pinned) {
     throw new Error('OLYQA Cloud Gateway origin does not match the trusted configured origin')
   }
+
   return pinned
 }
 
 function cleanUrl(baseUrl: string, path: string): string {
   const base = baseUrl.replace(/\/+$/, '')
   const sub = path.replace(/^\/+/, '')
+
   return `${base}/${sub}`
 }
 
@@ -66,14 +75,17 @@ export async function checkGatewayReady(
   try {
     const res = await fetcher(cleanUrl(gatewayUrl, '/ready'), {
       method: 'GET',
-      headers: { 'Accept': 'application/json' },
+      headers: { Accept: 'application/json' },
       redirect: 'error',
       signal: AbortSignal.timeout(6000)
     })
+
     if (!res.ok) {
       return { ok: false, status: `HTTP_${res.status}`, ai: false }
     }
+
     const data = await res.json()
+
     return {
       ok: data?.status === 'ready',
       status: data?.status || 'unknown',
@@ -85,18 +97,16 @@ export async function checkGatewayReady(
 }
 
 /** Fetch user identity and BYOK billing mode from gateway. */
-export async function getGatewayMe(
-  gatewayUrl: string,
-  idToken: string,
-  fetcher = fetch
-): Promise<AroGatewayMe> {
-  if (!idToken) {throw new Error('Authentication required for gateway access')}
+export async function getGatewayMe(gatewayUrl: string, idToken: string, fetcher = fetch): Promise<AroGatewayMe> {
+  if (!idToken) {
+    throw new Error('Authentication required for gateway access')
+  }
 
   const res = await fetcher(cleanUrl(gatewayUrl, '/v1/me'), {
     method: 'GET',
     headers: {
-      'Authorization': `Bearer ${idToken}`,
-      'Accept': 'application/json'
+      Authorization: `Bearer ${idToken}`,
+      Accept: 'application/json'
     },
     redirect: 'error',
     signal: AbortSignal.timeout(8000)
@@ -112,18 +122,16 @@ export async function getGatewayMe(
 }
 
 /** Fetch daily request and AI call usage quotas from D1 through gateway. */
-export async function getGatewayUsage(
-  gatewayUrl: string,
-  idToken: string,
-  fetcher = fetch
-): Promise<AroGatewayUsage> {
-  if (!idToken) {throw new Error('Authentication required for gateway access')}
+export async function getGatewayUsage(gatewayUrl: string, idToken: string, fetcher = fetch): Promise<AroGatewayUsage> {
+  if (!idToken) {
+    throw new Error('Authentication required for gateway access')
+  }
 
   const res = await fetcher(cleanUrl(gatewayUrl, '/v1/usage'), {
     method: 'GET',
     headers: {
-      'Authorization': `Bearer ${idToken}`,
-      'Accept': 'application/json'
+      Authorization: `Bearer ${idToken}`,
+      Accept: 'application/json'
     },
     redirect: 'error',
     signal: AbortSignal.timeout(8000)
@@ -154,26 +162,28 @@ export async function callGatewayAi(
   if (!ALLOWED_AI_ROUTES.has(route)) {
     throw new Error(`Route ${route} is not an authorized AI route on OLYQA Gateway`)
   }
+
   if (!idToken) {
     throw new Error('Authentication token required')
   }
+
   if (!providerKey) {
     throw new Error('Provider API key required for BYOK request')
   }
 
   const effectiveSignal = signal
-    ? (typeof (AbortSignal as any).any === 'function'
-        ? (AbortSignal as any).any([signal, AbortSignal.timeout(60000)])
-        : signal)
+    ? typeof (AbortSignal as any).any === 'function'
+      ? (AbortSignal as any).any([signal, AbortSignal.timeout(60000)])
+      : signal
     : AbortSignal.timeout(60000)
 
   const res = await fetcher(cleanUrl(gatewayUrl, route), {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${idToken}`,
+      Authorization: `Bearer ${idToken}`,
       'X-Aro-Provider-Key': providerKey,
       'Content-Type': 'application/json',
-      'Accept': payload?.stream === true ? 'text/event-stream' : 'application/json'
+      Accept: payload?.stream === true ? 'text/event-stream' : 'application/json'
     },
     body: JSON.stringify(payload),
     redirect: 'error',

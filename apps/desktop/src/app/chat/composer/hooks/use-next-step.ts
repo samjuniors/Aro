@@ -7,7 +7,6 @@ import { $nextSteps, clearNextStep, requestNextStep } from '@/store/next-step'
 import { $prChecksByCwd, checksState, describePrChecks } from '@/store/pr-checks'
 import { $todosBySession } from '@/store/todos'
 
-
 // Last busy state seen per session, so a turn ending is seen once even across remounts.
 const busyBySession = new Map<string, boolean>()
 // Same for the pull request's checks, so opening a task whose checks ended long ago asks nothing.
@@ -34,7 +33,12 @@ const askNextStep = (sessionId: string, messages: ChatMessage[], cwd: string) =>
     .slice(0, 5)
     .map(todo => `Plan step not done: ${todo.content.slice(0, 200)}`)
 
-  void requestNextStep(sessionId, user, agent, [describePrChecks($prChecksByCwd.get()[cwd]), ...open].filter(Boolean).join('\n'))
+  void requestNextStep(
+    sessionId,
+    user,
+    agent,
+    [describePrChecks($prChecksByCwd.get()[cwd]), ...open].filter(Boolean).join('\n')
+  )
 }
 
 /** The ghost suggestion for this session: asked for when a turn ends and when the pull request's checks finish,

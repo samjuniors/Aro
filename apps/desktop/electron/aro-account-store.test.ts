@@ -21,7 +21,10 @@ function createFakeIo(initialDisk: Record<string, any> = {}): { io: AroAccountSt
       value: Buffer.from(plaintext, 'utf8').toString('base64')
     }),
     decrypt: (secret: any) => {
-      if (!secret || secret.encoding !== 'safeStorage') {return ''}
+      if (!secret || secret.encoding !== 'safeStorage') {
+        return ''
+      }
+
       return Buffer.from(secret.value, 'base64').toString('utf8')
     },
     readStoreText: () => storeText,
@@ -105,6 +108,7 @@ describe('aro-account-store', () => {
     const { io: legacyIo } = createFakeIo({
       default: { encoding: 'plain', value: JSON.stringify(sampleSession) }
     })
+
     legacyIo.decrypt = entry => entry.value // emulate legacy desktop plaintext fallback
     expect(loadAroAccountSession(legacyIo, 'default')).toBeNull()
     expect(listStoredAroAccounts(legacyIo)).toEqual([])

@@ -205,10 +205,7 @@ export function IdeMark({ kind, size = 16, className }: MarkProps & { kind: stri
 
   return (
     <span
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-control font-semibold',
-        className
-      )}
+      className={cn('inline-flex shrink-0 items-center justify-center rounded-control font-semibold', className)}
       style={{
         width: size,
         height: size,

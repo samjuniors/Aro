@@ -611,7 +611,10 @@ export function migratePersistedTree(node: LayoutNode): LayoutNode {
     const { headerHidden, ...saved } = node as GroupNode & { headerHidden?: unknown }
     // The standalone review pane is gone: its diff is the Changes tab of `files`.
     const panes = saved.panes.filter(pane => pane !== 'review')
-    const rest = panes.length === saved.panes.length ? saved : { ...saved, active: saved.active === 'review' ? panes[0] : saved.active, panes }
+    const rest =
+      panes.length === saved.panes.length
+        ? saved
+        : { ...saved, active: saved.active === 'review' ? panes[0] : saved.active, panes }
     const isFilesGroup = rest.panes.includes('files')
     const rawTabStrip = isFilesGroup && rest.tabStrip === 'always' ? undefined : rest.tabStrip
     const tabStrip = rawTabStrip === 'always' || rawTabStrip === 'never' ? rawTabStrip : undefined

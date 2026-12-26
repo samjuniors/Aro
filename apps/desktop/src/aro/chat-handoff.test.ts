@@ -20,6 +20,8 @@ describe('chat handoff', () => {
 
     await expect(handRequestToChat('Fix this hunk', 'Could not open the chat composer')).resolves.toBe(false)
     expect($routeRequest.get()?.path).toBe(sessionRoute('stored-1'))
-    expect($notifications.get().some(n => n.kind === 'warning' && n.message === 'Could not open the chat composer')).toBe(true)
+    expect(
+      $notifications.get().some(n => n.kind === 'warning' && n.message === 'Could not open the chat composer')
+    ).toBe(true)
   }, 5_000)
 })

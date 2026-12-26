@@ -27,11 +27,19 @@ it('preserves saved legacy and profile skins when OLYQA has no palette preferenc
     return null
   }
 
-  render(<ThemeProvider><Consumer /></ThemeProvider>)
+  render(
+    <ThemeProvider>
+      <Consumer />
+    </ThemeProvider>
+  )
   expect(theme.themeName).toBe('ember')
-  act(() => { $connection.set({ profile: 'research', mode: 'local' } as never) })
+  act(() => {
+    $connection.set({ profile: 'research', mode: 'local' } as never)
+  })
   expect(theme.themeName).toBe('catppuccin')
-  act(() => { $connection.set({ profile: 'default', mode: 'local' } as never) })
+  act(() => {
+    $connection.set({ profile: 'default', mode: 'local' } as never)
+  })
   expect(theme.themeName).toBe('ember')
 })
 
@@ -45,9 +53,15 @@ it('uses Signature for a fresh OLYQA preference while retaining an explicit OLYQ
     return null
   }
 
-  render(<ThemeProvider><Consumer /></ThemeProvider>)
+  render(
+    <ThemeProvider>
+      <Consumer />
+    </ThemeProvider>
+  )
   expect(theme.themeName).toBe('codex')
-  act(() => { theme.setTheme('ember') })
+  act(() => {
+    theme.setTheme('ember')
+  })
   expect(theme.themeName).toBe('ember')
 })
 
@@ -56,11 +70,17 @@ it('keeps Codex mode, native caption contrast and boot appearance together throu
   root.dataset.aroUi = 'true'
   localStorage.setItem('aro.theme', 'codex')
   const caption = vi.fn()
-  vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({
-    getPropertyValue: () => root.dataset.hermesMode === 'light' ? '#f8f8f8' : '#1e1e1e'
-  }) as unknown as CSSStyleDeclaration)
+  vi.spyOn(window, 'getComputedStyle').mockImplementation(
+    () =>
+      ({
+        getPropertyValue: () => (root.dataset.hermesMode === 'light' ? '#f8f8f8' : '#1e1e1e')
+      }) as unknown as CSSStyleDeclaration
+  )
   const previous = window.hermesDesktop
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { ...previous, setTitleBarTheme: caption } })
+  Object.defineProperty(window, 'hermesDesktop', {
+    configurable: true,
+    value: { ...previous, setTitleBarTheme: caption }
+  })
   let theme!: ReturnType<typeof useTheme>
 
   function Consumer() {
@@ -70,7 +90,11 @@ it('keeps Codex mode, native caption contrast and boot appearance together throu
   }
 
   try {
-    render(<ThemeProvider><Consumer /></ThemeProvider>)
+    render(
+      <ThemeProvider>
+        <Consumer />
+      </ThemeProvider>
+    )
 
     for (const mode of ['dark', 'light', 'dark'] as const) {
       act(() => {

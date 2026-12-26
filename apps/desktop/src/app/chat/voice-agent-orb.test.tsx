@@ -2,11 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $companionAppearance, setCompanionAppearance } from '@/store/companion-appearance'
-import {
-  $companionHostVisible,
-  $companionOpenRequest,
-  requestCompanionPanel
-} from '@/store/companion-host'
+import { $companionHostVisible, $companionOpenRequest, requestCompanionPanel } from '@/store/companion-host'
 import { $petActivity, setPetInfo } from '@/store/pet'
 import { $petOverlayActive } from '@/store/pet-overlay'
 
@@ -113,9 +109,7 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
   })
 
   it('reflects voice status and conversation status in data-orb-state', () => {
-    const { baseElement, rerender } = render(
-      <VoiceAgentOrb voiceStatus="recording" />
-    )
+    const { baseElement, rerender } = render(<VoiceAgentOrb voiceStatus="recording" />)
 
     let orb = baseElement.querySelector('[data-testid="voice-agent-orb"]')
     expect(orb?.getAttribute('data-orb-state')).toBe('listening')
@@ -159,9 +153,11 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
   it('opens on click but only starts the microphone on an explicit voice action', () => {
     const onStartConversation = vi.fn()
     const onEndConversation = vi.fn()
+
     const { rerender } = render(
       <VoiceAgentOrb onEndConversation={onEndConversation} onStartConversation={onStartConversation} />
     )
+
     fireEvent.click(screen.getByTestId('orb-toggle-button'))
     expect(screen.getByRole('dialog', { name: 'OLYQA Companion' })).toBeTruthy()
     expect(onStartConversation).not.toHaveBeenCalled()
@@ -320,5 +316,4 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
     expect(companion?.getAttribute('data-companion-status')).toBe('needs-input')
     expect(baseElement.querySelector('[data-testid="aro-wisp"]')?.getAttribute('data-state')).toBe('attention')
   })
-
 })

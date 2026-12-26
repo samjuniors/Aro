@@ -28,7 +28,6 @@ import { $activeSessionId } from './session'
 import { $focusedSessionIsTile, $focusedStoredSessionId } from './session-focus'
 import { canOpenBrowserWindow, isBrowserWindow, openBrowserInNewWindow, windowBrowserTabId } from './windows'
 
-
 /**
  * PREVIEW RAIL — one list of tabs, one way in.
  *
@@ -97,7 +96,6 @@ export interface PreviewTab {
    *  workspace. Everything else is visible only in the session that owns it.
    *  Always written by this build, so a missing flag marks a legacy row. */
   pinned?: boolean
-
 }
 
 const TABS_STORAGE_KEY = 'hermes.desktop.previewTabs.v2'

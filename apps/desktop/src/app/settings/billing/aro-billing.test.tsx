@@ -149,6 +149,7 @@ describe('OLYQA Free Beta Plan & BYOK Billing Isolation', () => {
       idempotencyKey: 'idem-1',
       returnUrl: 'aro://settings'
     })
+
     expect(checkout.ok).toBe(false)
     expect(checkout.code).toBe('ARO_PAYMENTS_DISABLED')
 
@@ -172,6 +173,7 @@ describe('OLYQA Free Beta Plan & BYOK Billing Isolation', () => {
       provider: 'nous',
       provider_label: 'Nous Portal'
     }
+
     setBillingBlock('sess-1', block)
 
     render(<BillingBanner sessionId="sess-1" />)

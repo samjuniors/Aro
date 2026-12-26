@@ -19,7 +19,18 @@ import { Menubar } from 'radix-ui'
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
-import { appViewForPath, ARTIFACTS_ROUTE, CAPABILITIES_ROUTE, COMMAND_CENTER_ROUTE, CRON_ROUTE, MESSAGING_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, PROFILES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
+import {
+  appViewForPath,
+  ARTIFACTS_ROUTE,
+  CAPABILITIES_ROUTE,
+  COMMAND_CENTER_ROUTE,
+  CRON_ROUTE,
+  MESSAGING_ROUTE,
+  navigateToWorkspacePage,
+  NEW_CHAT_ROUTE,
+  PROFILES_ROUTE,
+  SETTINGS_ROUTE
+} from '@/app/routes'
 import { prepareDefaultNewSession } from '@/app/session/new-session-route'
 import { menuItemClass, menuItemFocusClass, menuMotionClass, menuSurfaceClass } from '@/components/ui/menu'
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
@@ -51,7 +62,9 @@ export function CodexNavigation() {
   const { themeName } = useTheme()
   useEffect(() => {
     const toggleFullscreen = (event: KeyboardEvent) => {
-      if (event.key !== 'F11' || event.repeat || !window.hermesDesktop?.windowControls.toggleFullscreen) { return }
+      if (event.key !== 'F11' || event.repeat || !window.hermesDesktop?.windowControls.toggleFullscreen) {
+        return
+      }
       event.preventDefault()
       window.hermesDesktop.windowControls.toggleFullscreen()
     }
@@ -68,9 +81,8 @@ export function CodexNavigation() {
       {destinations.map(item => {
         const IconComponent = themeName === 'charcoal' && 'charcoalIcon' in item ? item.charcoalIcon : item.icon
 
-        const isCurrent = item.path === NEW_CHAT_ROUTE
-          ? appViewForPath(pathname) === 'chat'
-          : pathname === item.path.split('?')[0]
+        const isCurrent =
+          item.path === NEW_CHAT_ROUTE ? appViewForPath(pathname) === 'chat' : pathname === item.path.split('?')[0]
 
         return (
           <button
@@ -78,7 +90,10 @@ export function CodexNavigation() {
             aria-label={t.aroNav[item.id]}
             key={item.path}
             onClick={() => {
-              if (item.path === NEW_CHAT_ROUTE) { prepareDefaultNewSession(); requestFreshSession() }
+              if (item.path === NEW_CHAT_ROUTE) {
+                prepareDefaultNewSession()
+                requestFreshSession()
+              }
               navigateToWorkspacePage(navigate, item.path)
             }}
             type="button"
@@ -87,11 +102,20 @@ export function CodexNavigation() {
           </button>
         )
       })}
-      <button aria-label={t.aroNav.searchCommands} onClick={event => openCommandPalette(event.currentTarget)} type="button">
+      <button
+        aria-label={t.aroNav.searchCommands}
+        onClick={event => openCommandPalette(event.currentTarget)}
+        type="button"
+      >
         <DotsThree size={18} />
       </button>
       <WorkspaceModeMenu variant="rail" />
-      <button aria-label={t.aroNav.settings} className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} type="button">
+      <button
+        aria-label={t.aroNav.settings}
+        className="aro-codex-rail-settings"
+        onClick={() => navigate(SETTINGS_ROUTE)}
+        type="button"
+      >
         <GearSix size={18} />
       </button>
       <CodexProfileMenu />
@@ -105,25 +129,52 @@ export function CodexWindowToolbar() {
   const showToolDetails = useStore($toolViewMode) === 'technical'
 
   const menus: { actions: { keybind?: string; label: string; run: () => void }[]; label: string }[] = [
-    { label: t.aroNav.menuFile, actions: [
-      { keybind: 'session.new', label: t.aroNav.newChat, run: () => { prepareDefaultNewSession(); requestFreshSession(); navigate(NEW_CHAT_ROUTE) } },
-      { label: t.aroNav.manageProfiles, run: () => navigate(PROFILES_ROUTE) }
-    ] },
-    { label: t.aroNav.menuEdit, actions: [
-      { keybind: 'nav.commandPalette', label: t.aroNav.searchCommands, run: () => openCommandPalette() },
-      { keybind: 'keybinds.openPanel', label: t.aroNav.keyboardShortcuts, run: () => navigate(`${SETTINGS_ROUTE}?tab=keybinds`) }
-    ] },
-    { label: t.aroNav.menuView, actions: [
-      { keybind: 'view.toggleSidebar', label: t.aroNav.toggleSidebar, run: toggleAroSidebar },
-      { label: showToolDetails ? t.aroNav.hideToolDetails : t.aroNav.showToolDetails, run: () => setToolViewMode(showToolDetails ? 'product' : 'technical') },
-      { label: t.aroNav.toggleFullScreen, run: () => window.hermesDesktop?.windowControls.toggleFullscreen?.() },
-      { label: t.aroNav.appearance, run: () => navigate(`${SETTINGS_ROUTE}?tab=config:appearance`) }
-    ] },
-    { label: t.aroNav.menuHelp, actions: [
-      { label: t.aroTour.replay, run: () => void showFirstSessionTour({ force: true }) },
-      { label: t.aroNav.aboutAro, run: () => navigate(`${SETTINGS_ROUTE}?tab=about`) },
-      { keybind: 'nav.settings', label: t.aroNav.settings, run: () => navigate(SETTINGS_ROUTE) }
-    ] }
+    {
+      label: t.aroNav.menuFile,
+      actions: [
+        {
+          keybind: 'session.new',
+          label: t.aroNav.newChat,
+          run: () => {
+            prepareDefaultNewSession()
+            requestFreshSession()
+            navigate(NEW_CHAT_ROUTE)
+          }
+        },
+        { label: t.aroNav.manageProfiles, run: () => navigate(PROFILES_ROUTE) }
+      ]
+    },
+    {
+      label: t.aroNav.menuEdit,
+      actions: [
+        { keybind: 'nav.commandPalette', label: t.aroNav.searchCommands, run: () => openCommandPalette() },
+        {
+          keybind: 'keybinds.openPanel',
+          label: t.aroNav.keyboardShortcuts,
+          run: () => navigate(`${SETTINGS_ROUTE}?tab=keybinds`)
+        }
+      ]
+    },
+    {
+      label: t.aroNav.menuView,
+      actions: [
+        { keybind: 'view.toggleSidebar', label: t.aroNav.toggleSidebar, run: toggleAroSidebar },
+        {
+          label: showToolDetails ? t.aroNav.hideToolDetails : t.aroNav.showToolDetails,
+          run: () => setToolViewMode(showToolDetails ? 'product' : 'technical')
+        },
+        { label: t.aroNav.toggleFullScreen, run: () => window.hermesDesktop?.windowControls.toggleFullscreen?.() },
+        { label: t.aroNav.appearance, run: () => navigate(`${SETTINGS_ROUTE}?tab=config:appearance`) }
+      ]
+    },
+    {
+      label: t.aroNav.menuHelp,
+      actions: [
+        { label: t.aroTour.replay, run: () => void showFirstSessionTour({ force: true }) },
+        { label: t.aroNav.aboutAro, run: () => navigate(`${SETTINGS_ROUTE}?tab=about`) },
+        { keybind: 'nav.settings', label: t.aroNav.settings, run: () => navigate(SETTINGS_ROUTE) }
+      ]
+    }
   ]
 
   return (
@@ -136,17 +187,30 @@ export function CodexWindowToolbar() {
             </button>
           </Menubar.Trigger>
           <Menubar.Portal>
-            <Menubar.Content align="start" className={`z-50 ${menuSurfaceClass} ${menuMotionClass} aro-codex-toolbar-menu`} sideOffset={4}>
+            <Menubar.Content
+              align="start"
+              className={`z-50 ${menuSurfaceClass} ${menuMotionClass} aro-codex-toolbar-menu`}
+              sideOffset={4}
+            >
               {menus.map(menu => (
                 <Menubar.Sub key={menu.label}>
-                  <Menubar.SubTrigger className={`${menuItemClass} ${menuItemFocusClass} data-[state=open]:bg-(--ui-control-active-background)`}>
+                  <Menubar.SubTrigger
+                    className={`${menuItemClass} ${menuItemFocusClass} data-[state=open]:bg-(--ui-control-active-background)`}
+                  >
                     {menu.label}
                     <CaretRight className="ms-auto" size={14} />
                   </Menubar.SubTrigger>
                   <Menubar.Portal>
-                    <Menubar.SubContent className={`z-50 ${menuSurfaceClass} ${menuMotionClass} aro-codex-toolbar-menu`} sideOffset={4}>
+                    <Menubar.SubContent
+                      className={`z-50 ${menuSurfaceClass} ${menuMotionClass} aro-codex-toolbar-menu`}
+                      sideOffset={4}
+                    >
                       {menu.actions.map(action => (
-                        <Menubar.Item className={`${menuItemClass} ${menuItemFocusClass}`} key={action.label} onSelect={action.run}>
+                        <Menubar.Item
+                          className={`${menuItemClass} ${menuItemFocusClass}`}
+                          key={action.label}
+                          onSelect={action.run}
+                        >
                           {action.label}
                           {action.keybind && <MenuHint actionId={action.keybind} />}
                         </Menubar.Item>

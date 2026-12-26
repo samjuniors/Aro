@@ -116,13 +116,31 @@ beforeEach(() => {
   getOfficialSkills.mockResolvedValue({ skills: [] })
   getSkillHubSources.mockResolvedValue({ sources: [], featured: [], installed: {}, index_available: false })
   searchSkillsHub.mockResolvedValue({ results: [], source_counts: {}, timed_out: [], installed: {} })
-  previewSkillHub.mockResolvedValue({ identifier: 'official/research/web-research', name: 'web-research', skill_md: '# Web research', files: ['SKILL.md'] })
-  scanSkillHub.mockResolvedValue({ identifier: 'official/research/web-research', name: 'web-research', policy: 'allow', verdict: 'clean', findings: [], severity_counts: {} })
+  previewSkillHub.mockResolvedValue({
+    identifier: 'official/research/web-research',
+    name: 'web-research',
+    skill_md: '# Web research',
+    files: ['SKILL.md']
+  })
+  scanSkillHub.mockResolvedValue({
+    identifier: 'official/research/web-research',
+    name: 'web-research',
+    policy: 'allow',
+    verdict: 'clean',
+    findings: [],
+    severity_counts: {}
+  })
   prepareSkillHubMutation.mockResolvedValue({
-    token: 'safe-plan', kind: 'uninstall', name: 'reviewer',
-    identifier: 'official/development/reviewer', source: 'official',
-    install_path: 'development/reviewer', current_hash: 'sha256:abcdef',
-    local_edits: false, backup_retained: true, requires_confirmation: true,
+    token: 'safe-plan',
+    kind: 'uninstall',
+    name: 'reviewer',
+    identifier: 'official/development/reviewer',
+    source: 'official',
+    install_path: 'development/reviewer',
+    current_hash: 'sha256:abcdef',
+    local_edits: false,
+    backup_retained: true,
+    requires_confirmation: true,
     expires_at: 9999999999
   })
   getSkillContent.mockResolvedValue({
@@ -285,15 +303,25 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
 
   it('uses native Skills Hub controls and prevents reinstalling an installed skill', async () => {
     const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
-    getOfficialSkills.mockResolvedValue({ skills: [{
-      category: 'research', description: 'Browse the web', identifier: 'official/research/web-research',
-      installed: false, name: 'web-research', tags: []
-    }] })
+    getOfficialSkills.mockResolvedValue({
+      skills: [
+        {
+          category: 'research',
+          description: 'Browse the web',
+          identifier: 'official/research/web-research',
+          installed: false,
+          name: 'web-research',
+          tags: []
+        }
+      ]
+    })
 
     await act(async () => {
-      render(<QueryClientProvider client={queryClient}>
-        <EmbeddedHubPicker installedNames={new Set(['web-research'])} profile={null} />
-      </QueryClientProvider>)
+      render(
+        <QueryClientProvider client={queryClient}>
+          <EmbeddedHubPicker installedNames={new Set(['web-research'])} profile={null} />
+        </QueryClientProvider>
+      )
     })
 
     expect(screen.getByRole('region', { name: 'OLYQA Skills Hub' })).toBeTruthy()
@@ -306,17 +334,31 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
   it('requires an explicit native security scan before enabling an install', async () => {
     const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
     const { installHubSkill } = await import('@/store/hub-actions')
-    getOfficialSkills.mockResolvedValue({ skills: [{
-      category: 'development', description: 'Review code', identifier: 'official/development/reviewer',
-      installed: false, name: 'reviewer', tags: []
-    }] })
+    getOfficialSkills.mockResolvedValue({
+      skills: [
+        {
+          category: 'development',
+          description: 'Review code',
+          identifier: 'official/development/reviewer',
+          installed: false,
+          name: 'reviewer',
+          tags: []
+        }
+      ]
+    })
     previewSkillHub.mockResolvedValue({
-      identifier: 'official/development/reviewer', name: 'reviewer',
-      skill_md: '# Reviewer', files: ['SKILL.md']
+      identifier: 'official/development/reviewer',
+      name: 'reviewer',
+      skill_md: '# Reviewer',
+      files: ['SKILL.md']
     })
     scanSkillHub.mockResolvedValue({
-      identifier: 'official/development/reviewer', name: 'reviewer',
-      policy: 'allow', verdict: 'clean', findings: [], severity_counts: {}
+      identifier: 'official/development/reviewer',
+      name: 'reviewer',
+      policy: 'allow',
+      verdict: 'clean',
+      findings: [],
+      severity_counts: {}
     })
     await act(async () => {
       render(
@@ -333,21 +375,33 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     await waitFor(() => expect(scanSkillHub).toHaveBeenCalledWith('official/development/reviewer', 'researcher'))
     await waitFor(() => expect(install.hasAttribute('disabled')).toBe(false))
     fireEvent.click(install)
-    await waitFor(() => expect(vi.mocked(installHubSkill)).toHaveBeenCalledWith(
-      'official/development/reviewer', 'researcher'
-    ))
+    await waitFor(() =>
+      expect(vi.mocked(installHubSkill)).toHaveBeenCalledWith('official/development/reviewer', 'researcher')
+    )
   })
 
   it('never enables installation when the scanner rejects a bundle', async () => {
     const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
-    getOfficialSkills.mockResolvedValue({ skills: [{
-      category: 'development', description: 'Review code', identifier: 'official/development/reviewer',
-      installed: false, name: 'reviewer', tags: []
-    }] })
+    getOfficialSkills.mockResolvedValue({
+      skills: [
+        {
+          category: 'development',
+          description: 'Review code',
+          identifier: 'official/development/reviewer',
+          installed: false,
+          name: 'reviewer',
+          tags: []
+        }
+      ]
+    })
     scanSkillHub.mockResolvedValue({
-      identifier: 'official/development/reviewer', name: 'reviewer',
-      policy: 'block', verdict: 'dangerous', findings: [],
-      policy_reason: 'Unsafe script', severity_counts: {}
+      identifier: 'official/development/reviewer',
+      name: 'reviewer',
+      policy: 'block',
+      verdict: 'dangerous',
+      findings: [],
+      policy_reason: 'Unsafe script',
+      severity_counts: {}
     })
     await act(async () => {
       render(
@@ -370,10 +424,14 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
 
     try {
       getSkillHubSources.mockResolvedValue({
-        sources: [], featured: [], index_available: false,
+        sources: [],
+        featured: [],
+        index_available: false,
         installed: {
           'official/development/reviewer': {
-            name: 'reviewer', trust_level: 'builtin', scan_verdict: 'clean'
+            name: 'reviewer',
+            trust_level: 'builtin',
+            scan_verdict: 'clean'
           }
         }
       })
@@ -393,9 +451,14 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Review removal' }))
       fireEvent.click(await screen.findByRole('button', { name: 'Confirm archive' }))
-      await waitFor(() => expect(runConfirmedHubMutation).toHaveBeenCalledWith(
-        'official/development/reviewer', 'uninstall', 'safe-plan', 'researcher'
-      ))
+      await waitFor(() =>
+        expect(runConfirmedHubMutation).toHaveBeenCalledWith(
+          'official/development/reviewer',
+          'uninstall',
+          'safe-plan',
+          'researcher'
+        )
+      )
     } finally {
       $preferredLocalTransport.set('hermes-serve')
     }

@@ -525,50 +525,38 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
           </DialogHeader>
           <div className="space-y-3 py-2 text-xs">
             <div>
-              <div className="font-medium text-muted-foreground text-aro-xs">
-                {ctrl.objectiveLabel}
-              </div>
+              <div className="font-medium text-muted-foreground text-aro-xs">{ctrl.objectiveLabel}</div>
               <div className="mt-0.5 text-foreground leading-relaxed break-words">{goal.title}</div>
             </div>
 
             {/* Contract fields */}
             {goal.contract.outcome && (
               <div>
-                <div className="font-medium text-muted-foreground text-aro-xs">
-                  {ctrl.contractOutcome}
-                </div>
+                <div className="font-medium text-muted-foreground text-aro-xs">{ctrl.contractOutcome}</div>
                 <div className="mt-0.5 text-foreground leading-relaxed">{goal.contract.outcome}</div>
               </div>
             )}
             {goal.contract.verification && (
               <div>
-                <div className="font-medium text-muted-foreground text-aro-xs">
-                  {ctrl.contractVerification}
-                </div>
+                <div className="font-medium text-muted-foreground text-aro-xs">{ctrl.contractVerification}</div>
                 <div className="mt-0.5 text-foreground leading-relaxed">{goal.contract.verification}</div>
               </div>
             )}
             {goal.contract.constraints && (
               <div>
-                <div className="font-medium text-muted-foreground text-aro-xs">
-                  {ctrl.contractConstraints}
-                </div>
+                <div className="font-medium text-muted-foreground text-aro-xs">{ctrl.contractConstraints}</div>
                 <div className="mt-0.5 text-foreground leading-relaxed">{goal.contract.constraints}</div>
               </div>
             )}
             {goal.contract.boundaries && (
               <div>
-                <div className="font-medium text-muted-foreground text-aro-xs">
-                  {ctrl.contractBoundaries}
-                </div>
+                <div className="font-medium text-muted-foreground text-aro-xs">{ctrl.contractBoundaries}</div>
                 <div className="mt-0.5 text-foreground leading-relaxed">{goal.contract.boundaries}</div>
               </div>
             )}
             {goal.contract.stop_when && (
               <div>
-                <div className="font-medium text-muted-foreground text-aro-xs">
-                  {ctrl.contractStopWhen}
-                </div>
+                <div className="font-medium text-muted-foreground text-aro-xs">{ctrl.contractStopWhen}</div>
                 <div className="mt-0.5 text-foreground leading-relaxed">{goal.contract.stop_when}</div>
               </div>
             )}
@@ -576,9 +564,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
             {/* Wait Barrier */}
             {goal.wait_barrier && (
               <div>
-                <div className="font-medium text-muted-foreground text-aro-xs">
-                  {ctrl.waitBarrierTitle}
-                </div>
+                <div className="font-medium text-muted-foreground text-aro-xs">{ctrl.waitBarrierTitle}</div>
                 <div className="mt-0.5 text-foreground leading-relaxed">
                   {goal.wait_barrier.type === 'until' &&
                     ctrl.waitUntil(new Date(goal.wait_barrier.until_at * 1000).toLocaleTimeString())}
@@ -594,9 +580,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
             {/* Quality Gates */}
             {goal.gates.length > 0 && (
               <div>
-                <div className="font-medium text-muted-foreground text-aro-xs">
-                  {ctrl.qualityGatesTitle}
-                </div>
+                <div className="font-medium text-muted-foreground text-aro-xs">{ctrl.qualityGatesTitle}</div>
                 <div className="mt-1 space-y-1.5">
                   {goal.gates.map((gate, i) => (
                     <div

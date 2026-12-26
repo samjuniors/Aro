@@ -65,15 +65,15 @@ export function AroRepoBar({
       : resolveAroSessionProjectId(session, explicitProjects, projectOwners, aroSessionProjectMap)
     : sessionId
       ? aroSessionProjectMap[sessionId] ||
-      (sessionId.startsWith('draft_') ? resolveAroDraftProjectId(aroDraftProjectId, projectScope) : null)
+        (sessionId.startsWith('draft_') ? resolveAroDraftProjectId(aroDraftProjectId, projectScope) : null)
       : resolveAroDraftProjectId(aroDraftProjectId, projectScope)
 
   const currentProject = currentProjectId ? explicitProjects.find(p => p.id === currentProjectId && !p.archived) : null
 
   const currentRoot = currentProject
     ? currentProject.primary_path ||
-    currentProject.folders?.[0]?.path ||
-    projectRootCwd(projects.find(item => item.id === currentProjectId))
+      currentProject.folders?.[0]?.path ||
+      projectRootCwd(projects.find(item => item.id === currentProjectId))
     : ''
 
   const folderName = currentRoot
@@ -204,7 +204,8 @@ export function AroRepoBar({
       <button aria-label={t.aroRepo.openChanges} className="repo-dock-repo" onClick={onOpenDiff} type="button">
         <IconGit className="repo-dock-repo-icon" size={13} />
         <span className="repo-dock-repo-name">{repoName}</span>
-        {isDemo && <span className="repo-dock-demo">DEMO</span>}{/* i18n-allow: badge code */}
+        {isDemo && <span className="repo-dock-demo">DEMO</span>}
+        {/* i18n-allow: badge code */}
       </button>
 
       <span className="repo-dock-sep" />
@@ -261,9 +262,7 @@ export function AroRepoBar({
             </div>
           ) : (
             <>
-              <div className="px-2 py-1 text-aro-xs font-medium text-aro-ink-4">
-                Branches
-              </div>
+              <div className="px-2 py-1 text-aro-xs font-medium text-aro-ink-4">Branches</div>
 
               {branches.length > 5 && (
                 <div className="mb-1 flex items-center gap-1.5 rounded-control border border-aro-line-soft bg-aro-sunken/40 px-2 py-1">
@@ -390,7 +389,12 @@ export function AroRepoBar({
             <IconGit size={12} /> Merge PR
           </button>
         )}
-        <button aria-label={t.aroRepo.projectSettings} className="repo-dock-gear" onClick={onOpenSettings} type="button">
+        <button
+          aria-label={t.aroRepo.projectSettings}
+          className="repo-dock-gear"
+          onClick={onOpenSettings}
+          type="button"
+        >
           <IconSettings size={13} />
         </button>
       </div>

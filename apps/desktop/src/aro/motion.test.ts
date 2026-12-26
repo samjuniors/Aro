@@ -24,7 +24,7 @@ describe('OLYQA Motion Token Contract (Phase 14)', () => {
       '--aro-dur-slow': '220ms',
       '--aro-dur-panel': '260ms',
       '--aro-dur-hero': '450ms',
-      '--aro-dur-ambient': '2200ms',
+      '--aro-dur-ambient': '2200ms'
     }
 
     for (const [token, value] of Object.entries(expectedDurations)) {
@@ -41,7 +41,7 @@ describe('OLYQA Motion Token Contract (Phase 14)', () => {
       '--aro-ease-out',
       '--aro-ease-in',
       '--aro-ease-out-quint',
-      '--aro-ease-spring',
+      '--aro-ease-spring'
     ]
 
     for (const easeToken of requiredEasings) {
@@ -56,7 +56,7 @@ describe('OLYQA Motion Token Contract (Phase 14)', () => {
       '--aro-dist-sm': '4px',
       '--aro-dist-md': '8px',
       '--aro-dist-lg': '16px',
-      '--aro-dist-xl': '28px',
+      '--aro-dist-xl': '28px'
     }
 
     for (const [token, value] of Object.entries(expectedDistances)) {
@@ -76,7 +76,7 @@ describe('OLYQA Motion Token Contract (Phase 14)', () => {
       '--duration-aro-hero: var(--aro-dur-hero);',
       '--ease-aro-standard: var(--aro-ease-standard);',
       '--ease-aro-out: var(--aro-ease-out);',
-      '--ease-aro-out-quint: var(--aro-ease-out-quint);',
+      '--ease-aro-out-quint: var(--aro-ease-out-quint);'
     ]
 
     for (const bridge of requiredBridges) {
@@ -99,7 +99,7 @@ describe('Compositor Animation Budget & Layout Invariant', () => {
       /\bbottom\s*:/i,
       /\bleft\s*:/i,
       /\bright\s*:/i,
-      /\bborder-width\s*:/i,
+      /\bborder-width\s*:/i
     ]
 
     let foundKeyframes = 0
@@ -145,8 +145,11 @@ describe('Reduced-Motion Parity Guard', () => {
     let i = openBrace + 1
 
     while (i < tokensCss.length && depth > 0) {
-      if (tokensCss[i] === '{') {depth++}
-      else if (tokensCss[i] === '}') {depth--}
+      if (tokensCss[i] === '{') {
+        depth++
+      } else if (tokensCss[i] === '}') {
+        depth--
+      }
 
       i++
     }

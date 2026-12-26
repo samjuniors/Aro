@@ -256,7 +256,5 @@ function Section({ children, className }: { children: ReactNode; className?: str
 }
 
 function SectionLabel({ children }: { children: string }) {
-  return (
-    <div className="text-aro-xs font-medium text-muted-foreground">{children}</div>
-  )
+  return <div className="text-aro-xs font-medium text-muted-foreground">{children}</div>
 }

@@ -153,9 +153,7 @@ export function TerminalFontSetting() {
             className="overflow-hidden px-1 py-2 text-sm text-(--ui-text-secondary)"
             style={{ fontFamily: previewFontFamily }}
           >
-            <span className="mr-2 text-aro-xs text-(--ui-text-tertiary)">
-              {copy.terminalFontPreview}
-            </span>
+            <span className="mr-2 text-aro-xs text-(--ui-text-tertiary)">{copy.terminalFontPreview}</span>
             <span> ~/project git:main ❯</span>
           </div>
         </div>

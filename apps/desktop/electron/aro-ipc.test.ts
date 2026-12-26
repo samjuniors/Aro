@@ -10,28 +10,30 @@ import path from 'node:path'
 
 import { beforeEach, test, vi } from 'vitest'
 
-const electronMock = vi.hoisted((): {
-  handlers: Map<string, (event: unknown, ...args: unknown[]) => unknown>
-  app: { getAppPath: () => string }
-  setAppPath: (value: string) => void
-  ipcMain: { handle: (channel: string, handler: (event: unknown, ...args: unknown[]) => unknown) => void }
-} => {
-  const handlers = new Map<string, (event: unknown, ...args: unknown[]) => unknown>()
-  let appPath = '/nonexistent/apps/desktop'
+const electronMock = vi.hoisted(
+  (): {
+    handlers: Map<string, (event: unknown, ...args: unknown[]) => unknown>
+    app: { getAppPath: () => string }
+    setAppPath: (value: string) => void
+    ipcMain: { handle: (channel: string, handler: (event: unknown, ...args: unknown[]) => unknown) => void }
+  } => {
+    const handlers = new Map<string, (event: unknown, ...args: unknown[]) => unknown>()
+    let appPath = '/nonexistent/apps/desktop'
 
-  return {
-    handlers,
-    app: { getAppPath: (): string => appPath },
-    setAppPath: (value: string): void => {
-      appPath = value
-    },
-    ipcMain: {
-      handle: (channel: string, handler: (event: unknown, ...args: unknown[]) => unknown): void => {
-        handlers.set(channel, handler)
+    return {
+      handlers,
+      app: { getAppPath: (): string => appPath },
+      setAppPath: (value: string): void => {
+        appPath = value
+      },
+      ipcMain: {
+        handle: (channel: string, handler: (event: unknown, ...args: unknown[]) => unknown): void => {
+          handlers.set(channel, handler)
+        }
       }
     }
   }
-})
+)
 
 vi.mock('electron', (): unknown => electronMock)
 
@@ -71,18 +73,21 @@ beforeEach((): void => {
   spawned.length = 0
   electronMock.handlers.clear()
   vi.mocked(spawn).mockReset()
-  vi.mocked(spawn).mockImplementation(
-    (() => {
-      const child = new FakeChild()
+  vi.mocked(spawn).mockImplementation((() => {
+    const child = new FakeChild()
 
-      spawned.push(child)
+    spawned.push(child)
 
-      return child
-    }) as unknown as typeof spawn
-  )
+    return child
+  }) as unknown as typeof spawn)
 })
 
-const SPEC = { command: '/fake/venv/bin/python', args: ['-m', 'aro_bridge.daemon', '--engine', 'demo'], env: {}, cwd: '/repo' }
+const SPEC = {
+  command: '/fake/venv/bin/python',
+  args: ['-m', 'aro_bridge.daemon', '--engine', 'demo'],
+  env: {},
+  cwd: '/repo'
+}
 
 interface FakeSender {
   id: number
@@ -125,7 +130,12 @@ async function startSession(
 
   assert.ok(child, 'daemon child spawned')
 
-  emitLine(child, { type: 'session_start', sessionId: 'as_test1', model: 'aro-4-70b', tools: ['web_search', 'page_reader'] })
+  emitLine(child, {
+    type: 'session_start',
+    sessionId: 'as_test1',
+    model: 'aro-4-70b',
+    tools: ['web_search', 'page_reader']
+  })
 
   const { sessionId } = (await pending) as { sessionId: string }
 
@@ -141,7 +151,12 @@ test('start resolves with the sessionId from the first session_start and forward
 
   assert.ok(child)
 
-  emitLine(child, { type: 'session_start', sessionId: 'as_fwd', model: 'aro-4-70b', tools: ['web_search', 'page_reader'] })
+  emitLine(child, {
+    type: 'session_start',
+    sessionId: 'as_fwd',
+    model: 'aro-4-70b',
+    tools: ['web_search', 'page_reader']
+  })
   emitLine(child, { type: 'thinking', label: 'Considering the request', ms: 4 })
   emitLine(child, { type: 'assistant_delta', text: 'hello ' })
 
@@ -154,7 +169,12 @@ test('start resolves with the sessionId from the first session_start and forward
     .map((call: unknown[]): unknown => call[1])
 
   assert.equal(forwarded.length, 3, 'every parsed event is forwarded, session_start included')
-  assert.deepEqual(forwarded[0], { type: 'session_start', sessionId: 'as_fwd', model: 'aro-4-70b', tools: ['web_search', 'page_reader'] })
+  assert.deepEqual(forwarded[0], {
+    type: 'session_start',
+    sessionId: 'as_fwd',
+    model: 'aro-4-70b',
+    tools: ['web_search', 'page_reader']
+  })
   assert.deepEqual(forwarded[1], { type: 'thinking', label: 'Considering the request', ms: 4 })
   assert.deepEqual(forwarded[2], { type: 'assistant_delta', text: 'hello ' })
 })
@@ -282,11 +302,17 @@ test('resolveDefaultAroDaemon builds the checkout spec (venv python, repo root)'
     assert.equal(scrubbedSpec.env.OPENAI_API_KEY, undefined)
     assert.equal(scrubbedSpec.env.OPENROUTER_API_KEY, undefined)
   } finally {
-    if (prevOpenAi === undefined) {delete process.env.OPENAI_API_KEY}
-    else {process.env.OPENAI_API_KEY = prevOpenAi}
+    if (prevOpenAi === undefined) {
+      delete process.env.OPENAI_API_KEY
+    } else {
+      process.env.OPENAI_API_KEY = prevOpenAi
+    }
 
-    if (prevOpenRouter === undefined) {delete process.env.OPENROUTER_API_KEY}
-    else {process.env.OPENROUTER_API_KEY = prevOpenRouter}
+    if (prevOpenRouter === undefined) {
+      delete process.env.OPENROUTER_API_KEY
+    } else {
+      process.env.OPENROUTER_API_KEY = prevOpenRouter
+    }
   }
 })
 
@@ -350,4 +376,3 @@ test('stop followed by start works cleanly and removes destroyed listener on tea
   assert.ok(nextSession.sessionId)
   assert.equal(sender.once.mock.calls.length, 2)
 })
-

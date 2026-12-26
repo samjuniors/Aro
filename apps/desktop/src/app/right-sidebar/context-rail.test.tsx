@@ -5,12 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { adapters } from '@/adapters'
 import { PRIMARY_SESSION_VIEW, SessionViewProvider } from '@/app/chat/session-view'
 import type { ChatMessage } from '@/lib/chat-messages'
-import {
-  $activeSessionId,
-  $selectedStoredSessionId,
-  $workspaceCwdOwner,
-  setCurrentCwd
-} from '@/store/session'
+import { $activeSessionId, $selectedStoredSessionId, $workspaceCwdOwner, setCurrentCwd } from '@/store/session'
 import { $todosBySession } from '@/store/todos'
 
 import { $rightSidebarSection, $workspaceOpenTabs, CHAT_TABS_STORAGE_KEY, setRightSidebarSection } from './store'
@@ -18,9 +13,9 @@ import { $rightSidebarSection, $workspaceOpenTabs, CHAT_TABS_STORAGE_KEY, setRig
 import { RightSidebarPane } from './index'
 
 function getWorkspaceTab(section: string) {
-  const tab = screen.getByRole('group', { name: 'Workspace tools' }).querySelector<HTMLButtonElement>(
-    `[data-workspace-tab="${section}"]`
-  )
+  const tab = screen
+    .getByRole('group', { name: 'Workspace tools' })
+    .querySelector<HTMLButtonElement>(`[data-workspace-tab="${section}"]`)
 
   if (!tab) {
     throw new Error(`Workspace tab "${section}" was not rendered`)
@@ -89,8 +84,8 @@ describe('Right Context Rail', () => {
       'test-session': [
         { id: '1', content: 'Configure OLYQA UI layer', status: 'completed' },
         { id: '2', content: 'Run verification tests', status: 'in_progress' },
-        { id: '3', content: 'Final code audit', status: 'pending' },
-      ],
+        { id: '3', content: 'Final code audit', status: 'pending' }
+      ]
     })
 
     render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
@@ -140,13 +135,13 @@ describe('Right Context Rail', () => {
     fireEvent.click(searchBtn)
 
     expect(screen.getByText('No workspace open')).toBeDefined()
-    expect(
-      screen.getByText('Open a project or folder to search text and code across workspace files.')
-    ).toBeDefined()
+    expect(screen.getByText('Open a project or folder to search text and code across workspace files.')).toBeDefined()
   })
 
   it('switches to Search section with workspace and allows searching', async () => {
-    const search = vi.spyOn(adapters.codeSearch, 'search').mockResolvedValue({ hits: [], scannedFiles: 1, truncated: false })
+    const search = vi
+      .spyOn(adapters.codeSearch, 'search')
+      .mockResolvedValue({ hits: [], scannedFiles: 1, truncated: false })
     setCurrentCwd('/repo')
 
     render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)

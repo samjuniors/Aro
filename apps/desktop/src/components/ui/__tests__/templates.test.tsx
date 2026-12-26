@@ -8,7 +8,7 @@ import {
   MasterDetailOverlayTemplate,
   PageTemplate,
   SettingsSubpageTemplate,
-  StateBox,
+  StateBox
 } from '../templates'
 
 afterEach(cleanup)
@@ -16,11 +16,7 @@ afterEach(cleanup)
 describe('Template fixtures', () => {
   it('renders PageTemplate with title, actions, and sections', () => {
     render(
-      <PageTemplate
-        actions={<button>New</button>}
-        description="Overview of your workspace"
-        title="Workspace Overview"
-      >
+      <PageTemplate actions={<button>New</button>} description="Overview of your workspace" title="Workspace Overview">
         <div>Content block</div>
       </PageTemplate>
     )
@@ -36,7 +32,7 @@ describe('Template fixtures', () => {
       <ListPageTemplate
         items={[
           { title: 'Project OLYQA', description: 'Main desktop port' },
-          { title: 'Agent Core', description: 'Underlying runner' },
+          { title: 'Agent Core', description: 'Underlying runner' }
         ]}
         onSearchChange={onSearch}
         title="Projects"
@@ -77,7 +73,7 @@ describe('Template fixtures', () => {
         detailTitle="API Keys"
         navItems={[
           { id: 'keys', label: 'API Keys', icon: DummyIcon, active: true, onClick: onSelect },
-          { id: 'models', label: 'Models', icon: DummyIcon, active: false, onClick: onSelect },
+          { id: 'models', label: 'Models', icon: DummyIcon, active: false, onClick: onSelect }
         ]}
       >
         <div>Keys list</div>
@@ -90,6 +86,7 @@ describe('Template fixtures', () => {
 
   it('renders SettingsSubpageTemplate with breadcrumbs and actions when dirty', () => {
     const onSave = vi.fn()
+
     const { rerender } = render(
       <SettingsSubpageTemplate
         breadcrumb={<span>Settings / Appearance</span>}
@@ -100,6 +97,7 @@ describe('Template fixtures', () => {
         <div>Theme settings</div>
       </SettingsSubpageTemplate>
     )
+
     expect(screen.getByText('Settings / Appearance')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull()
 
@@ -139,9 +137,8 @@ describe('Template fixtures', () => {
   })
 
   it('renders StateBox across loading, empty, and error states without shift', () => {
-    const { rerender } = render(
-      <StateBox state="loading" title="Loading items…" />
-    )
+    const { rerender } = render(<StateBox state="loading" title="Loading items…" />)
+
     expect(screen.getByText('Loading items…')).toBeTruthy()
 
     rerender(
@@ -157,12 +154,7 @@ describe('Template fixtures', () => {
     expect(screen.getByRole('button', { name: 'Create Item' })).toBeTruthy()
 
     rerender(
-      <StateBox
-        action={<button>Retry</button>}
-        description="Network error"
-        state="error"
-        title="Failed to load"
-      />
+      <StateBox action={<button>Retry</button>} description="Network error" state="error" title="Failed to load" />
     )
     expect(screen.getByText('Failed to load')).toBeTruthy()
     expect(screen.getByText('Network error')).toBeTruthy()

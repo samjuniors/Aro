@@ -1271,9 +1271,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
           </div>
           <div className="sidebar-audit-item">
             <span>{t.aroSidebar.remoteConnections}</span>
-            <span className="text-aro-xs">
-              {connectionsRegistry?.connections?.length || 1} registered
-            </span>
+            <span className="text-aro-xs">{connectionsRegistry?.connections?.length || 1} registered</span>
           </div>
           <div className="sidebar-audit-item">
             <span>{t.aroUi.prBranchFilters}</span>
@@ -1353,7 +1351,11 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             >
               <IconSearch size={16} />
               <span className="rail-label">{t.aroComposer.whereSearch}</span>
-              {searchHint && <span aria-hidden="true" className="rail-kbd ml-auto">{searchHint}</span>}
+              {searchHint && (
+                <span aria-hidden="true" className="rail-kbd ml-auto">
+                  {searchHint}
+                </span>
+              )}
             </button>
             <FeatureTip
               // It opens over the chat list, so only while that list is empty.
@@ -1427,9 +1429,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               </svg>
               <span className="rail-label">{t.aroSidebar.autopilot}</span>
               {autopilotOn > 0 ? (
-                <span className="ml-auto text-aro-xs text-aro-ink-4">
-                  {t.aroSidebar.autopilotOn(autopilotOn)}
-                </span>
+                <span className="ml-auto text-aro-xs text-aro-ink-4">{t.aroSidebar.autopilotOn(autopilotOn)}</span>
               ) : null}
             </button>
             <button
@@ -1575,9 +1575,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                   <div className="mb-2" data-sidebar-needs-you>
                     <div className="sidebar-projects-heading">
                       <span className="rail-label text-aro-amber-soft">{t.aroSidebar.needsYou}</span>
-                      <span className="ml-auto text-aro-xs text-aro-ink-4">
-                        {needsYouSessions.length}
-                      </span>
+                      <span className="ml-auto text-aro-xs text-aro-ink-4">{needsYouSessions.length}</span>
                     </div>
                     <div className="space-y-0.5">{needsYouSessions.map(renderSessionRow)}</div>
                   </div>
@@ -1609,9 +1607,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                       <span className="text-aro-xs font-medium text-aro-ink-3 group-hover/section:text-aro-ink transition-colors">
                         Pinned
                       </span>
-                      <span className="ml-auto shrink-0 text-aro-xs text-aro-ink-4">
-                        {totalPinnedCount}
-                      </span>
+                      <span className="ml-auto shrink-0 text-aro-xs text-aro-ink-4">{totalPinnedCount}</span>
                     </button>
 
                     {!isPinnedFolded && (
@@ -1651,9 +1647,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                       <span className="text-aro-xs font-medium text-aro-ink-3 group-hover/section:text-aro-ink transition-colors">
                         Projects
                       </span>
-                      <span className="ml-auto shrink-0 text-aro-xs text-aro-ink-4">
-                        {effectiveProjects.length}
-                      </span>
+                      <span className="ml-auto shrink-0 text-aro-xs text-aro-ink-4">{effectiveProjects.length}</span>
                     </button>
 
                     <div className="flex items-center gap-0.5 mr-1">

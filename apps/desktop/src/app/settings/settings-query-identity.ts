@@ -12,7 +12,9 @@ export function settingsDraftIdentity(
 ): string {
   return JSON.stringify([
     connectionId ?? '__disconnected__',
-    requestedProfile == null ? ['active', normalizeProfileKey(activeProfile)] : ['explicit', normalizeProfileKey(requestedProfile)]
+    requestedProfile == null
+      ? ['active', normalizeProfileKey(activeProfile)]
+      : ['explicit', normalizeProfileKey(requestedProfile)]
   ])
 }
 

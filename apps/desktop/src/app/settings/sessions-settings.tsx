@@ -156,9 +156,7 @@ function ArchivedSessionsSettings({ includeDefaultDirectory }: { includeDefaultD
         meta={sessions.length ? String(sessions.length) : undefined}
         title={s.archivedTitle}
       />
-      <p className="mb-2 text-aro-xs text-(--ui-text-tertiary)">
-        {s.archivedIntro}
-      </p>
+      <p className="mb-2 text-aro-xs text-(--ui-text-tertiary)">{s.archivedIntro}</p>
 
       {sessions.length === 0 ? (
         <EmptyState description={s.emptyArchivedDesc} title={s.emptyArchivedTitle} />
@@ -312,9 +310,7 @@ function AutoArchiveSetting() {
                 type="number"
                 value={days}
               />
-              <span className="text-aro-xs text-(--ui-text-tertiary)">
-                {s.autoArchiveDaysUnit}
-              </span>
+              <span className="text-aro-xs text-(--ui-text-tertiary)">{s.autoArchiveDaysUnit}</span>
             </div>
           }
           title={s.autoArchiveDaysLabel}
@@ -414,9 +410,7 @@ function DefaultProjectDirSetting() {
   return (
     <div className="mb-6">
       <SectionHeading icon={FolderOpen} page title={s.defaultDirTitle} />
-      <p className="mb-2 text-aro-xs text-(--ui-text-tertiary)">
-        {s.defaultDirDesc}
-      </p>
+      <p className="mb-2 text-aro-xs text-(--ui-text-tertiary)">{s.defaultDirDesc}</p>
       <ListRow
         action={
           <div className="flex items-center gap-3">

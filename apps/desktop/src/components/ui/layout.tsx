@@ -1,15 +1,6 @@
-import {
-  type ComponentType,
-  type HTMLAttributes,
-  isValidElement,
-  type ReactNode,
-} from 'react'
+import { type ComponentType, type HTMLAttributes, isValidElement, type ReactNode } from 'react'
 
-import {
-  FORM_MAX_W,
-  PAGE_INSET_X,
-  PAGE_MAX_W,
-} from '@/app/layout-constants'
+import { FORM_MAX_W, PAGE_INSET_X, PAGE_MAX_W } from '@/app/layout-constants'
 import { cn } from '@/lib/utils'
 
 export { EmptyState } from './empty-state'
@@ -88,12 +79,16 @@ export function PageHeader({
   icon: Icon,
   meta,
   sticky = false,
-  title,
+  title
 }: PageHeaderProps) {
   const renderIcon = () => {
-    if (!Icon) {return null}
+    if (!Icon) {
+      return null
+    }
 
-    if (isValidElement(Icon)) {return Icon}
+    if (isValidElement(Icon)) {
+      return Icon
+    }
     const IconComp = Icon as ComponentType<{ className?: string; size?: number }>
 
     return <IconComp className="size-5 shrink-0 text-muted-foreground" size={20} />
@@ -113,15 +108,11 @@ export function PageHeader({
           {renderIcon()}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="min-w-0 break-words text-aro-xl font-semibold text-foreground">
-                {title}
-              </h1>
+              <h1 className="min-w-0 break-words text-aro-xl font-semibold text-foreground">{title}</h1>
               {meta}
             </div>
             {description && (
-              <p className="mt-1 max-w-prose text-aro-md text-muted-foreground leading-relaxed">
-                {description}
-              </p>
+              <p className="mt-1 max-w-prose text-aro-md text-muted-foreground leading-relaxed">{description}</p>
             )}
           </div>
         </div>
@@ -162,9 +153,13 @@ export function Section({
   ...rest
 }: SectionProps) {
   const renderIcon = () => {
-    if (!Icon) {return null}
+    if (!Icon) {
+      return null
+    }
 
-    if (isValidElement(Icon)) {return Icon}
+    if (isValidElement(Icon)) {
+      return Icon
+    }
     const IconComp = Icon as ComponentType<{ className?: string; size?: number }>
 
     return <IconComp className="size-4 shrink-0 text-muted-foreground" size={16} />
@@ -177,10 +172,8 @@ export function Section({
       {...rest}
       className={cn(
         'mb-6',
-        variant === 'card' &&
-          'rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-4 sm:p-5',
-        variant === 'flat' &&
-          'border-b border-(--ui-stroke-tertiary)/50 pb-6 last:border-b-0',
+        variant === 'card' && 'rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-4 sm:p-5',
+        variant === 'flat' && 'border-b border-(--ui-stroke-tertiary)/50 pb-6 last:border-b-0',
         className
       )}
     >
@@ -188,21 +181,13 @@ export function Section({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             {renderIcon()}
-            {title && (
-              <span className="text-sm font-medium text-foreground">
-                {title}
-              </span>
-            )}
+            {title && <span className="text-sm font-medium text-foreground">{title}</span>}
             {meta}
           </div>
           {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}
         </div>
       )}
-      {description && (
-        <p className="mb-3 text-xs text-muted-foreground leading-relaxed">
-          {description}
-        </p>
-      )}
+      {description && <p className="mb-3 text-xs text-muted-foreground leading-relaxed">{description}</p>}
       <div className="space-y-3">{children}</div>
     </section>
   )
@@ -233,7 +218,7 @@ export function FormRow({
   hint,
   label,
   layout = 'responsive',
-  required = false,
+  required = false
 }: FormRowProps) {
   const isHorizontal = layout === 'horizontal'
   const isVertical = layout === 'vertical'
@@ -257,23 +242,13 @@ export function FormRow({
           </label>
           {aside}
         </div>
-        {description && (
-          <p className="mt-0.5 text-aro-xs text-muted-foreground leading-normal">
-            {description}
-          </p>
-        )}
-        {error && (
-          <p className="mt-1 text-aro-xs font-medium text-destructive leading-normal">
-            {error}
-          </p>
-        )}
-        {hint && !error && (
-          <p className="mt-0.5 text-aro-xs text-muted-foreground leading-normal">
-            {hint}
-          </p>
-        )}
+        {description && <p className="mt-0.5 text-aro-xs text-muted-foreground leading-normal">{description}</p>}
+        {error && <p className="mt-1 text-aro-xs font-medium text-destructive leading-normal">{error}</p>}
+        {hint && !error && <p className="mt-0.5 text-aro-xs text-muted-foreground leading-normal">{hint}</p>}
       </div>
-      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 @min-[32rem]/aro-page:max-w-xs">{children}</div>
+      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 @min-[32rem]/aro-page:max-w-xs">
+        {children}
+      </div>
     </div>
   )
 }
@@ -297,21 +272,21 @@ const gapClassMap = {
   3: 'gap-3',
   4: 'gap-4',
   6: 'gap-6',
-  8: 'gap-8',
+  8: 'gap-8'
 } as const
 
 const alignClassMap = {
   start: 'items-start',
   center: 'items-center',
   end: 'items-end',
-  stretch: 'items-stretch',
+  stretch: 'items-stretch'
 } as const
 
 const justifyClassMap = {
   start: 'justify-start',
   center: 'justify-center',
   end: 'justify-end',
-  between: 'justify-between',
+  between: 'justify-between'
 } as const
 
 export function Stack({
@@ -357,7 +332,7 @@ const inlineAlignClassMap = {
   baseline: 'items-baseline',
   center: 'items-center',
   end: 'items-end',
-  start: 'items-start',
+  start: 'items-start'
 } as const
 
 export function Inline({
@@ -397,21 +372,9 @@ export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
   className?: string
 }
 
-export function Toolbar({
-  children,
-  className,
-  end,
-  start,
-  ...rest
-}: ToolbarProps) {
+export function Toolbar({ children, className, end, start, ...rest }: ToolbarProps) {
   return (
-    <div
-      {...rest}
-      className={cn(
-        'mb-4 flex flex-wrap items-center justify-between gap-2.5',
-        className
-      )}
-    >
+    <div {...rest} className={cn('mb-4 flex flex-wrap items-center justify-between gap-2.5', className)}>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         {start}
         {children}

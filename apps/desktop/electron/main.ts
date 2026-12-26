@@ -832,7 +832,7 @@ if (DEV_CDP.port) {
   app.commandLine.appendSwitch('remote-debugging-address', '127.0.0.1')
   console.log(
     `[hermes] renderer debugging on http://127.0.0.1:${DEV_CDP.port} — anything that can reach it ` +
-    'can run code in the renderer. HERMES_DESKTOP_CDP_PORT=off to disable.'
+      'can run code in the renderer. HERMES_DESKTOP_CDP_PORT=off to disable.'
   )
 } else {
   const why = describeDevCdpDecision(DEV_CDP)
@@ -913,8 +913,8 @@ if (NVIDIA_EGL_FALLBACK.enable) {
   app.commandLine.appendSwitch('use-angle', 'swiftshader')
   console.log(
     `[hermes] NVIDIA EGL fallback enabled (${NVIDIA_EGL_FALLBACK.reason}); routing ANGLE ` +
-    'through SwiftShader. Witnessed GPU-process death probe (#40077, #124255); an app or ' +
-    'driver update re-probes hardware GL once. HERMES_DESKTOP_NVIDIA_SWIFTSHADER=0 to opt out.'
+      'through SwiftShader. Witnessed GPU-process death probe (#40077, #124255); an app or ' +
+      'driver update re-probes hardware GL once. HERMES_DESKTOP_NVIDIA_SWIFTSHADER=0 to opt out.'
   )
 }
 
@@ -948,7 +948,7 @@ if (NVIDIA_DRIVER_MAJOR !== null && process.platform === 'linux') {
 
     console.warn(
       `[hermes] NVIDIA GPU process died (reason=${details?.reason}, exit=${details?.exitCode}); ` +
-      'relaunching once with --use-angle=swiftshader (#40077, #124255)'
+        'relaunching once with --use-angle=swiftshader (#40077, #124255)'
     )
 
     try {
@@ -1002,7 +1002,7 @@ if (process.platform === 'linux') {
     app.commandLine.appendSwitch('disable-gpu-compositing')
     console.log(
       `[hermes] Linux GPU software fallback enabled (${linuxGpuDecision.reason}); disabling GPU ` +
-      'hardware acceleration after a GPU-child init failure (#124843). HERMES_DESKTOP_DISABLE_GPU=0 to opt out.'
+        'hardware acceleration after a GPU-child init failure (#124843). HERMES_DESKTOP_DISABLE_GPU=0 to opt out.'
     )
   }
 }
@@ -1272,7 +1272,7 @@ if (!isPrimaryInstance) {
   // window -- looks identical here and leaves every later launch dead too.
   console.error(
     '[hermes] another OLYQA Desktop instance holds the single-instance lock; exiting\n' +
-    '[hermes] if that instance has no window, end it (Task Manager, or `taskkill /IM electron.exe /F`) and launch again.'
+      '[hermes] if that instance has no window, end it (Task Manager, or `taskkill /IM electron.exe /F`) and launch again.'
   )
   app.exit(0)
 }
@@ -1309,7 +1309,9 @@ const HERMES_HOME: string = resolveDesktopHermesHome({
 
 if (foreignHermesHome) {
   process.env.HERMES_HOME = HERMES_HOME
-  console.warn(`[startup] Ignoring HERMES_HOME=${foreignHermesHome}: it holds an upstream Hermes Agent install. Using ${HERMES_HOME}.`)
+  console.warn(
+    `[startup] Ignoring HERMES_HOME=${foreignHermesHome}: it holds an upstream Hermes Agent install. Using ${HERMES_HOME}.`
+  )
 }
 
 // #77311: `desktop.electron_flags` and the renderer heap ceiling
@@ -2831,11 +2833,11 @@ function broadcastBootstrapEvent(ev) {
     bootstrapState.stages = {}
     bootstrapState.setupChoice = ev.active
       ? {
-        platform: ev.platform,
-        activeRoot: ev.activeRoot,
-        local: ev.local || 'none',
-        bundled: installShape() === 'bundled'
-      }
+          platform: ev.platform,
+          activeRoot: ev.activeRoot,
+          local: ev.local || 'none',
+          bundled: installShape() === 'bundled'
+        }
       : null
     bootstrapState.unsupportedPlatform = null
   } else if (ev.type === 'dismissed') {
@@ -4576,11 +4578,11 @@ async function backendCommandForPid(pid) {
 
     const args = IS_WINDOWS
       ? [
-        '-NoProfile',
-        '-NonInteractive',
-        '-Command',
-        `(Get-CimInstance Win32_Process -Filter 'ProcessId = ${pid}').CommandLine`
-      ]
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          `(Get-CimInstance Win32_Process -Filter 'ProcessId = ${pid}').CommandLine`
+        ]
       : ['-p', String(pid), '-o', 'command=']
 
     return (await execText(command, args)) || null
@@ -4776,7 +4778,7 @@ async function claimBackendChild(
     startMarker = pidOnlyStartMarker(child.pid)
     rememberLog(
       `WARNING: process start marker probe failed for live OLYQA backend PID ${child.pid}; ` +
-      `claiming with PID-only identity instead of stopping it: ${decision.reason}`
+        `claiming with PID-only identity instead of stopping it: ${decision.reason}`
     )
   } else {
     startMarker = decision.startMarker
@@ -5250,8 +5252,8 @@ function resolveWebDist() {
   if (IS_PACKAGED && /app\.asar(?=$|[\\/])/.test(fallback) && !fs.existsSync(fallback)) {
     rememberLog(
       `[web-dist] dashboard frontend dir resolved to an asar-internal path that ` +
-      `is not a real directory: ${fallback}. Static routes will 404. ` +
-      `Ensure dist/** is unpacked (asarUnpack) or set HERMES_DESKTOP_WEB_DIST.`
+        `is not a real directory: ${fallback}. Static routes will 404. ` +
+        `Ensure dist/** is unpacked (asarUnpack) or set HERMES_DESKTOP_WEB_DIST.`
     )
   }
 
@@ -5307,8 +5309,8 @@ function resolveRendererIndexWithMissing(): { index: string; missing: string[] }
 
     rememberLog(
       `[renderer] skipping torn renderer bundle at ${candidate}: ` +
-      `${missing.length} module file(s) named by index.html are missing ` +
-      `(${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ', …' : ''})`
+        `${missing.length} module file(s) named by index.html are missing ` +
+        `(${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ', …' : ''})`
     )
   }
 
@@ -5318,8 +5320,8 @@ function resolveRendererIndexWithMissing(): { index: string; missing: string[] }
     // it, because no amount of restarting repairs a torn bundle.
     rememberLog(
       `[renderer] every renderer bundle is incomplete (${present.join(', ')}). ` +
-      `The last update replaced the app while its files were locked. ` +
-      `Repair with: olyqa desktop --force-build`
+        `The last update replaced the app while its files were locked. ` +
+        `Repair with: olyqa desktop --force-build`
     )
 
     // present[0]'s own list, captured on the first loop iteration — never the
@@ -5332,8 +5334,8 @@ function resolveRendererIndexWithMissing(): { index: string; missing: string[] }
   // and the fix before Electron loads the missing file.
   rememberLog(
     `[renderer] index.html not found — the desktop app was packaged without a ` +
-    `renderer bundle. Tried: ${candidates.join(', ')}. ` +
-    `Rebuild with: olyqa desktop --force-build`
+      `renderer bundle. Tried: ${candidates.join(', ')}. ` +
+      `Rebuild with: olyqa desktop --force-build`
   )
 
   return { index: candidates[0], missing: [] }
@@ -5487,6 +5489,7 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
   //    venv is broken, record the preflight error so rungs 3-5 can still fall
   //    back to a healthy installed runtime before surfacing the preflight error.
   let devPreflightError: StartupPreflightError | null = null
+
   const overrideRoot: string | undefined =
     process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT)
 
@@ -5845,8 +5848,8 @@ function multipartBody(upload) {
   const body = Buffer.concat([
     Buffer.from(
       `--${boundary}\r\n` +
-      `Content-Disposition: form-data; name="file"; filename="${filename}"\r\n` +
-      `Content-Type: ${upload.contentType || 'application/octet-stream'}\r\n\r\n`
+        `Content-Disposition: form-data; name="file"; filename="${filename}"\r\n` +
+        `Content-Type: ${upload.contentType || 'application/octet-stream'}\r\n\r\n`
     ),
     Buffer.from(upload.bytes),
     Buffer.from(`\r\n--${boundary}--\r\n`)
@@ -5865,9 +5868,9 @@ function fetchJson(url, token, options: any = {}) {
         const { body, contentType } = options.upload
           ? multipartBody(options.upload)
           : {
-            body: options.body === undefined ? undefined : Buffer.from(JSON.stringify(options.body)),
-            contentType: 'application/json'
-          }
+              body: options.body === undefined ? undefined : Buffer.from(JSON.stringify(options.body)),
+              contentType: 'application/json'
+            }
 
         const parsed = new URL(url)
         const client = parsed.protocol === 'https:' ? https : http
@@ -6343,7 +6346,7 @@ async function previewFileTarget(rawTarget, baseDir) {
 
   const ext = path.extname(resolved).toLowerCase()
 
-    ; ({ resolvedPath: resolved } = await resolveReadableFileForIpc(resolved, { purpose: 'Preview target' }))
+  ;({ resolvedPath: resolved } = await resolveReadableFileForIpc(resolved, { purpose: 'Preview target' }))
 
   const mimeType = mimeTypeForPath(resolved)
   const metadata = previewFileMetadata(resolved, mimeType)
@@ -7002,15 +7005,15 @@ function buildApplicationMenu() {
       { type: 'separator' },
       IS_MAC
         ? {
-          // NO accelerator: on macOS a registered ⌘W is consumed by the OS
-          // menu before the web contents ever sees it (and registerAccelerator
-          // false is a no-op on mac — electron#18295). Leaving it off lets the
-          // `before-input-event` handler below intercept ⌘W and route it to the
-          // renderer's close-active-tab. Clicking the item still closes the tab
-          // (or window) via the same request.
-          click: () => sendClosePreviewRequested(),
-          label: 'Close'
-        }
+            // NO accelerator: on macOS a registered ⌘W is consumed by the OS
+            // menu before the web contents ever sees it (and registerAccelerator
+            // false is a no-op on mac — electron#18295). Leaving it off lets the
+            // `before-input-event` handler below intercept ⌘W and route it to the
+            // renderer's close-active-tab. Clicking the item still closes the tab
+            // (or window) via the same request.
+            click: () => sendClosePreviewRequested(),
+            label: 'Close'
+          }
         : { role: 'quit' }
     ]
   })
@@ -7033,12 +7036,12 @@ function buildApplicationMenu() {
       { role: 'selectAll' },
       ...(IS_MAC
         ? ([
-          { type: 'separator' },
-          {
-            label: 'Substitutions',
-            submenu: [{ role: 'showSubstitutions' }, { type: 'separator' }, { role: 'toggleTextReplacement' }]
-          }
-        ] satisfies MenuItemConstructorOptions[])
+            { type: 'separator' },
+            {
+              label: 'Substitutions',
+              submenu: [{ role: 'showSubstitutions' }, { type: 'separator' }, { role: 'toggleTextReplacement' }]
+            }
+          ] satisfies MenuItemConstructorOptions[])
         : [])
     ]
   })
@@ -7396,9 +7399,9 @@ function installDownloadHandling() {
         filters:
           extension || /^image\//i.test(item.getMimeType() || '')
             ? [
-              { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'] },
-              { name: 'All Files', extensions: ['*'] }
-            ]
+                { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'] },
+                { name: 'All Files', extensions: ['*'] }
+              ]
             : undefined
       })
     } catch {
@@ -8144,9 +8147,15 @@ function _aroAccountStoreIo(): AroAccountStoreIo {
   return {
     encrypt: value => encryptDesktopSecretStrict(value, safeStorage),
     decrypt: secret => {
-      if (secret?.encoding !== SAFE_STORAGE_ENCODING || typeof secret.value !== 'string') {return ''}
+      if (secret?.encoding !== SAFE_STORAGE_ENCODING || typeof secret.value !== 'string') {
+        return ''
+      }
+
       try {
-        if (!safeStorage.isEncryptionAvailable()) {return ''}
+        if (!safeStorage.isEncryptionAvailable()) {
+          return ''
+        }
+
         return safeStorage.decryptString(Buffer.from(secret.value, 'base64'))
       } catch {
         return ''
@@ -8154,6 +8163,7 @@ function _aroAccountStoreIo(): AroAccountStoreIo {
     },
     readStoreText: () => {
       const p = _aroAccountStorePath()
+
       return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '{}'
     },
     writeStoreText: (text: string) => {
@@ -8500,9 +8510,7 @@ async function discoverCloudAgents(org?: string) {
       // A 401 means the portal session lapsed (and silent renewal could not
       // recover it) — surface it as a re-login, not a generic failure.
       if (error && error.statusCode === 401) {
-        const err = new Error(
-          'Your OLYQA Cloud session has expired. Open Settings → Gateway and sign in again.'
-        ) as any
+        const err = new Error('Your OLYQA Cloud session has expired. Open Settings → Gateway and sign in again.') as any
 
         err.needsCloudLogin = true
         err.cause = error
@@ -9427,8 +9435,8 @@ async function saveRegistryConnection(input: any = {}) {
   const headers =
     input.headers && typeof input.headers === 'object'
       ? encryptIncomingRemoteHeaders(input.headers, existing?.headers, {
-        allowPlainText: input.allowPlainTextToken
-      })
+          allowPlainText: input.allowPlainTextToken
+        })
       : input.headers
 
   const merged = mergeConnectionInput({ ...input, token, headers }, existing)
@@ -9751,12 +9759,12 @@ function coerceDesktopConnectionConfig(input: any = {}, existing = readDesktopCo
   const cloudName =
     mode === 'cloud'
       ? String(
-        input.cloudName ??
-        (existingBlock.url && normalizeRemoteBaseUrl(remoteUrl) === normalizeRemoteBaseUrl(existingBlock.url)
-          ? existingBlock.name
-          : '') ??
-        ''
-      ).trim()
+          input.cloudName ??
+            (existingBlock.url && normalizeRemoteBaseUrl(remoteUrl) === normalizeRemoteBaseUrl(existingBlock.url)
+              ? existingBlock.name
+              : '') ??
+            ''
+        ).trim()
       : ''
 
   const incomingToken = typeof input.remoteToken === 'string' ? input.remoteToken.trim() : ''
@@ -9911,7 +9919,7 @@ async function buildRemoteConnection(
   if (!token) {
     throw new Error(
       'Remote OLYQA gateway is selected, but no session token is saved. ' +
-      'Open Settings → Gateway and save a token, or switch back to Local.'
+        'Open Settings → Gateway and save a token, or switch back to Local.'
     )
   }
 
@@ -10190,11 +10198,11 @@ async function teardownSshConnection(profile) {
         cleanupRemote:
           state.remotePlatform === 'Windows'
             ? async () => {
-              // connectWindowsRemote does not share POSIX lock/kill. Stay
-              // silent on the kill path, but leave a log so quit is not a
-              // mysterious no-op on Windows remotes.
-              sshRememberLog('[ssh] skip remote serve teardown on Windows remotes; POSIX disconnect does not apply')
-            }
+                // connectWindowsRemote does not share POSIX lock/kill. Stay
+                // silent on the kill path, but leave a log so quit is not a
+                // mysterious no-op on Windows remotes.
+                sshRememberLog('[ssh] skip remote serve teardown on Windows remotes; POSIX disconnect does not apply')
+              }
             : remoteLifecycle.disconnect
       }
     )
@@ -10503,7 +10511,7 @@ async function bootstrapSshConnectionInner(profile, sshConfig, reuseToken, sourc
 
   const created = !ssh
 
-  let removeForceCleanup = () => { }
+  let removeForceCleanup = () => {}
 
   if (created) {
     ssh = new SshConnection(
@@ -10629,7 +10637,7 @@ async function bootstrapSshConnectionInner(profile, sshConfig, reuseToken, sourc
 
   sshRememberLog(
     `[ssh] connection ${result.reused ? 'REUSED' : 'spawned'} dashboard: ` +
-    `${result.hermesVersion || 'hermes (version unknown)'} at ${result.hermesPath || '?'}`
+      `${result.hermesVersion || 'hermes (version unknown)'} at ${result.hermesPath || '?'}`
   )
 
   const connection = await buildRemoteConnection(
@@ -10764,14 +10772,14 @@ async function resolveRemoteBackend(
   const route = options.forceRegistryPrimary
     ? registryPrimaryBootRoute(registry)
     : resolveDesktopRemoteRoute({
-      config,
-      env: {
-        token: process.env.HERMES_DESKTOP_REMOTE_TOKEN,
-        url: process.env.HERMES_DESKTOP_REMOTE_URL
-      },
-      profile,
-      registry
-    })
+        config,
+        env: {
+          token: process.env.HERMES_DESKTOP_REMOTE_TOKEN,
+          url: process.env.HERMES_DESKTOP_REMOTE_URL
+        },
+        profile,
+        registry
+      })
 
   if (!route) {
     return null
@@ -10988,7 +10996,7 @@ async function testDesktopConnectionConfig(input: any = {}) {
       // indeterminate — unlike auth/host-key/unreachable, which are verdicts.
       let attempt = 0
 
-      for (; ;) {
+      for (;;) {
         try {
           await ssh.open()
           const platform: any = await detectRemotePlatform(ssh, sshConfig.remoteHermesPath || '')
@@ -11104,7 +11112,7 @@ async function testDesktopConnectionConfig(input: any = {}) {
     if (!probe.ok) {
       throw new Error(
         `Reached the gateway over HTTP, but the live WebSocket (/api/ws) connection failed: ${probe.reason} ` +
-        'The HTTP check can pass while the WebSocket is blocked by a proxy, firewall, or gateway auth/origin guard.'
+          'The HTTP check can pass while the WebSocket is blocked by a proxy, firewall, or gateway auth/origin guard.'
       )
     }
   }
@@ -12197,13 +12205,13 @@ async function recoverManagedSshUpdate(record) {
       } else if (disposition === 'abandon') {
         sshRememberLog(
           `[ssh-update] durable recovery for ${connectionId} stopped after ${attempts} attempt(s); ` +
-          `connection released with ${unrestored.length} scope(s) not restored (${unrestored.join(', ')}). ` +
-          'Reconnecting starts them again.'
+            `connection released with ${unrestored.length} scope(s) not restored (${unrestored.join(', ')}). ` +
+            'Reconnecting starts them again.'
         )
       } else {
         sshRememberLog(
           `[ssh-update] durable recovery for ${connectionId} left ${unrestored.length} scope(s) pending ` +
-          `(attempt ${attempts} of ${MAX_MANAGED_SSH_RECOVERY_ATTEMPTS}); will retry next launch`
+            `(attempt ${attempts} of ${MAX_MANAGED_SSH_RECOVERY_ATTEMPTS}); will retry next launch`
         )
       }
     } catch (error: any) {
@@ -12319,11 +12327,11 @@ function startPoolIdleReaper() {
       if (reapable) {
         const retiring = entry.process
           ? poolRetirer.retireIdle(profile, poolIdleMs(), candidate =>
-            Boolean(
-              Date.now() - (candidate.lastActiveAt || 0) > poolIdleMs() ||
-              (candidate.lastStreamedAt ? Date.now() - candidate.lastStreamedAt > POOL_PINNED_IDLE_MS : false)
+              Boolean(
+                Date.now() - (candidate.lastActiveAt || 0) > poolIdleMs() ||
+                (candidate.lastStreamedAt ? Date.now() - candidate.lastStreamedAt > POOL_PINNED_IDLE_MS : false)
+              )
             )
-          )
           : stopPoolBackend(profile)
 
         void retiring.catch(error => rememberLog(`Pool idle retirement failed: ${String(error)}`))
@@ -12620,7 +12628,7 @@ async function runPoolBackendStart(
   })
 
   // Exit/error can now arrive while the ownership claim is still pending.
-  startFailed.catch(() => { })
+  startFailed.catch(() => {})
 
   child.once('error', error => {
     rememberLog(`OLYQA backend for profile "${profile}" failed to start: ${error.message}`)
@@ -12655,7 +12663,7 @@ async function runPoolBackendStart(
     readyFile
   })
 
-  portAnnouncement.catch(() => { })
+  portAnnouncement.catch(() => {})
   await claimBackendChild(child, `${backend.command} ${backend.args.join(' ')}`, profile, backendNonce, outputTail)
   assertPoolEntryStillOwned(poolKey, entry, backendPool, localBackendLifecycle.signal)
 
@@ -12666,7 +12674,7 @@ async function runPoolBackendStart(
   assertPoolEntryStillOwned(poolKey, entry, backendPool, localBackendLifecycle.signal)
 
   if (readyFile) {
-    fs.unlink(readyFile, () => { })
+    fs.unlink(readyFile, () => {})
   }
 
   entry.port = port
@@ -13565,6 +13573,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
               stdio: ['ignore', 'pipe', 'pipe']
             })
           )
+
           hermesProcess = child
 
           // Buffer stdout+stderr from the instant of spawn (#93608): an early
@@ -13590,7 +13599,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
 
           // Mark handled so an early rejection (child dies during the claim) can't
           // surface as an unhandled rejection before the Promise.race below attaches.
-          portAnnouncement.catch(() => { })
+          portAnnouncement.catch(() => {})
 
           const claimedOwner = await backendConnectionState.claimProcess(
             connectionAttempt,
@@ -13623,7 +13632,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
           })
 
           // Prevent unhandled rejection if child emits error/exit before Promise.race attaches.
-          backendStartFailed.catch(() => { })
+          backendStartFailed.catch(() => {})
 
           child.once('error', error => {
             releaseBackendChild(child)
@@ -13666,9 +13675,11 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
           child.once('exit', (code, signal) => {
             releaseBackendChild(child)
             const tail = primaryOutputTail.describe()
+
             const exitError = new Error(
               `OLYQA backend exited before it became ready (${signal || code}).${tail} Log: ${DESKTOP_LOG_PATH}\n${recentHermesLog()}`
             )
+
             const willRetry = attempt < maxLocalAttempts && !backendReady && isRetryableStartupError(exitError)
 
             const owned = willRetry
@@ -13727,7 +13738,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
           backendConnectionState.assertCurrentAttempt(connectionAttempt)
 
           if (readyFile) {
-            fs.unlink(readyFile, () => { })
+            fs.unlink(readyFile, () => {})
           }
 
           const baseUrl = `http://127.0.0.1:${port}`
@@ -13772,7 +13783,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
           return { baseUrl, authToken, wsUrl }
         } catch (attemptError) {
           if (readyFile) {
-            fs.unlink(readyFile, () => { })
+            fs.unlink(readyFile, () => {})
           }
 
           // Detach only this failed attempt's child while keeping the outer
@@ -14472,7 +14483,9 @@ registerChatOnboardingWindow({ enabled: GUEST_ONBOARDING, mainWindow: (): Browse
 registerSetupWindow(
   () => mainWindow,
   win => {
-    if (!IS_WINDOWS || !GLASS_SUPPORTED) { return false }
+    if (!IS_WINDOWS || !GLASS_SUPPORTED) {
+      return false
+    }
     win.setBackgroundColor('#00000000')
     win.setBackgroundMaterial('acrylic')
     // Follow the app theme like the normal title bar does: dark glyphs vanish on a dark setup window.
@@ -15554,6 +15567,7 @@ function createWindow() {
   }
 
   const shouldMaximize = savedWindowState ? savedWindowState.isMaximized : true
+
   if (shouldMaximize) {
     mainWindow.maximize()
   }
@@ -15842,7 +15856,7 @@ function createWindow() {
       onFailedLoadBudgetExhausted: details => {
         rememberLog(
           `[renderer:main] load-failure budget exhausted; loading visible error page` +
-          `${details?.errorCode === undefined ? '' : ` code=${String(details.errorCode)}`}`
+            `${details?.errorCode === undefined ? '' : ` code=${String(details.errorCode)}`}`
         )
         void loadRendererLoadErrorPage(mainWindow, {
           errorCode: details?.errorCode,
@@ -15903,7 +15917,7 @@ function createWindow() {
   if (!DEV_SERVER && rendererIndex && tornAssets.length > 0) {
     rememberLog(
       `[renderer] primary window: chosen renderer bundle ${rendererIndex} is incomplete ` +
-      `(${tornAssets.length} missing asset(s)); loading visible repair page instead of a white screen`
+        `(${tornAssets.length} missing asset(s)); loading visible repair page instead of a white screen`
     )
     void loadRendererLoadErrorPage(mainWindow, {
       errorCode: 'ERR_FILE_NOT_FOUND',
@@ -15933,6 +15947,7 @@ function createWindow() {
   const startup = nativeLocalConnection(defaultRoute ?? { connectionId: null, profile: primaryProfileKey() }).then(
     native => (native ? undefined : defaultRoute ? connectDesktopProfileRoute(defaultRoute) : startHermes())
   )
+
   startup.catch(error => rememberLog(error.stack || error.message))
 
   mainWindow.webContents.once('did-finish-load', () => {
@@ -16006,6 +16021,7 @@ ipcMain.handle('hermes:connection', async (event, profile, extra) => {
     windowConnectionRoutes.get(event.sender.id),
     primaryProfileKey()
   )
+
   // httpBackend: the caller dials the dashboard HTTP/WS server itself.
   const native = extra?.httpBackend ? null : await nativeLocalConnection(route, event.sender)
 
@@ -16457,9 +16473,9 @@ ipcMain.handle('hermes:bootstrap:repair', async (): Promise<{ ok: boolean; bundl
 
   rememberLog(
     `[bootstrap] repair requested by renderer; forcing reinstall + clearing latched failure ` +
-    `(attempt=${repairDecision.attempt}/${MAX_BOOTSTRAP_REPAIR_SOFT_ATTEMPTS}, ` +
-    `primaryBackendAlive=${primaryBackendAlive}, ` +
-    `hardReinstall=${repairDecision.hardReinstall}): ${repairDecision.reason}`
+      `(attempt=${repairDecision.attempt}/${MAX_BOOTSTRAP_REPAIR_SOFT_ATTEMPTS}, ` +
+      `primaryBackendAlive=${primaryBackendAlive}, ` +
+      `hardReinstall=${repairDecision.hardReinstall}): ${repairDecision.reason}`
   )
 
   // The guard may decide the install is healthy enough that a restart
@@ -16515,10 +16531,10 @@ ipcMain.handle('hermes:connection-config:get', async (_event, profile) =>
 ipcMain.handle('hermes:plugin-profile-routes', async (_event, rawProfileNames) => {
   const fallbackProfileNames = Array.isArray(rawProfileNames)
     ? rawProfileNames
-      .filter(name => typeof name === 'string')
-      .map(name => name.trim())
-      .filter(Boolean)
-      .slice(0, 256)
+        .filter(name => typeof name === 'string')
+        .map(name => name.trim())
+        .filter(Boolean)
+        .slice(0, 256)
     : []
 
   const registry = readDesktopConnectionsRegistry()
@@ -16558,11 +16574,11 @@ ipcMain.handle('hermes:plugin-profile-routes', async (_event, rawProfileNames) =
 
   const localFallbackProfiles = localSource
     ? localRouteFallbackProfiles(
-      agents,
-      localSource.id,
-      fallbackProfileNames,
-      isLocalEnumerationFailure(localEnumeration?.error)
-    )
+        agents,
+        localSource.id,
+        fallbackProfileNames,
+        isLocalEnumerationFailure(localEnumeration?.error)
+      )
     : []
 
   if (localSource && localFallbackProfiles.length > 0) {
@@ -16760,7 +16776,7 @@ ipcMain.handle('hermes:connections:test', async (_event, id) => {
     if (!probe.ok) {
       throw new Error(
         `Reached the gateway over HTTP, but the live WebSocket (/api/ws) connection failed: ${probe.reason} ` +
-        'The HTTP check can pass while the WebSocket is blocked by a proxy, firewall, or gateway auth/origin guard.'
+          'The HTTP check can pass while the WebSocket is blocked by a proxy, firewall, or gateway auth/origin guard.'
       )
     }
   }
@@ -16983,39 +16999,39 @@ async function enumerateRegistryAgentSources(registry = readDesktopConnectionsRe
 
             const profileMetadata = Array.isArray(body?.profiles)
               ? Object.fromEntries(
-                body.profiles
-                  .map(profile => {
-                    const name = String(profile?.name || '').trim()
+                  body.profiles
+                    .map(profile => {
+                      const name = String(profile?.name || '').trim()
 
-                    if (!name) {
-                      return null
-                    }
+                      if (!name) {
+                        return null
+                      }
 
-                    const metadata: RosterProfileMetadata = {}
+                      const metadata: RosterProfileMetadata = {}
 
-                    if (typeof profile?.display_name === 'string' && profile.display_name.trim()) {
-                      metadata.display_name = profile.display_name.trim()
-                    }
+                      if (typeof profile?.display_name === 'string' && profile.display_name.trim()) {
+                        metadata.display_name = profile.display_name.trim()
+                      }
 
-                    // `/api/profiles` names the Bot Mode title `bot_title`. Carried even
-                    // when empty: "this backend has no title" is what lets the renderer
-                    // drop a stale local one instead of painting it on this bot.
-                    if (typeof profile?.bot_title === 'string') {
-                      metadata.title = profile.bot_title.trim()
-                    }
+                      // `/api/profiles` names the Bot Mode title `bot_title`. Carried even
+                      // when empty: "this backend has no title" is what lets the renderer
+                      // drop a stale local one instead of painting it on this bot.
+                      if (typeof profile?.bot_title === 'string') {
+                        metadata.title = profile.bot_title.trim()
+                      }
 
-                    if (profile?.ui_meta && typeof profile.ui_meta === 'object') {
-                      metadata.ui_meta = profile.ui_meta
-                    }
+                      if (profile?.ui_meta && typeof profile.ui_meta === 'object') {
+                        metadata.ui_meta = profile.ui_meta
+                      }
 
-                    if (typeof profile?.has_avatar === 'boolean') {
-                      metadata.has_avatar = profile.has_avatar
-                    }
+                      if (typeof profile?.has_avatar === 'boolean') {
+                        metadata.has_avatar = profile.has_avatar
+                      }
 
-                    return [name, metadata] as const
-                  })
-                  .filter((entry): entry is readonly [string, RosterProfileMetadata] => Boolean(entry))
-              )
+                      return [name, metadata] as const
+                    })
+                    .filter((entry): entry is readonly [string, RosterProfileMetadata] => Boolean(entry))
+                )
               : undefined
 
             // The root HERMES_HOME is an agent too; enumerations that omit it
@@ -17764,7 +17780,7 @@ async function interceptSessionRequestForRemote(request, registryConnectionId = 
       const body = request.body && typeof request.body === 'object' ? { ...request.body } : request.body
 
       if (body && ownerScope) {
-        ; (body as Record<string, unknown>).profile = ownerScope
+        ;(body as Record<string, unknown>).profile = ownerScope
       }
 
       return requestJsonForProfile(profile, pathname, method, body)
@@ -18004,11 +18020,12 @@ async function dispatchRegistryApiRequest(
   const connection: any = request?.passive
     ? await ensureRegistryBackend(registryConnectionId, routeProfile, '', { passive: true })
     : await backendDialClaims.run(backendScopeKey(registryConnectionId, routeProfile), () =>
-      ensureRegistryBackend(registryConnectionId, routeProfile, '', { spawnPriority })
-    )
+        ensureRegistryBackend(registryConnectionId, routeProfile, '', { spawnPriority })
+      )
 
   const requestPath = pathForRegistryBackendRequest(request.path, requestProfile, connection)
-  const purge = connection.mode === 'local' ? prepareLocalProviderKeyPurge(profileNameFromDeleteRequest(request)) : undefined
+  const purge =
+    connection.mode === 'local' ? prepareLocalProviderKeyPurge(profileNameFromDeleteRequest(request)) : undefined
 
   const response = await fetchJsonForBackend(connection, requestPath, {
     method: request?.method,
@@ -18094,7 +18111,8 @@ async function handleHermesApiRequest(request) {
   // teardown, afterProfileRequest), and the all-profiles session sidebar,
   // which only the dashboard's multi-profile handler can answer (one stdio
   // worker sees one profile's rows). The dashboard starts on demand for them.
-  const nativeProfileMutation = profileNameFromDeleteRequest(request) || profileRenameFromRequest(request)?.oldName || null
+  const nativeProfileMutation =
+    profileNameFromDeleteRequest(request) || profileRenameFromRequest(request)?.oldName || null
 
   if (
     isAroDirectStdioMode(aroRuntimeSupervisor) &&
@@ -18122,7 +18140,6 @@ async function handleHermesApiRequest(request) {
 
     return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
   }
-
 
   const profileRename = await prepareProfileRenameRequest(request)
   const tornDownProfile = await prepareProfileDeleteRequest(request)
@@ -19274,7 +19291,11 @@ let nativeWorkerRuntime: null | { python: string; baseArgs?: string[]; runtimeRo
  * The installed runtime a native stdio worker runs from, or null when none is
  * installed yet. A found runtime is remembered: REST routing asks per request.
  */
-async function resolveNativeWorkerRuntime(): Promise<null | { python: string; baseArgs?: string[]; runtimeRoot: string }> {
+async function resolveNativeWorkerRuntime(): Promise<null | {
+  python: string
+  baseArgs?: string[]
+  runtimeRoot: string
+}> {
   if (nativeWorkerRuntime) {
     return nativeWorkerRuntime
   }
@@ -19291,6 +19312,7 @@ async function resolveNativeWorkerRuntime(): Promise<null | { python: string; ba
     !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
     ACTIVE_HERMES_ROOT
   ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
+
   const runtimeRoot =
     rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
     rootCandidates[0] ??
@@ -19356,9 +19378,10 @@ async function resolveLocalAroWorkerEnvironment(
     throw new AroRuntimeWorkerError(`Invalid profile name "${profileName}".`, 'ARO_INVALID_PROFILE')
   }
 
-  const assertStart = () => assertLocalProfileCanStart(profileName, profileDeletionGate, key =>
-    directoryExists(path.join(HERMES_HOME, 'profiles', key))
-  )
+  const assertStart = () =>
+    assertLocalProfileCanStart(profileName, profileDeletionGate, key =>
+      directoryExists(path.join(HERMES_HOME, 'profiles', key))
+    )
 
   if (ensureExists) {
     assertStart()
@@ -19369,6 +19392,7 @@ async function resolveLocalAroWorkerEnvironment(
     !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
     ACTIVE_HERMES_ROOT
   ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
+
   const runtimeRoot =
     rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
     rootCandidates[0] ??
@@ -19400,11 +19424,15 @@ async function resolveLocalAroWorkerEnvironment(
     const rel = path.relative(profilesDir, profileHome)
 
     if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
-      throw new AroRuntimeWorkerError(`Profile path escapes profiles directory: "${profileName}".`, 'ARO_INVALID_PROFILE')
+      throw new AroRuntimeWorkerError(
+        `Profile path escapes profiles directory: "${profileName}".`,
+        'ARO_INVALID_PROFILE'
+      )
     }
   }
 
   const parentEnv = profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: profileName })
+
   // spawn() uses this env verbatim: without the (profile-scoped) parent env
   // the worker had no SystemRoot/LOCALAPPDATA/USERPROFILE/TEMP, so on Windows
   // it could not find Git Bash and the terminal tool failed for real tasks.
@@ -19413,6 +19441,7 @@ async function resolveLocalAroWorkerEnvironment(
     ...buildDesktopBackendEnv({ currentEnv: parentEnv }),
     HERMES_HOME: profileHome
   }
+
   delete workerEnv.HERMES_PROFILE
   delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
   // The worker's process cwd is the runtime root (the install dir); without this
@@ -19420,9 +19449,7 @@ async function resolveLocalAroWorkerEnvironment(
   workerEnv.TERMINAL_CWD = resolveHermesCwd()
 
   if (fs.existsSync(path.join(runtimeRoot, 'tui_gateway', 'entry.py'))) {
-    workerEnv.PYTHONPATH = workerEnv.PYTHONPATH
-      ? `${runtimeRoot}${path.delimiter}${workerEnv.PYTHONPATH}`
-      : runtimeRoot
+    workerEnv.PYTHONPATH = workerEnv.PYTHONPATH ? `${runtimeRoot}${path.delimiter}${workerEnv.PYTHONPATH}` : runtimeRoot
   }
 
   const canonicalHome = resolveCanonicalLocalProfileHome({
@@ -19507,6 +19534,7 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
     }
 
     const cwd = fs.existsSync(resolved.runtimeRoot) ? resolved.runtimeRoot : app.getPath('home')
+
     const vaultBroker = resolved.canonicalHome
       ? await prepareWindowsWorkerProviderVault({
           userData: app.getPath('userData'),
@@ -19544,7 +19572,9 @@ try {
       [...(chatWindows.size > 0 ? chatWindows : BrowserWindow.getAllWindows())].map(win => win.webContents)
   })
 } catch (error) {
-  rememberLog?.(`[aro-runtime] failed to register aro runtime IPC: ${error instanceof Error ? error.message : String(error)}`)
+  rememberLog?.(
+    `[aro-runtime] failed to register aro runtime IPC: ${error instanceof Error ? error.message : String(error)}`
+  )
 }
 
 try {
@@ -19563,9 +19593,9 @@ try {
       const rawCid = String(scope.connectionId ?? '').trim()
       const registry = readDesktopConnectionsRegistry()
       const effectiveCid = rawCid || String(registry?.primary ?? '').trim()
-      const isLocal = effectiveCid
-        ? effectiveCid === 'local'
-        : readDesktopConnectionConfig().mode !== 'remote'
+
+      const isLocal = effectiveCid ? effectiveCid === 'local' : readDesktopConnectionConfig().mode !== 'remote'
+
       const profileName = String(scope.profile || primaryProfileKey() || 'default').trim() || 'default'
 
       if (!isLocal) {
@@ -19609,7 +19639,9 @@ try {
     }
   })
 } catch (error) {
-  rememberLog?.(`[provider-keys] failed to register provider key IPC: ${error instanceof Error ? error.message : String(error)}`)
+  rememberLog?.(
+    `[provider-keys] failed to register provider key IPC: ${error instanceof Error ? error.message : String(error)}`
+  )
 }
 
 // Read synchronously by preload so the renderer knows before its connection
@@ -19633,6 +19665,7 @@ if (ARO_CLOUD_ENABLED) {
       ipcMain,
       openExternal: async url => {
         const res = await openExternalUrl(url)
+
         if (res.ok === false) {
           throw new Error(res.reason === 'failed' && res.message ? res.message : 'Could not open browser')
         }
@@ -19643,7 +19676,9 @@ if (ARO_CLOUD_ENABLED) {
       rememberLog
     })
   } catch (error) {
-    rememberLog?.(`[aro-auth] failed to register olyqa auth IPC: ${error instanceof Error ? error.message : String(error)}`)
+    rememberLog?.(
+      `[aro-auth] failed to register olyqa auth IPC: ${error instanceof Error ? error.message : String(error)}`
+    )
   }
 }
 
@@ -19695,7 +19730,9 @@ function reelectRemotePrimaryCronOwner(goneProfile: string): void {
   aroRemotePrimaryCronOwner = next
   aroRuntimeSupervisor.request('desktop.services.start', { cron: true }, { profile: next }).catch(error => {
     aroRemotePrimaryCronOwner = null
-    rememberLog(`[aro-runtime] cron ticker did not move to ${next}: ${error instanceof Error ? error.message : String(error)}`)
+    rememberLog(
+      `[aro-runtime] cron ticker did not move to ${next}: ${error instanceof Error ? error.message : String(error)}`
+    )
   })
 }
 
@@ -19722,7 +19759,9 @@ aroRuntimeSupervisor.onStatusChange(diag => {
     .request('desktop.services.start', { cron: aroWorkerOwnsCron(diag.profile) }, { profile: diag.profile })
     .catch(error => {
       aroServicesWorkerPids.delete(pid)
-      rememberLog(`[aro-runtime] background services did not start (${diag.profile}): ${error instanceof Error ? error.message : String(error)}`)
+      rememberLog(
+        `[aro-runtime] background services did not start (${diag.profile}): ${error instanceof Error ? error.message : String(error)}`
+      )
 
       // An installed runtime older than desktop.services.start answers -32601.
       // Its workers cannot host maintenance or cron, so start that profile's
@@ -19731,7 +19770,9 @@ aroRuntimeSupervisor.onStatusChange(diag => {
         aroLegacyServiceBackends.add(diag.profile)
         ensureBackend(diag.profile, { spawnPriority: 'background' }).catch(backendError => {
           aroLegacyServiceBackends.delete(diag.profile)
-          rememberLog(`[aro-runtime] fallback backend for services did not start (${diag.profile}): ${String(backendError)}`)
+          rememberLog(
+            `[aro-runtime] fallback backend for services did not start (${diag.profile}): ${String(backendError)}`
+          )
         })
       }
     })
@@ -20086,8 +20127,8 @@ async function runDesktopUninstall(mode: string): Promise<DesktopUninstallResult
     } else if (IS_WINDOWS) {
       rememberLog(
         '[uninstall] no system Python found for lite/full on Windows; falling back ' +
-        'to the venv python — venv files locked by the running interpreter may ' +
-        'remain and need manual deletion.'
+          'to the venv python — venv files locked by the running interpreter may ' +
+          'remain and need manual deletion.'
       )
     }
   }
@@ -20151,7 +20192,7 @@ async function runDesktopUninstall(mode: string): Promise<DesktopUninstallResult
 
   rememberLog(
     `[uninstall] launched detached cleanup (${mode}): ${scriptPath} ` +
-    `(removesAgent=${modeRemovesAgent(mode)} removesUserData=${modeRemovesUserData(mode)} bundle=${removeBundle || 'none'})`
+      `(removesAgent=${modeRemovesAgent(mode)} removesUserData=${modeRemovesUserData(mode)} bundle=${removeBundle || 'none'})`
   )
 
   // Give the renderer a beat to show its "uninstalling…" state, then quit so
@@ -20312,7 +20353,7 @@ ipcMain.handle('hermes:deep-link-ready', () => {
     _pendingDeepLink = null
     handleDeepLink(
       `${HERMES_PROTOCOL}://${queued.kind}/${encodeURIComponent(queued.name)}` +
-      (Object.keys(queued.params).length ? '?' + new URLSearchParams(queued.params).toString() : '')
+        (Object.keys(queued.params).length ? '?' + new URLSearchParams(queued.params).toString() : '')
     )
   }
 

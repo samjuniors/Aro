@@ -19,7 +19,10 @@ export function OverlayBreadcrumbHeader({ child, group, rootLabel, trailing }: O
   return (
     <div className={cn('mb-3 flex shrink-0 items-start justify-between gap-3', PAGE_INSET_X)}>
       <header className="min-w-0">
-        <nav aria-label={rootLabel} className="mb-1 flex min-w-0 flex-wrap items-center gap-1.5 text-aro-sm text-(--ui-text-secondary)">
+        <nav
+          aria-label={rootLabel}
+          className="mb-1 flex min-w-0 flex-wrap items-center gap-1.5 text-aro-sm text-(--ui-text-secondary)"
+        >
           <span>{rootLabel}</span>
           {child && (
             <>

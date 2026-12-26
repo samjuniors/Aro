@@ -65,7 +65,11 @@ const HintText: FC<{ children: ReactNode }> = ({ children }) => (
 const AroStreamPulse: FC = () => (
   <span aria-hidden="true" className="flex h-5 shrink-0 items-center gap-1">
     {[0, 1, 2].map(index => (
-      <span className="size-1.5 animate-aro-breathe rounded-full bg-aro-ink-3" key={index} style={{ animationDelay: `${index * 0.16}s` }} />
+      <span
+        className="size-1.5 animate-aro-breathe rounded-full bg-aro-ink-3"
+        key={index}
+        style={{ animationDelay: `${index * 0.16}s` }}
+      />
     ))}
   </span>
 )
@@ -365,7 +369,10 @@ export const TurnActivityIndicator: FC = () => {
   // A live local-model load is a named wait too — it must not wait out the
   // quiet window (the load IS the story from second one).
   const active =
-    working && !awaitingInput && !toolNarrating && (Boolean(hint) || localLoad !== null || (quietSince !== undefined && !thinkingNarrating))
+    working &&
+    !awaitingInput &&
+    !toolNarrating &&
+    (Boolean(hint) || localLoad !== null || (quietSince !== undefined && !thinkingNarrating))
 
   // Compaction owns the whole turn, so it keeps counting from the turn's start;
   // anything else counts from the moment the turn last produced something — the

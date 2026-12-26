@@ -11,10 +11,14 @@ function Workspace() {
   const ref = useRef<HTMLElement>(null)
   useWorkspaceFullscreen(ref, fullscreen)
 
-  return <aside aria-label="Workspace" popover={fullscreen ? 'manual' : undefined} ref={ref}>
-    <input aria-label="Tool draft" defaultValue="Unsaved work" />
-    <button onClick={() => setFullscreen(value => !value)} type="button">{fullscreen ? 'Restore' : 'Expand'}</button>
-  </aside>
+  return (
+    <aside aria-label="Workspace" popover={fullscreen ? 'manual' : undefined} ref={ref}>
+      <input aria-label="Tool draft" defaultValue="Unsaved work" />
+      <button onClick={() => setFullscreen(value => !value)} type="button">
+        {fullscreen ? 'Restore' : 'Expand'}
+      </button>
+    </aside>
+  )
 }
 
 it('expands the existing tool into the native top layer without losing its draft', () => {

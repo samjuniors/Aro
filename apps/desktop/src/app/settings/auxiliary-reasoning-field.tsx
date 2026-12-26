@@ -17,7 +17,12 @@ interface AuxiliaryReasoningFieldProps {
 
 // The owner keys this field by task/provider/model so disclosure cannot follow
 // a different model while the draft's saved effort remains intact.
-export function AuxiliaryReasoningField({ taskLabel, reasoningSupported, value, onChange }: AuxiliaryReasoningFieldProps) {
+export function AuxiliaryReasoningField({
+  taskLabel,
+  reasoningSupported,
+  value,
+  onChange
+}: AuxiliaryReasoningFieldProps) {
   const { t } = useI18n()
   const m = t.settings.model
   const [disclosed, setDisclosed] = useState(false)
@@ -45,7 +50,11 @@ export function AuxiliaryReasoningField({ taskLabel, reasoningSupported, value, 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-muted-foreground">{m.reasoning}</span>
           <Select onValueChange={onChange} value={value}>
-            <SelectTrigger aria-label={`${taskLabel} reasoning effort`} className={cn('min-w-32', CONTROL_TEXT)} ref={trigger}>
+            <SelectTrigger
+              aria-label={`${taskLabel} reasoning effort`}
+              className={cn('min-w-32', CONTROL_TEXT)}
+              ref={trigger}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

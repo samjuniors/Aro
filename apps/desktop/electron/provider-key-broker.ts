@@ -30,9 +30,10 @@ export function resolveProviderKeyHelperPath({
   resourcesPath?: string
   isPackaged: boolean
 }): string | null {
-  const candidates = isPackaged && resourcesPath
-    ? [path.join(resourcesPath, 'provider-key-prompt.exe')]
-    : [path.join(appRoot, 'build', 'provider-key-prompt.exe')]
+  const candidates =
+    isPackaged && resourcesPath
+      ? [path.join(resourcesPath, 'provider-key-prompt.exe')]
+      : [path.join(appRoot, 'build', 'provider-key-prompt.exe')]
 
   for (const candidate of candidates) {
     try {
@@ -96,16 +97,18 @@ export function resolveCanonicalLocalProfileHome({
 
   const rootResolved = path.resolve(hermesHome)
 
-  const target = profileName === 'default'
-    ? rootResolved
-    : path.resolve(path.join(rootResolved, 'profiles', profileName))
+  const target =
+    profileName === 'default' ? rootResolved : path.resolve(path.join(rootResolved, 'profiles', profileName))
 
   if (profileName !== 'default') {
     const profilesRoot = path.resolve(rootResolved, 'profiles')
     const rel = path.relative(profilesRoot, target)
 
     if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
-      throw new AroRuntimeWorkerError(`Profile path escapes profiles directory: "${profileName}".`, 'ARO_INVALID_PROFILE')
+      throw new AroRuntimeWorkerError(
+        `Profile path escapes profiles directory: "${profileName}".`,
+        'ARO_INVALID_PROFILE'
+      )
     }
   }
 
@@ -202,10 +205,12 @@ export async function runProviderKeyMigrationCoordinator({
         // Ignore termination race after timeout.
       }
 
-      done(new AroRuntimeWorkerError(
-        'Timed out preparing Windows provider credential protection for this profile.',
-        'ARO_PROVIDER_KEY_MIGRATION_FAILED'
-      ))
+      done(
+        new AroRuntimeWorkerError(
+          'Timed out preparing Windows provider credential protection for this profile.',
+          'ARO_PROVIDER_KEY_MIGRATION_FAILED'
+        )
+      )
     }, timeoutMs)
 
     child.stdin?.on('error', () => {
@@ -238,10 +243,12 @@ export async function runProviderKeyMigrationCoordinator({
           // Ignore kill error on oversized offer.
         }
 
-        done(new AroRuntimeWorkerError(
-          'Legacy provider credential migration payload exceeded safe bounds.',
-          'ARO_PROVIDER_KEY_MIGRATION_FAILED'
-        ))
+        done(
+          new AroRuntimeWorkerError(
+            'Legacy provider credential migration payload exceeded safe bounds.',
+            'ARO_PROVIDER_KEY_MIGRATION_FAILED'
+          )
+        )
 
         return
       }
@@ -259,10 +266,12 @@ export async function runProviderKeyMigrationCoordinator({
           // Ignore kill error on unexpected extra frame.
         }
 
-        done(new AroRuntimeWorkerError(
-          'Unexpected legacy provider credential migration exchange.',
-          'ARO_PROVIDER_KEY_MIGRATION_FAILED'
-        ))
+        done(
+          new AroRuntimeWorkerError(
+            'Unexpected legacy provider credential migration exchange.',
+            'ARO_PROVIDER_KEY_MIGRATION_FAILED'
+          )
+        )
 
         return
       }
@@ -278,10 +287,12 @@ export async function runProviderKeyMigrationCoordinator({
           // Ignore kill error on malformed offer.
         }
 
-        done(new AroRuntimeWorkerError(
-          'Malformed legacy provider credential migration request.',
-          'ARO_PROVIDER_KEY_MIGRATION_FAILED'
-        ))
+        done(
+          new AroRuntimeWorkerError(
+            'Malformed legacy provider credential migration request.',
+            'ARO_PROVIDER_KEY_MIGRATION_FAILED'
+          )
+        )
 
         return
       }
@@ -290,10 +301,12 @@ export async function runProviderKeyMigrationCoordinator({
     })
 
     child.once('error', error => {
-      done(new AroRuntimeWorkerError(
-        `Could not start Windows provider-key migration: ${error.message}`,
-        'ARO_PROVIDER_KEY_MIGRATION_FAILED'
-      ))
+      done(
+        new AroRuntimeWorkerError(
+          `Could not start Windows provider-key migration: ${error.message}`,
+          'ARO_PROVIDER_KEY_MIGRATION_FAILED'
+        )
+      )
     })
 
     child.once('close', code => {
@@ -309,11 +322,13 @@ export async function runProviderKeyMigrationCoordinator({
 
       const detail = stderrText.trim()
 
-      done(new AroRuntimeWorkerError(
-        detail || 'Windows provider-key migration could not obtain exclusive profile ownership.',
-        // Exit 3: the preflight found another process holding the profile; nothing was changed.
-        code === 3 ? 'ARO_PROVIDER_KEY_MIGRATION_BLOCKED' : 'ARO_PROVIDER_KEY_MIGRATION_FAILED'
-      ))
+      done(
+        new AroRuntimeWorkerError(
+          detail || 'Windows provider-key migration could not obtain exclusive profile ownership.',
+          // Exit 3: the preflight found another process holding the profile; nothing was changed.
+          code === 3 ? 'ARO_PROVIDER_KEY_MIGRATION_BLOCKED' : 'ARO_PROVIDER_KEY_MIGRATION_FAILED'
+        )
+      )
     })
   })
 }
@@ -387,7 +402,9 @@ export async function prepareWindowsWorkerProviderVault({
         error.code === 'ARO_PROVIDER_KEY_MIGRATION_BLOCKED' &&
         !isLegacyOpenAISlotRetired(canonicalHome)
       ) {
-        log?.(`[provider-key] secure key storage postponed, using the key in .env until the next start: ${error.message}`)
+        log?.(
+          `[provider-key] secure key storage postponed, using the key in .env until the next start: ${error.message}`
+        )
 
         return null
       }

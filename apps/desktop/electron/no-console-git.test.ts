@@ -22,12 +22,26 @@ const gitArgs = ['-c', 'windows.appendAtomically=false', 'merge-base', '--is-anc
 const gitBin = 'C:\\Program Files\\Git\\cmd\\git.exe'
 
 test('piped Git inherits runtime settings without inheriting shell pagers or editors', () => {
-  const parent = { PATH: 'tools', GIT_PAGER: 'less', Pager: 'more', EDITOR: 'code', VISUAL: 'code', GIT_EDITOR: 'code', GIT_SEQUENCE_EDITOR: 'code', GIT_TERMINAL_PROMPT: '0' }
+  const parent = {
+    PATH: 'tools',
+    GIT_PAGER: 'less',
+    Pager: 'more',
+    EDITOR: 'code',
+    VISUAL: 'code',
+    GIT_EDITOR: 'code',
+    GIT_SEQUENCE_EDITOR: 'code',
+    GIT_TERMINAL_PROMPT: '0'
+  }
   const env = noConsoleGitEnv(parent, gitBin)
 
   assert.equal(env.PATH, parent.PATH)
   assert.equal(env.GIT_TERMINAL_PROMPT, parent.GIT_TERMINAL_PROMPT)
-  assert.equal(Object.keys(env).some(key => ['PAGER', 'GIT_PAGER', 'EDITOR', 'VISUAL', 'GIT_EDITOR', 'GIT_SEQUENCE_EDITOR'].includes(key.toUpperCase())), false)
+  assert.equal(
+    Object.keys(env).some(key =>
+      ['PAGER', 'GIT_PAGER', 'EDITOR', 'VISUAL', 'GIT_EDITOR', 'GIT_SEQUENCE_EDITOR'].includes(key.toUpperCase())
+    ),
+    false
+  )
   assert.equal(parent.GIT_PAGER, 'less')
   assert.equal(JSON.parse(env.HERMES_GIT_ARGV0!), gitBin)
 })

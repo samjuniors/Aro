@@ -43,11 +43,7 @@ const canRunInTerminal = () => typeof window !== 'undefined' && Boolean(window.h
 // Parallel group headers ("Connected", "Other providers") so the expanded list
 // reads as its own section instead of bleeding into the connected group.
 function GroupLabel({ children }: { children: ReactNode }) {
-  return (
-    <p className="mt-3 px-0.5 text-aro-xs font-medium text-(--ui-text-tertiary)">
-      {children}
-    </p>
-  )
+  return <p className="mt-3 px-0.5 text-aro-xs font-medium text-(--ui-text-tertiary)">{children}</p>
 }
 
 // Sub-views surfaced as a sidebar subnav: account sign-in vs raw API keys.
@@ -194,19 +190,11 @@ function OAuthPicker({
     <section className="mb-5 grid gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <SettingsCategoryHeading icon={KeyRound} title={p.connectAccount} />
-        <Button
-          className="text-aro-xs"
-          onClick={onWantApiKey}
-          size="inline"
-          type="button"
-          variant="textStrong"
-        >
+        <Button className="text-aro-xs" onClick={onWantApiKey} size="inline" type="button" variant="textStrong">
           {p.haveApiKey}
         </Button>
       </div>
-      <p className="-mt-2 mb-1 text-aro-xs text-(--ui-text-tertiary)">
-        {p.intro}
-      </p>
+      <p className="-mt-2 mb-1 text-aro-xs text-(--ui-text-tertiary)">{p.intro}</p>
       {/* Local models path — no account, no cloud billing. */}
       {$localModelsEnabled.get() && <LocalModelsProviderRow onClick={onWantLocalModels} />}
       {connected.length > 0 && (
@@ -373,9 +361,7 @@ function LocalEndpointRow({ onOpen }: { onOpen: (reason: null | string) => void 
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="truncate text-aro-sm font-semibold">{copy.title}</span>
-        <span className="truncate text-aro-xs leading-5 text-muted-foreground">
-          {copy.description}
-        </span>
+        <span className="truncate text-aro-xs leading-5 text-muted-foreground">{copy.description}</span>
       </div>
       <ChevronRight className="size-4 text-muted-foreground transition-transform duration-aro-mid motion-reduce:transition-none group-hover:text-foreground" />
     </RowButton>

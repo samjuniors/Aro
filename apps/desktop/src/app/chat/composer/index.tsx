@@ -18,7 +18,16 @@ import { useHudComposerDrag } from '@/app/hud/composer-drag'
 import { AroRepoBar } from '@/aro/AroRepoBar'
 import { $autopilotDraft } from '@/aro/autopilot/autopilot'
 import { AroProjectPicker, AroRunsOn } from '@/aro/composer-where'
-import { IconBranch, IconCheck, IconChevronDown, IconChevronRight, IconFolder, IconPlus, IconSearch, IconX } from '@/aro/Icons'
+import {
+  IconBranch,
+  IconCheck,
+  IconChevronDown,
+  IconChevronRight,
+  IconFolder,
+  IconPlus,
+  IconSearch,
+  IconX
+} from '@/aro/Icons'
 import { ensureNewTaskFolder } from '@/aro/new-task-folder'
 import {
   $aroDraftProjectId,
@@ -774,7 +783,12 @@ export function ChatBar({
     }
 
     // Tab on an empty box takes the suggested next step (the ghost text), like its button.
-    if (event.key === 'Tab' && !event.shiftKey && nextStep && !liveComposerDraft(editorRef.current, draftRef.current).trim()) {
+    if (
+      event.key === 'Tab' &&
+      !event.shiftKey &&
+      nextStep &&
+      !liveComposerDraft(editorRef.current, draftRef.current).trim()
+    ) {
       event.preventDefault()
       takeNextStep()
 
@@ -1252,34 +1266,34 @@ export function ChatBar({
         />
       )}
       {!isAro && (
-      <>
-      <Button
-        aria-label={t.aroComposer.slashCommands}
-        className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
-        disabled={inputDisabled}
-        onClick={() => insertText('/')}
-        size="icon"
-        type="button"
-        variant="ghost"
-      >
-        <span aria-hidden className="font-mono text-xs font-semibold">
-          /
-        </span>
-      </Button>
-      <Button
-        aria-label={t.aroComposer.pathRefs}
-        className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
-        disabled={inputDisabled}
-        onClick={() => insertText('@')}
-        size="icon"
-        type="button"
-        variant="ghost"
-      >
-        <span aria-hidden className="font-mono text-xs font-semibold">
-          @
-        </span>
-      </Button>
-      </>
+        <>
+          <Button
+            aria-label={t.aroComposer.slashCommands}
+            className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
+            disabled={inputDisabled}
+            onClick={() => insertText('/')}
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <span aria-hidden className="font-mono text-xs font-semibold">
+              /
+            </span>
+          </Button>
+          <Button
+            aria-label={t.aroComposer.pathRefs}
+            className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
+            disabled={inputDisabled}
+            onClick={() => insertText('@')}
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <span aria-hidden className="font-mono text-xs font-semibold">
+              @
+            </span>
+          </Button>
+        </>
       )}
     </div>
   )
@@ -1360,7 +1374,9 @@ export function ChatBar({
           nextStep
             ? ''
             : isAro && !sessionId && !disabled && !reconnecting
-              ? autopilotDraft ? t.aroAutopilot.leadPlaceholder : 'Describe a change, a bug or a feature…'
+              ? autopilotDraft
+                ? t.aroAutopilot.leadPlaceholder
+                : 'Describe a change, a bug or a feature…'
               : placeholder
         }
         data-slot={RICH_INPUT_SLOT}
@@ -1798,7 +1814,10 @@ export function ChatBar({
           <div className={cn(composerFloatingStrip, 'px-[5px] pt-1.5 empty:hidden')}>
             <ContribSlot area={COMPOSER_AREAS.underside} />
           </div>
-          {typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true' && !sessionId && !poppedOut && <WaitingOnYou />}
+          {typeof document !== 'undefined' &&
+            document.documentElement.dataset.aroUi === 'true' &&
+            !sessionId &&
+            !poppedOut && <WaitingOnYou />}
           {/* The floating voice orb, driven by THIS composer's real voice
               engine (dictation pipeline + VAD conversation). Fixed-position,
               so the dock column is just its React home. */}
@@ -2152,7 +2171,12 @@ function ProjectPickerControl({
           </Button>
         </DropdownMenuTrigger>
       )}
-      <DropdownMenuContent align="start" className="w-[340px] p-0 overflow-hidden rounded-overlay border border-aro-line shadow-aro-e4" side="bottom" sideOffset={6}>
+      <DropdownMenuContent
+        align="start"
+        className="w-[340px] p-0 overflow-hidden rounded-overlay border border-aro-line shadow-aro-e4"
+        side="bottom"
+        sideOffset={6}
+      >
         <div className="repo-chooser">
           {currentRoot && effectiveStatus ? (
             <div className="mx-2.5 my-2 flex items-center gap-1.5 rounded-control border border-aro-line-soft bg-aro-bg/70 px-2.5 py-1.5 text-xs text-aro-ink-3">
@@ -2222,7 +2246,8 @@ function ProjectPickerControl({
                       </span>
                       {root ? <span className="repo-chooser-sub">{root}</span> : null}
                     </span>
-                    {isDemo ? <span className="repo-chooser-demo">DEMO</span> : null}{/* i18n-allow: badge code */}
+                    {isDemo ? <span className="repo-chooser-demo">DEMO</span> : null}
+                    {/* i18n-allow: badge code */}
                     {isSelected ? <IconCheck className="repo-chooser-check" size={13} /> : null}
                   </button>
                 )

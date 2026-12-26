@@ -69,9 +69,7 @@ it('does not share one config record across two gateways', async () => {
   })
 
   vi.mocked(getHermesConfigRecord).mockImplementation(scope =>
-    scope && typeof scope === 'object' && scope.connectionId === 'devbox'
-      ? devboxFetch
-      : Promise.resolve(laptop)
+    scope && typeof scope === 'object' && scope.connectionId === 'devbox' ? devboxFetch : Promise.resolve(laptop)
   )
 
   useGateway('laptop')
@@ -133,8 +131,6 @@ it('pins an asynchronous Settings cache writer to its original gateway', () => {
   // Simulate an older HTTP save returning after the gateway switched.
   pinnedToLaptop({ model: 'laptop-late-save' })
 
-  expect(queryClient.getQueryData(hermesConfigKey('default', 'laptop')))
-    .toEqual({ model: 'laptop-late-save' })
-  expect(queryClient.getQueryData(hermesConfigKey('default', 'devbox')))
-    .toEqual({ model: 'devbox-original' })
+  expect(queryClient.getQueryData(hermesConfigKey('default', 'laptop'))).toEqual({ model: 'laptop-late-save' })
+  expect(queryClient.getQueryData(hermesConfigKey('default', 'devbox'))).toEqual({ model: 'devbox-original' })
 })

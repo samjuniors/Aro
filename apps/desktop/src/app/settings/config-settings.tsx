@@ -112,7 +112,11 @@ function ConfigSettingsInner({
   scopeProfile,
   connectionId,
   activeGatewayProfile
-}: ConfigSettingsProps & { scopeProfile: string | undefined; connectionId: string | null; activeGatewayProfile: string }) {
+}: ConfigSettingsProps & {
+  scopeProfile: string | undefined
+  connectionId: string | null
+  activeGatewayProfile: string
+}) {
   const { t } = useI18n()
   const c = t.settings.config
   const keepAwake = useStore($keepAwake)
@@ -268,15 +272,15 @@ function ConfigSettingsInner({
           // The HTTP request retains the profile and gateway origin of the
           // original GET. A late response must not paint a different active
           // profile's cache (even when the gateway id is unchanged).
-          const scopeStillActive = $activeConnectionId.get() === connectionId &&
+          const scopeStillActive =
+            $activeConnectionId.get() === connectionId &&
             (scopeProfile != null || $activeGatewayProfile.get() === activeGatewayProfile)
 
           if (scopeStillActive) {
-            writeConfigCache(previous =>
-              previous ? mergeSavedConfigPatch(previous, patch) : snapshot
-            )
+            writeConfigCache(previous => (previous ? mergeSavedConfigPatch(previous, patch) : snapshot))
             setSaveIssue(false)
           }
+
           const savedScope = writeScope ?? scopeProfile
 
           recordSettingsSaved(patch, schema ?? {}, typeof savedScope === 'string' ? savedScope : savedScope?.profile)
@@ -339,9 +343,7 @@ function ConfigSettingsInner({
 
       configSeeded.current = true
       configBaselineRef.current = refreshed.data
-      savedDiscoverySignatureRef.current = repoDiscoveryPolicySignature(
-        repoDiscoveryPolicyFromConfig(refreshed.data)
-      )
+      savedDiscoverySignatureRef.current = repoDiscoveryPolicySignature(repoDiscoveryPolicyFromConfig(refreshed.data))
       saveVersionRef.current = 0
       setSaveVersion(0)
       setConfig(refreshed.data)
@@ -442,6 +444,7 @@ function ConfigSettingsInner({
     if (file.size > MAX_ARO_CONFIG_IMPORT_BYTES) {
       notifyError(new Error('OLYQA configuration exceeds the 4 MiB import limit.'), c.invalidJson)
       e.target.value = ''
+
       return
     }
 
@@ -559,7 +562,12 @@ function ConfigSettingsInner({
     visibleFields.length === 0 &&
     (subpage === undefined
       ? activeSectionId !== 'chat'
-      : !showModelSettings && !showDesktopSettings && !showWorkspaceGit && !showAttachments && !showSharedMetrics && !showSavedSafety)
+      : !showModelSettings &&
+        !showDesktopSettings &&
+        !showWorkspaceGit &&
+        !showAttachments &&
+        !showSharedMetrics &&
+        !showSavedSafety)
 
   return renderPage(
     <>
@@ -569,8 +577,8 @@ function ConfigSettingsInner({
           role="alert"
         >
           <p className="max-w-lg text-xs text-foreground">
-            Your latest Settings edit was not saved. The backend may have changed elsewhere or be disconnected.
-            Reload the latest configuration to resolve the difference; this discards uncommitted changes.
+            Your latest Settings edit was not saved. The backend may have changed elsewhere or be disconnected. Reload
+            the latest configuration to resolve the difference; this discards uncommitted changes.
           </p>
           <Button onClick={() => void reloadAfterSaveFailure()} size="sm">
             Reload latest
@@ -642,32 +650,32 @@ function ConfigSettingsInner({
             subpage,
             t.settings.subpages,
             visibleFields.map(({ key, schema: field }) => (
-                <div className="scroll-mt-6 rounded-panel" id={`setting-field-${key}`} key={key}>
-                  <ConfigField
-                    descriptionExtra={
-                      key === 'memory.provider' && isExternalMemoryProvider(getNested(config, key)) ? (
-                        <MemoryConnect profile={scopeProfile} provider={String(getNested(config, key))} />
-                      ) : undefined
-                    }
-                    enumOptions={
-                      key === 'tts.elevenlabs.voice_id'
-                        ? enumOptionsFor(key, getNested(config, key), config, elevenLabsVoiceOptions ?? undefined)
-                        : enumOptionsFor(key, getNested(config, key), config)
-                    }
-                    onChange={value => updateConfig(setNested(config, key, value))}
-                    optionLabels={key === 'tts.elevenlabs.voice_id' ? elevenLabsVoiceLabels : undefined}
-                    schema={field}
-                    schemaKey={key}
-                    value={getNested(config, key)}
+              <div className="scroll-mt-6 rounded-panel" id={`setting-field-${key}`} key={key}>
+                <ConfigField
+                  descriptionExtra={
+                    key === 'memory.provider' && isExternalMemoryProvider(getNested(config, key)) ? (
+                      <MemoryConnect profile={scopeProfile} provider={String(getNested(config, key))} />
+                    ) : undefined
+                  }
+                  enumOptions={
+                    key === 'tts.elevenlabs.voice_id'
+                      ? enumOptionsFor(key, getNested(config, key), config, elevenLabsVoiceOptions ?? undefined)
+                      : enumOptionsFor(key, getNested(config, key), config)
+                  }
+                  onChange={value => updateConfig(setNested(config, key, value))}
+                  optionLabels={key === 'tts.elevenlabs.voice_id' ? elevenLabsVoiceLabels : undefined}
+                  schema={field}
+                  schemaKey={key}
+                  value={getNested(config, key)}
+                />
+                {key === 'memory.provider' && isExternalMemoryProvider(getNested(config, key)) ? (
+                  <ProviderConfigPanel
+                    key={String(getNested(config, key))}
+                    profile={scopeProfile}
+                    provider={String(getNested(config, key))}
                   />
-                  {key === 'memory.provider' && isExternalMemoryProvider(getNested(config, key)) ? (
-                    <ProviderConfigPanel
-                      key={String(getNested(config, key))}
-                      profile={scopeProfile}
-                      provider={String(getNested(config, key))}
-                    />
-                  ) : null}
-                </div>
+                ) : null}
+              </div>
             ))
           )}
         </div>
@@ -779,9 +787,7 @@ function AttachmentSizeSetting() {
             type="number"
             value={draft}
           />
-          <span className="text-aro-xs text-(--ui-text-tertiary)">
-            {c.attachmentSizeUnit}
-          </span>
+          <span className="text-aro-xs text-(--ui-text-tertiary)">{c.attachmentSizeUnit}</span>
         </div>
       }
       description={c.attachmentSizeDesc}

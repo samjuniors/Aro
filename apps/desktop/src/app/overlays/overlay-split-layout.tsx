@@ -171,7 +171,15 @@ export interface OverlayNavGroup extends OverlayNavLink {
 // dropdown in PageSearchShell), so every OverlaySplitLayout pane degrades the
 // same way instead of stacking its whole sidebar. Drop it in as the first
 // child of an OverlaySplitLayout, before OverlayMain.
-export function OverlayNav({ footer, groups, header }: { footer?: ReactNode; groups: OverlayNavGroup[]; header?: ReactNode }) {
+export function OverlayNav({
+  footer,
+  groups,
+  header
+}: {
+  footer?: ReactNode
+  groups: OverlayNavGroup[]
+  header?: ReactNode
+}) {
   const { t } = useI18n()
   const navId = useId()
   const [disclosures, setDisclosures] = useState<Record<string, boolean>>({})

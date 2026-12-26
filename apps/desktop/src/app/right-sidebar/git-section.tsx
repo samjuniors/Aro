@@ -47,9 +47,7 @@ export function GitSection() {
       <Panel className="p-3">
         <div className="flex items-center gap-2">
           <IconBranch className="text-aro-ink-2" size={13} />
-          <span className="truncate text-aro-sm font-medium text-aro-ink-2">
-            {branchName}
-          </span>
+          <span className="truncate text-aro-sm font-medium text-aro-ink-2">{branchName}</span>
           <span className="ml-auto text-aro-xs tabular-nums text-aro-ink-4">
             ↑{ahead} · ↓{behind}
           </span>
@@ -68,13 +66,7 @@ export function GitSection() {
         </div>
 
         <div className="mt-3 flex gap-1.5">
-          <Button
-            className="flex-1"
-            icon={IconPlus}
-            onClick={handleOpenWorktreeDialog}
-            size="xs"
-            variant="secondary"
-          >
+          <Button className="flex-1" icon={IconPlus} onClick={handleOpenWorktreeDialog} size="xs" variant="secondary">
             Branch / Worktree
           </Button>
         </div>
@@ -83,9 +75,7 @@ export function GitSection() {
       {/* Worktrees list */}
       <Panel>
         <div className="flex items-center justify-between border-b border-aro-line-soft px-2.5 py-2">
-          <span className="text-aro-xs font-medium text-aro-ink-4">
-            Worktrees
-          </span>
+          <span className="text-aro-xs font-medium text-aro-ink-4">Worktrees</span>
           <Badge className="text-aro-xs tabular-nums" tone="neutral">
             {worktrees.length} total
           </Badge>
@@ -93,9 +83,7 @@ export function GitSection() {
 
         <div className="space-y-0.5 p-1">
           {worktrees.length === 0 ? (
-            <div className="p-2 text-center text-aro-xs text-aro-ink-4">
-              Single checkout (main worktree)
-            </div>
+            <div className="p-2 text-center text-aro-xs text-aro-ink-4">Single checkout (main worktree)</div>
           ) : (
             worktrees.map(wt => {
               const isCurrent = cwd && samePath(wt.path, cwd)
@@ -109,20 +97,13 @@ export function GitSection() {
                   )}
                   key={wt.path}
                 >
-                  <IconBranch
-                    className={cn('shrink-0', isCurrent ? 'text-aro-ink-2' : 'text-aro-ink-4')}
-                    size={11}
-                  />
+                  <IconBranch className={cn('shrink-0', isCurrent ? 'text-aro-ink-2' : 'text-aro-ink-4')} size={11} />
                   <div className="min-w-0 flex-1 truncate">
                     <span className="font-medium">{wtBranch}</span>
-                    {wt.isMain && (
-                      <span className="ml-1.5 text-aro-xs text-aro-ink-4">(main)</span>
-                    )}
+                    {wt.isMain && <span className="ml-1.5 text-aro-xs text-aro-ink-4">(main)</span>}
                   </div>
                   {isCurrent ? (
-                    <Badge className="text-aro-xs">
-                      current
-                    </Badge>
+                    <Badge className="text-aro-xs">current</Badge>
                   ) : (
                     <Button
                       className="h-5 px-1.5 text-aro-xs"

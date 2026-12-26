@@ -2,11 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { LogView } from '@/components/ui/log-view'
-import type {
-  DesktopBootstrapEvent,
-  DesktopBootstrapStageResult,
-  DesktopBootstrapState
-} from '@/global'
+import type { DesktopBootstrapEvent, DesktopBootstrapStageResult, DesktopBootstrapState } from '@/global'
 import { useI18n } from '@/i18n'
 import { Globe, Loader2 } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -101,11 +97,11 @@ function applyEvent(state: DesktopBootstrapState, ev: DesktopBootstrapEvent): De
       error: null,
       setupChoice: ev.active
         ? {
-          platform: ev.platform || state.setupChoice?.platform || 'unknown',
-          activeRoot: ev.activeRoot || state.setupChoice?.activeRoot || '',
-          local: ev.local || state.setupChoice?.local || 'none',
-          bundled: Boolean(ev.bundled)
-        }
+            platform: ev.platform || state.setupChoice?.platform || 'unknown',
+            activeRoot: ev.activeRoot || state.setupChoice?.activeRoot || '',
+            local: ev.local || state.setupChoice?.local || 'none',
+            bundled: Boolean(ev.bundled)
+          }
         : null,
       unsupportedPlatform: null,
       bundled: Boolean(ev.bundled)
@@ -195,7 +191,6 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
   const [cancelling, setCancelling] = useState(false)
   const [remoteOpen, setRemoteOpen] = useState(false)
   const logEndRef = useRef<HTMLDivElement | null>(null)
-
 
   // Subscribe to bootstrap events + load initial snapshot
   useEffect(() => {
@@ -382,7 +377,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
             <div className="mt-2 flex items-center gap-2">
               <Button
                 onClick={() => {
-                  void navigator.clipboard?.writeText(ups.installCommand).catch(() => { })
+                  void navigator.clipboard?.writeText(ups.installCommand).catch(() => {})
                 }}
                 size="sm"
                 variant="secondary"
@@ -451,19 +446,18 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
         description={failed ? failureLead || copy.failedDesc : phase}
         hero={
           <div className="aro-first-run-hero" data-failed={failed || undefined}>
-              <AroFillMark failed={failed} size={88} value={failed ? 0 : progress} />
-              {failed ? null : (
-                <span className="aro-first-run-percent">
-                  {percent}
-                  <small>%</small>
-                </span>
-              )}
-            </div>
+            <AroFillMark failed={failed} size={88} value={failed ? 0 : progress} />
+            {failed ? null : (
+              <span className="aro-first-run-percent">
+                {percent}
+                <small>%</small>
+              </span>
+            )}
+          </div>
         }
         stage="runtime"
         title={failed ? copy.failedTitle : copy.settingUpTitle}
       >
-
         {failed ? (
           <div className="aro-setup-actions">
             <Button
@@ -499,7 +493,11 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
           </div>
         )}
 
-        <details className="aro-first-run-details" onToggle={event => setLogOpen(event.currentTarget.open)} open={logOpen}>
+        <details
+          className="aro-first-run-details"
+          onToggle={event => setLogOpen(event.currentTarget.open)}
+          open={logOpen}
+        >
           <summary className="aro-setup-disclosure">{logOpen ? copy.hideOutput : copy.showOutput}</summary>
           {failureDetail ? <p className="aro-first-run-detail-line">{failureDetail}</p> : null}
           <LogView className="aro-first-run-log">

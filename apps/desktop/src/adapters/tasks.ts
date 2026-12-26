@@ -32,8 +32,7 @@ export interface WorkspaceTask {
   createdAt: string
 }
 
-export type NewTaskInput = Pick<WorkspaceTask, 'title'> &
-  Partial<Pick<WorkspaceTask, 'projectId'>>
+export type NewTaskInput = Pick<WorkspaceTask, 'title'> & Partial<Pick<WorkspaceTask, 'projectId'>>
 
 export interface TasksAdapter {
   /** All user tasks (every project). */
@@ -53,15 +52,21 @@ function isTaskStatus(value: unknown): value is WorkspaceTaskStatus {
 }
 
 export function sanitizeTasks(value: unknown): WorkspaceTask[] {
-  if (!Array.isArray(value)) {return []}
+  if (!Array.isArray(value)) {
+    return []
+  }
 
   const out: WorkspaceTask[] = []
 
   for (const item of value) {
-    if (item == null || typeof item !== 'object') {continue}
+    if (item == null || typeof item !== 'object') {
+      continue
+    }
     const t = item as Record<string, unknown>
 
-    if (typeof t.id !== 'string' || typeof t.title !== 'string') {continue}
+    if (typeof t.id !== 'string' || typeof t.title !== 'string') {
+      continue
+    }
 
     const record: WorkspaceTask = {
       id: t.id,
@@ -70,7 +75,9 @@ export function sanitizeTasks(value: unknown): WorkspaceTask[] {
       createdAt: typeof t.createdAt === 'string' ? t.createdAt : new Date().toISOString()
     }
 
-    if (typeof t.projectId === 'string') {record.projectId = t.projectId}
+    if (typeof t.projectId === 'string') {
+      record.projectId = t.projectId
+    }
 
     out.push(record)
   }
@@ -103,7 +110,9 @@ export const localTasksAdapter: TasksAdapter = {
       createdAt: new Date().toISOString()
     }
 
-    if (input.projectId) {task.projectId = input.projectId}
+    if (input.projectId) {
+      task.projectId = input.projectId
+    }
 
     const next = [...$userTasks.get(), task]
     $userTasks.set(next)
@@ -115,16 +124,24 @@ export const localTasksAdapter: TasksAdapter = {
     const tasks = $userTasks.get()
     const index = tasks.findIndex(t => t.id === id)
 
-    if (index === -1) {return null}
+    if (index === -1) {
+      return null
+    }
 
     const current = tasks[index]
     const next: WorkspaceTask = { ...current }
 
-    if (typeof patch.title === 'string' && patch.title.trim()) {next.title = patch.title.trim()}
+    if (typeof patch.title === 'string' && patch.title.trim()) {
+      next.title = patch.title.trim()
+    }
 
-    if (patch.status != null) {next.status = patch.status}
+    if (patch.status != null) {
+      next.status = patch.status
+    }
 
-    if (patch.projectId !== undefined) {next.projectId = patch.projectId}
+    if (patch.projectId !== undefined) {
+      next.projectId = patch.projectId
+    }
 
     $userTasks.set([...tasks.slice(0, index), next, ...tasks.slice(index + 1)])
 
@@ -135,7 +152,9 @@ export const localTasksAdapter: TasksAdapter = {
     const tasks = $userTasks.get()
     const next = tasks.filter(t => t.id !== id)
 
-    if (next.length === tasks.length) {return false}
+    if (next.length === tasks.length) {
+      return false
+    }
 
     $userTasks.set(next)
 

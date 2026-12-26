@@ -530,9 +530,7 @@ function ArtifactImageCard({ artifact, failedImage, onImageError, onOpenChat }: 
             <FileImage className="size-3" />
             {kindLabel}
           </div>
-          <div className="truncate text-aro-xs font-medium">
-            {artifact.label}
-          </div>
+          <div className="truncate text-aro-xs font-medium">{artifact.label}</div>
           <div className="mt-0.5 truncate text-aro-2xs text-(--ui-text-tertiary)">{artifact.value}</div>
         </div>
 

@@ -49,7 +49,11 @@ interface Place {
 }
 
 const RECENT = 5
-const leaf = (path: string) => path.replace(/[/\\]+$/, '').split(/[/\\]/).pop() || path
+const leaf = (path: string) =>
+  path
+    .replace(/[/\\]+$/, '')
+    .split(/[/\\]/)
+    .pop() || path
 
 /** Every folder OLYQA knows: projects you made and Git repos it found, newest first. */
 function usePlaces(): Place[] {
@@ -67,7 +71,12 @@ function usePlaces(): Place[] {
 
     for (const node of tree) {
       if (!node.archived && !node.isNoProject && node.path) {
-        add({ git: Boolean(node.isAuto || node.repos.length), label: node.label, last: node.lastActive ?? 0, path: node.path })
+        add({
+          git: Boolean(node.isAuto || node.repos.length),
+          label: node.label,
+          last: node.lastActive ?? 0,
+          path: node.path
+        })
       }
     }
 
@@ -131,7 +140,12 @@ function RepositoriesMenu({
 
   return (
     <DropdownMenuSubContent className="aro-where-menu">
-      <DropdownMenuSearch aria-label={c.whereSearchRepos} onValueChange={setQuery} placeholder={c.whereSearchRepos} value={query} />
+      <DropdownMenuSearch
+        aria-label={c.whereSearchRepos}
+        onValueChange={setQuery}
+        placeholder={c.whereSearchRepos}
+        value={query}
+      />
       <div className="aro-where-list">
         {mine.map(row)}
         {listGithub && <DropdownMenuLabel className="aro-where-head">{c.whereGithub}</DropdownMenuLabel>}
@@ -141,8 +155,16 @@ function RepositoriesMenu({
             <span className="min-w-0 flex-1 truncate">{repo.name}</span>
           </DropdownMenuItem>
         ))}
-        {listGithub && !github && !failed && <DropdownMenuItem className="aro-where-row" disabled>{c.whereLoading}</DropdownMenuItem>}
-        {listGithub && github?.ready && !remote.length && <DropdownMenuItem className="aro-where-row" disabled>{c.whereNone}</DropdownMenuItem>}
+        {listGithub && !github && !failed && (
+          <DropdownMenuItem className="aro-where-row" disabled>
+            {c.whereLoading}
+          </DropdownMenuItem>
+        )}
+        {listGithub && github?.ready && !remote.length && (
+          <DropdownMenuItem className="aro-where-row" disabled>
+            {c.whereNone}
+          </DropdownMenuItem>
+        )}
         {github && !github.ready && (
           <DropdownMenuItem
             className="aro-where-row"
@@ -188,7 +210,15 @@ function RepositoriesMenu({
 }
 
 /** Claude-style "where" chip under the composer: the task's folder, and a menu to pick another. */
-export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | string; disabled: boolean; sessionId?: null | string }) {
+export function AroProjectPicker({
+  cwd,
+  disabled,
+  sessionId
+}: {
+  cwd?: null | string
+  disabled: boolean
+  sessionId?: null | string
+}) {
   const { t } = useI18n()
   const places = usePlaces()
   const draftFolder = useStore($newTaskFolder)
@@ -249,7 +279,11 @@ export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | st
   const found = q ? places.filter(p => p.label.toLowerCase().includes(q) || p.path.toLowerCase().includes(q)) : []
   const folders = places.filter(p => !p.git)
   const repos = places.filter(p => p.git)
-  const none = <DropdownMenuItem className="aro-where-row" disabled>{t.aroComposer.whereNone}</DropdownMenuItem>
+  const none = (
+    <DropdownMenuItem className="aro-where-row" disabled>
+      {t.aroComposer.whereNone}
+    </DropdownMenuItem>
+  )
 
   return (
     <DropdownMenu
@@ -277,7 +311,11 @@ export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | st
       <DropdownMenuContent align="start" className="aro-where-menu" side="bottom" sideOffset={6}>
         <DropdownMenuSearch onValueChange={setQuery} placeholder={t.aroComposer.whereSearchPlaces} value={query} />
         {q ? (
-          found.length ? found.map(row) : none
+          found.length ? (
+            found.map(row)
+          ) : (
+            none
+          )
         ) : (
           <>
             <DropdownMenuLabel className="aro-where-head">{t.aroComposer.whereRecent}</DropdownMenuLabel>
@@ -288,7 +326,9 @@ export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | st
                 <IconFolder size={15} />
                 <span className="flex-1">{t.aroComposer.whereFolders}</span>
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="aro-where-menu">{folders.length ? folders.map(row) : none}</DropdownMenuSubContent>
+              <DropdownMenuSubContent className="aro-where-menu">
+                {folders.length ? folders.map(row) : none}
+              </DropdownMenuSubContent>
             </DropdownMenuSub>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="aro-where-row">
@@ -334,7 +374,8 @@ function RunsOnMenu({ disabled }: { disabled: boolean }) {
   const active = connections.find(c => c.id === activeId)
   const kind = active?.kind ?? 'local'
   const Glyph = KIND_ICON[kind] ?? IconLaptop
-  const kindLabel = kind === 'local' ? t.settings.connections.kindLocal : active?.label || t.settings.connections.kindRemote
+  const kindLabel =
+    kind === 'local' ? t.settings.connections.kindLocal : active?.label || t.settings.connections.kindRemote
   const manage = (page = 'devices') => navigate(`${SETTINGS_ROUTE}?tab=gateway&page=${page}`)
 
   const add = (newKind: 'cloud' | 'ssh') => {
@@ -349,18 +390,29 @@ function RunsOnMenu({ disabled }: { disabled: boolean }) {
       return
     }
 
-    if (connection?.kind === 'local' && !(await request({ connectionId: id, label: connection.label, replaceCenter: true }))) {
+    if (
+      connection?.kind === 'local' &&
+      !(await request({ connectionId: id, label: connection.label, replaceCenter: true }))
+    ) {
       return
     }
 
-    await selectConnection(id).catch(error => notifyError(error, t.profiles.switchConnectionFailed(connection?.label ?? id)))
+    await selectConnection(id).catch(error =>
+      notifyError(error, t.profiles.switchConnectionFailed(connection?.label ?? id))
+    )
   }
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button aria-label={`${t.aroComposer.runsOn}: ${kindLabel}`} className="aro-where-chip" data-aro-runs-on="" disabled={disabled} type="button">
+          <button
+            aria-label={`${t.aroComposer.runsOn}: ${kindLabel}`}
+            className="aro-where-chip"
+            data-aro-runs-on=""
+            disabled={disabled}
+            type="button"
+          >
             <span className="aro-where-label">
               <Glyph size={15} />
               <span className="max-w-[10rem] truncate">{kindLabel}</span>
@@ -372,13 +424,22 @@ function RunsOnMenu({ disabled }: { disabled: boolean }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="aro-where-menu" side="bottom" sideOffset={6}>
           <DropdownMenuLabel className="aro-where-head">{t.aroComposer.runsOn}</DropdownMenuLabel>
-          {(connections.length ? connections : [{ id: '', kind: 'local' as const, label: t.settings.connections.kindLocal }]).map(c => {
+          {(connections.length
+            ? connections
+            : [{ id: '', kind: 'local' as const, label: t.settings.connections.kindLocal }]
+          ).map(c => {
             const Icon = KIND_ICON[c.kind] ?? IconLaptop
 
             return (
-              <DropdownMenuItem className="aro-where-row" key={c.id || 'local'} onSelect={() => c.id && void choose(c.id)}>
+              <DropdownMenuItem
+                className="aro-where-row"
+                key={c.id || 'local'}
+                onSelect={() => c.id && void choose(c.id)}
+              >
                 <Icon size={15} />
-                <span className="min-w-0 flex-1 truncate">{c.kind === 'local' ? t.settings.connections.kindLocal : c.label}</span>
+                <span className="min-w-0 flex-1 truncate">
+                  {c.kind === 'local' ? t.settings.connections.kindLocal : c.label}
+                </span>
                 {(c.id ? c.id === activeId : !activeId) ? <IconCheck className="aro-where-check" size={14} /> : null}
               </DropdownMenuItem>
             )

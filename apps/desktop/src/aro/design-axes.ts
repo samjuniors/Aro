@@ -121,4 +121,3 @@ export function setAmbientStarsEnabled(enabled: boolean): void {
   writePref(AMBIENT_STARS_KEY, enabled ? 'true' : 'false')
   window.dispatchEvent(new CustomEvent('conductor:ambient:stars', { detail: enabled }))
 }
-

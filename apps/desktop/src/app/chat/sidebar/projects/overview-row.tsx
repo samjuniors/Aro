@@ -47,10 +47,7 @@ export function projectIcon({ color, icon, isAuto, isNoProject }: SidebarProject
 
   return (
     <SidebarRowLeadGlyph style={color ? { color } : undefined}>
-      <Codicon
-        name={iconName}
-        size={SIDEBAR_LEAD_ICON_SIZE}
-      />
+      <Codicon name={iconName} size={SIDEBAR_LEAD_ICON_SIZE} />
     </SidebarRowLeadGlyph>
   )
 }
@@ -190,14 +187,19 @@ export function ProjectOverviewRow({
           : s.projects.enter(project.label)
       }
       draggable={!project.isNoProject}
-      labelClassName={cn('hover:text-foreground hover:underline cursor-grab active:cursor-grabbing', isActive && 'text-foreground')}
+      labelClassName={cn(
+        'hover:text-foreground hover:underline cursor-grab active:cursor-grabbing',
+        isActive && 'text-foreground'
+      )}
       onClick={() => onEnter?.(project.id)}
       onDragStart={e => {
         if (!project.isNoProject) {
           e.dataTransfer.setData('application/aro-project', project.id)
+
           if (newSessionPath) {
             e.dataTransfer.setData('text/plain', newSessionPath)
           }
+
           e.dataTransfer.effectAllowed = 'copyMove'
         }
       }}

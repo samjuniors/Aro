@@ -153,7 +153,9 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   }, [rightSideOpen, section])
 
   useEffect(() => {
-    if (!fullscreen) { return }
+    if (!fullscreen) {
+      return
+    }
 
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -175,7 +177,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   const retainedMap = useStore($retainedTodosBySession)
 
   const activeTodos = useMemo(() => {
-    const list = (sessionId ? todosMap[sessionId] ?? retainedMap[sessionId] : null) ?? []
+    const list = (sessionId ? (todosMap[sessionId] ?? retainedMap[sessionId]) : null) ?? []
 
     return list.filter(item => item.status === 'pending' || item.status === 'in_progress').length
   }, [sessionId, todosMap, retainedMap])
@@ -242,7 +244,9 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
 
   // A long tab row scrolls: keep the open tab in sight.
   useEffect(() => {
-    document.getElementById(`${panelId}-tab-${section}`)?.parentElement?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    document
+      .getElementById(`${panelId}-tab-${section}`)
+      ?.parentElement?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
   }, [panelId, section])
 
   const handleWorkspaceToolKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -361,13 +365,21 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
 
           const count =
             tabId === 'plan'
-              ? (activeTodos > 0 ? activeTodos : undefined)
+              ? activeTodos > 0
+                ? activeTodos
+                : undefined
               : tabId === 'changes'
-                ? (reviewFiles.length > 0 ? reviewFiles.length : undefined)
+                ? reviewFiles.length > 0
+                  ? reviewFiles.length
+                  : undefined
                 : tabId === 'git'
-                  ? (dirtyCount > 0 ? dirtyCount : undefined)
+                  ? dirtyCount > 0
+                    ? dirtyCount
+                    : undefined
                   : tabId === 'fleet'
-                    ? (runningSubagents > 0 ? runningSubagents : undefined)
+                    ? runningSubagents > 0
+                      ? runningSubagents
+                      : undefined
                     : undefined
 
           return (
@@ -386,9 +398,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
                 <Icon size={16} />
                 <span className="workspace-tab-title">{config.label}</span>
                 {count !== undefined && count > 0 && (
-                  <span className="ml-1 rounded-full bg-aro-hover px-1 text-aro-xs text-aro-ink-3">
-                    {count}
-                  </span>
+                  <span className="ml-1 rounded-full bg-aro-hover px-1 text-aro-xs text-aro-ink-3">{count}</span>
                 )}
               </button>
               <button
@@ -440,14 +450,18 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
             </button>
           </div>
         )}
-
       </div>
 
       {/* Like Claude: "+" sits right after the tabs and stays put when they scroll. */}
       <DropdownMenu>
         <Tip label={t.aroShell.newTabTip} side="bottom">
           <DropdownMenuTrigger asChild>
-            <button aria-label={t.aroShell.newTabLaunchpad} className="workspace-tab-new" data-aro-add-tab="" type="button">
+            <button
+              aria-label={t.aroShell.newTabLaunchpad}
+              className="workspace-tab-new"
+              data-aro-add-tab=""
+              type="button"
+            >
               <IconPlus size={16} />
             </button>
           </DropdownMenuTrigger>
@@ -511,9 +525,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       aria-label={r.aria}
       className={cn(
         'aro-workspace-sidebar before:pointer-events-none relative flex h-full w-full min-w-0 flex-col overflow-hidden border-(--ui-stroke-secondary) bg-(--ui-sidebar-surface-background) text-(--ui-text-tertiary)',
-        panesFlipped
-          ? 'border-r shadow-pane-edge-r'
-          : 'border-l shadow-pane-edge-l',
+        panesFlipped ? 'border-r shadow-pane-edge-r' : 'border-l shadow-pane-edge-l',
         fullscreen && 'is-fullscreen'
       )}
       popover={fullscreen ? 'manual' : undefined}
@@ -613,7 +625,9 @@ function FilesystemTab({
   const [fileFilter, setFileFilter] = useState('')
 
   const filteredTreeData = useMemo(() => {
-    if (!fileFilter.trim()) { return data }
+    if (!fileFilter.trim()) {
+      return data
+    }
     const q = fileFilter.toLowerCase()
 
     return data.filter(node => node.name.toLowerCase().includes(q) || node.id.toLowerCase().includes(q))
@@ -630,7 +644,12 @@ function FilesystemTab({
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div className="flex flex-col items-center justify-center gap-2 p-6 text-center border-b border-aro-line-soft">
           <SidebarPanelLabel className="pl-0 text-(--ui-text-quaternary)">{r.noProjectOpen}</SidebarPanelLabel>
-          <Button className="h-7 gap-1.5 text-aro-sm" onClick={() => void openFolderAsProject()} size="sm" variant="outline">
+          <Button
+            className="h-7 gap-1.5 text-aro-sm"
+            onClick={() => void openFolderAsProject()}
+            size="sm"
+            variant="outline"
+          >
             <Codicon name="folder-opened" size="0.8125rem" />
             {r.openFolder}
           </Button>

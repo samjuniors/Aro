@@ -153,8 +153,6 @@ describe('ApprovalModePill', () => {
     render(<ApprovalModePill gateway={null} sessionId="s1" />)
 
     openMenu()
-    expect(
-      await screen.findByText(/hardline deny rules and your deny list always apply/i)
-    ).toBeTruthy()
+    expect(await screen.findByText(/hardline deny rules and your deny list always apply/i)).toBeTruthy()
   })
 })

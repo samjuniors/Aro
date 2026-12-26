@@ -17,7 +17,7 @@ import {
   formatTokensCount,
   getBudgetStatus,
   resetAroBudgetLimits,
-  setAroBudgetLimits,
+  setAroBudgetLimits
 } from '@/aro/cost-hud'
 import { IconCoin } from '@/aro/Icons'
 import { Button } from '@/components/ui/button'
@@ -47,8 +47,7 @@ export function AroCostDashboard() {
   const costUsd = usage.cost_usd ?? 0
   const status = getBudgetStatus(costUsd, budget.softLimitUsd, budget.hardLimitUsd)
 
-  const percentOfHard =
-    budget.hardLimitUsd > 0 ? Math.min(100, Math.max(0, (costUsd / budget.hardLimitUsd) * 100)) : 0
+  const percentOfHard = budget.hardLimitUsd > 0 ? Math.min(100, Math.max(0, (costUsd / budget.hardLimitUsd) * 100)) : 0
 
   const handleSoftBlur = () => {
     const val = parseFloat(softInput)
@@ -77,24 +76,15 @@ export function AroCostDashboard() {
   }
 
   const statusTone =
-    status === 'normal'
-      ? 'text-foreground'
-      : status === 'caution'
-        ? 'text-(--ui-yellow)'
-        : 'text-destructive'
+    status === 'normal' ? 'text-foreground' : status === 'caution' ? 'text-(--ui-yellow)' : 'text-destructive'
 
   return (
-    <SettingsSection
-      icon={IconCoin as unknown as IconComponent}
-      title={t.aroBilling.costTitle}
-    >
+    <SettingsSection icon={IconCoin as unknown as IconComponent} title={t.aroBilling.costTitle}>
       <div className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-card) p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-foreground">
-                Local Session & Direct API Key Spend
-              </span>
+              <span className="text-sm font-semibold text-foreground">Local Session & Direct API Key Spend</span>
               <span className="rounded-full bg-aro-mint-tint px-2 py-0.5 text-xs font-medium text-aro-mint-fg">
                 Direct Provider Mode
               </span>
@@ -118,9 +108,7 @@ export function AroCostDashboard() {
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-card) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.estimatedSpend}</span>
-            <div className={cn('mt-1 text-lg font-semibold tabular-nums', statusTone)}>
-              {formatCostUsd(costUsd)}
-            </div>
+            <div className={cn('mt-1 text-lg font-semibold tabular-nums', statusTone)}>{formatCostUsd(costUsd)}</div>
           </div>
 
           <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-card) p-3">
@@ -158,11 +146,7 @@ export function AroCostDashboard() {
               aria-labelledby={`${ids}-budget`}
               destructive={status === 'warning' || status === 'exceeded'}
               fillClassName={
-                status === 'normal'
-                  ? 'bg-(--ui-green)'
-                  : status === 'caution'
-                    ? 'bg-(--ui-yellow)'
-                    : undefined
+                status === 'normal' ? 'bg-(--ui-green)' : status === 'caution' ? 'bg-(--ui-yellow)' : undefined
               }
               size="default"
               value={percentOfHard}
@@ -217,4 +201,3 @@ export function AroCostDashboard() {
     </SettingsSection>
   )
 }
-

@@ -132,10 +132,14 @@ export function Orb({
   useEffect(() => {
     const el = canvas.current
 
-    if (!el) {return}
+    if (!el) {
+      return
+    }
     const ctx = el.getContext('2d')
 
-    if (!ctx) {return}
+    if (!ctx) {
+      return
+    }
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const pad = size * 0.35 // room for glow
     const W = size + pad * 2
@@ -163,7 +167,9 @@ export function Orb({
       const st = stateRef.current
 
       if (st !== prevState) {
-        if (st === 'completed') {ripple = 1}
+        if (st === 'completed') {
+          ripple = 1
+        }
         prevState = st
       }
 
@@ -181,9 +187,13 @@ export function Orb({
 
       let level = levelRef?.current ?? 0
 
-      if (st === 'speaking') {level = 0.35 + 0.3 * Math.abs(Math.sin(t * 4.2)) * Math.abs(Math.sin(t * 1.7))}
+      if (st === 'speaking') {
+        level = 0.35 + 0.3 * Math.abs(Math.sin(t * 4.2)) * Math.abs(Math.sin(t * 1.7))
+      }
 
-      if (st === 'thinking') {level = 0.12 + 0.08 * Math.sin(t * 3)}
+      if (st === 'thinking') {
+        level = 0.12 + 0.08 * Math.sin(t * 3)
+      }
       const wobble = amp + level * 0.18
 
       const cx = W / 2,
@@ -220,8 +230,11 @@ export function Orb({
         const mx = (p[0] + q[0]) / 2,
           my = (p[1] + q[1]) / 2
 
-        if (i === 0) {ctx.moveTo(mx, my)}
-        else {ctx.quadraticCurveTo(p[0], p[1], mx, my)}
+        if (i === 0) {
+          ctx.moveTo(mx, my)
+        } else {
+          ctx.quadraticCurveTo(p[0], p[1], mx, my)
+        }
       }
 
       ctx.closePath()

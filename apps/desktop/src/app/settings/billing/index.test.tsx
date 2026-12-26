@@ -447,7 +447,7 @@ describe('BillingSettings', () => {
       ok: true
     })
 
-    let settleSchedule: (value: unknown) => void = () => { }
+    let settleSchedule: (value: unknown) => void = () => {}
     apiMocks.scheduleSubscriptionChange.mockReturnValue(
       new Promise(resolve => {
         settleSchedule = resolve
@@ -479,7 +479,7 @@ describe('BillingSettings', () => {
     apiMocks.fetchBillingState.mockResolvedValue(fixture.billing)
     apiMocks.fetchSubscriptionState.mockResolvedValue(fixture.subscription)
 
-    let settleResume: (value: unknown) => void = () => { }
+    let settleResume: (value: unknown) => void = () => {}
     apiMocks.resumeSubscription.mockReturnValue(
       new Promise(resolve => {
         settleResume = resolve
@@ -552,7 +552,7 @@ describe('BillingSettings', () => {
   })
 
   it('disables buy controls while polling and renders the settled outcome', async () => {
-    let settleStatus: (value: unknown) => void = () => { }
+    let settleStatus: (value: unknown) => void = () => {}
 
     const statusPromise = new Promise(resolve => {
       settleStatus = resolve

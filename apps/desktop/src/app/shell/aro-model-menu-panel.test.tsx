@@ -35,12 +35,7 @@ import { modelDisplayParts } from '@/lib/model-status-label'
 import { queryClient } from '@/lib/query-client'
 import { $currentModel, $currentProvider, $currentReasoningEffort } from '@/store/session'
 
-import {
-  AroModelMenuPanel,
-  AroThinkingSwitch,
-  modelRole,
-  resolveMaxReasoningEffortIndex
-} from './aro-model-menu-panel'
+import { AroModelMenuPanel, AroThinkingSwitch, modelRole, resolveMaxReasoningEffortIndex } from './aro-model-menu-panel'
 import { ModelMenuCloseContext } from './model-menu-panel'
 
 describe('resolveMaxReasoningEffortIndex', () => {
@@ -148,7 +143,9 @@ describe('AroModelMenuPanel', () => {
     fireEvent.click(await screen.findByText(modelDisplayParts('claude-opus-4-8').name))
 
     await waitFor(() =>
-      expect(selectModelMock).toHaveBeenCalledWith(expect.objectContaining({ model: 'claude-opus-4-8', provider: 'anthropic' }))
+      expect(selectModelMock).toHaveBeenCalledWith(
+        expect.objectContaining({ model: 'claude-opus-4-8', provider: 'anthropic' })
+      )
     )
     expect(close).toHaveBeenCalled()
   })
@@ -190,7 +187,7 @@ describe('AroThinkingSwitch', () => {
     )
   }
 
-  it('shows the level on a pill and this model\'s levels on the slider', () => {
+  it("shows the level on a pill and this model's levels on the slider", () => {
     renderSwitch()
 
     act(() => {

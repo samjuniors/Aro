@@ -1,6 +1,7 @@
 import { atom } from 'nanostores'
 
-export const DEFAULT_CODE_FONT_FAMILY = "'JetBrains Mono', 'Cascadia Code', 'SF Mono', Menlo, Monaco, Consolas, monospace"
+export const DEFAULT_CODE_FONT_FAMILY =
+  "'JetBrains Mono', 'Cascadia Code', 'SF Mono', Menlo, Monaco, Consolas, monospace"
 export const DEFAULT_CODE_FONT_SIZE = 13
 
 export const CODE_FONT_SUGGESTIONS = [
@@ -46,9 +47,7 @@ export function resolveCodeFontFamily(value: unknown): string {
 }
 
 export const $codeFontFamily = atom<string>(
-  typeof window !== 'undefined'
-    ? normalizeCodeFontFamily(localStorage.getItem(CODE_FONT_FAMILY_KEY))
-    : ''
+  typeof window !== 'undefined' ? normalizeCodeFontFamily(localStorage.getItem(CODE_FONT_FAMILY_KEY)) : ''
 )
 
 export const $codeFontSize = atom<number>(

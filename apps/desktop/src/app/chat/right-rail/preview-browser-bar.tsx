@@ -157,9 +157,8 @@ export function PreviewBrowserBar({
   const blank = url === 'about:blank'
   const fullAddress = pending ?? (themeName === 'charcoal' && blank ? '' : url)
 
-  const displayAddress = !showFullUrl && /^https?:\/\//i.test(fullAddress)
-    ? URL.parse(fullAddress)?.host ?? fullAddress
-    : fullAddress
+  const displayAddress =
+    !showFullUrl && /^https?:\/\//i.test(fullAddress) ? (URL.parse(fullAddress)?.host ?? fullAddress) : fullAddress
 
   const shown = draft ?? displayAddress
 

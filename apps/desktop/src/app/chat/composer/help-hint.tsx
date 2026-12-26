@@ -47,9 +47,7 @@ export function HelpHint() {
 function Section({ children, title }: { children: ReactNode; title: string }) {
   return (
     <div className="grid gap-0.5 pt-0.5">
-      <p className="px-2.5 pb-0.5 pt-1 text-aro-xs font-medium text-muted-foreground">
-        {title}
-      </p>
+      <p className="px-2.5 pb-0.5 pt-1 text-aro-xs font-medium text-muted-foreground">{title}</p>
       {children}
     </div>
   )

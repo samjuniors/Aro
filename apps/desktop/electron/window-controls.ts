@@ -51,20 +51,32 @@ export function performWindowControl(win: ControllableWindow | null | undefined,
   const handlers: Partial<Record<WindowControlAction, () => void>> = {
     close: win.close && (() => win.close!()),
     minimize: win.minimize && (() => win.minimize!()),
-    'toggle-maximize': win.maximize && win.unmaximize && (() => {
-      if (win.isMaximized?.()) { win.unmaximize!() } else { win.maximize!() }
-      // Reassert keyboard focus after the native host changes window geometry.
-      win.focus?.()
-    }),
-    'toggle-fullscreen': win.setFullScreen && win.isFullScreen && (() => {
-      win.setFullScreen!(!win.isFullScreen!())
-      win.focus?.()
-    })
+    'toggle-maximize':
+      win.maximize &&
+      win.unmaximize &&
+      (() => {
+        if (win.isMaximized?.()) {
+          win.unmaximize!()
+        } else {
+          win.maximize!()
+        }
+        // Reassert keyboard focus after the native host changes window geometry.
+        win.focus?.()
+      }),
+    'toggle-fullscreen':
+      win.setFullScreen &&
+      win.isFullScreen &&
+      (() => {
+        win.setFullScreen!(!win.isFullScreen!())
+        win.focus?.()
+      })
   }
 
   const handler = Object.hasOwn(handlers, action) ? handlers[action as WindowControlAction] : undefined
 
-  if (!handler) { return false }
+  if (!handler) {
+    return false
+  }
   handler()
 
   return true

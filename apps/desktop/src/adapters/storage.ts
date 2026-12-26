@@ -22,7 +22,9 @@ import { readKey, writeKey } from '@/lib/storage'
 export function readLocalRecord<T>(key: string, fallback: T, sanitize: (value: unknown) => T): T {
   const raw = readKey(key)
 
-  if (raw === null) {return fallback}
+  if (raw === null) {
+    return fallback
+  }
 
   try {
     return sanitize(JSON.parse(raw) as unknown)

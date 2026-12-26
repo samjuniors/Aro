@@ -12,10 +12,7 @@ const isPlainConfigObject = (value: unknown): value is Record<string, unknown> =
  * The whole config snapshot is never sent back as an "expected" document.
  * This keeps other users' unrelated edits out of stale-setting write requests.
  */
-export function expectedConfigFields(
-  baseline: HermesConfigRecord,
-  patch: HermesConfigRecord
-): ConfigExpectedField[] {
+export function expectedConfigFields(baseline: HermesConfigRecord, patch: HermesConfigRecord): ConfigExpectedField[] {
   const fields: ConfigExpectedField[] = []
 
   const walk = (before: Record<string, unknown>, delta: Record<string, unknown>, path: string[]) => {

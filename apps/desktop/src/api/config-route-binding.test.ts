@@ -34,15 +34,9 @@ describe('config read/write route binding', () => {
     setApiRequestConnection('connection-a')
     setApiRequestProfile('worker')
 
-    await saveHermesConfig(
-      { checkpoints: { enabled: true } },
-      'worker',
-      {
-        expectedFields: [
-          { path: ['checkpoints', 'enabled'], present: true, value: false }
-        ]
-      }
-    )
+    await saveHermesConfig({ checkpoints: { enabled: true } }, 'worker', {
+      expectedFields: [{ path: ['checkpoints', 'enabled'], present: true, value: false }]
+    })
 
     expect(api).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -52,9 +46,7 @@ describe('config read/write route binding', () => {
         profile: 'worker',
         body: {
           config: { checkpoints: { enabled: true } },
-          expected_fields: [
-            { path: ['checkpoints', 'enabled'], present: true, value: false }
-          ]
+          expected_fields: [{ path: ['checkpoints', 'enabled'], present: true, value: false }]
         }
       })
     )
@@ -62,9 +54,11 @@ describe('config read/write route binding', () => {
 
   it('preserves the legacy API body when no precondition is requested', async () => {
     await saveHermesConfig({ checkpoints: { enabled: true } })
-    expect(api).toHaveBeenCalledWith(expect.objectContaining({
-      body: { config: { checkpoints: { enabled: true } } }
-    }))
+    expect(api).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { config: { checkpoints: { enabled: true } } }
+      })
+    )
   })
 
   it('config record read from A cannot be written to B after primary changes', async () => {

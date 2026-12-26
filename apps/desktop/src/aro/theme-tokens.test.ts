@@ -10,13 +10,36 @@ const DESKTOP_CSS = resolve(dirname(fileURLToPath(import.meta.url)), './tokens.c
 const THEMES = ['obsidian', 'daylight', 'nord', 'ember', 'paper', 'ink'] as const
 
 const REQUIRED = [
-  '--aro-void', '--aro-sunken', '--aro-bg', '--aro-raise', '--aro-hover',
-  '--aro-overlay', '--aro-well', '--aro-code', '--aro-track',
-  '--aro-line', '--aro-line-soft', '--aro-line-strong',
-  '--aro-ink', '--aro-ink-2', '--aro-ink-3', '--aro-ink-4',
-  '--aro-iris', '--aro-iris-soft', '--aro-iris-deep', '--aro-on-iris',
-  '--aro-cyan', '--aro-mint', '--aro-amber', '--aro-rose', '--aro-sky', '--aro-plum',
-  '--aro-shadow-a', '--aro-shadow-b', '--aro-shadow-c', '--aro-shadow-d'
+  '--aro-void',
+  '--aro-sunken',
+  '--aro-bg',
+  '--aro-raise',
+  '--aro-hover',
+  '--aro-overlay',
+  '--aro-well',
+  '--aro-code',
+  '--aro-track',
+  '--aro-line',
+  '--aro-line-soft',
+  '--aro-line-strong',
+  '--aro-ink',
+  '--aro-ink-2',
+  '--aro-ink-3',
+  '--aro-ink-4',
+  '--aro-iris',
+  '--aro-iris-soft',
+  '--aro-iris-deep',
+  '--aro-on-iris',
+  '--aro-cyan',
+  '--aro-mint',
+  '--aro-amber',
+  '--aro-rose',
+  '--aro-sky',
+  '--aro-plum',
+  '--aro-shadow-a',
+  '--aro-shadow-b',
+  '--aro-shadow-c',
+  '--aro-shadow-d'
 ]
 
 function themeTokens(css: string, theme: string): Set<string> {

@@ -34,9 +34,7 @@ describe('AgentsView', () => {
     render(<AgentsView onClose={onClose} />)
 
     expect(screen.getByText('No live subagents')).toBeDefined()
-    expect(
-      screen.getByText('When a turn delegates work, child agents stream their progress here.')
-    ).toBeDefined()
+    expect(screen.getByText('When a turn delegates work, child agents stream their progress here.')).toBeDefined()
   })
 
   it('calls onClose when close button is clicked', () => {

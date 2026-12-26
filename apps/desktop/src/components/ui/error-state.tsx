@@ -49,11 +49,7 @@ export function ErrorState({ children, className, description, icon, title }: Er
       <div className="flex flex-col items-center gap-3 text-center">
         {icon ?? <ErrorIcon />}
 
-        {typeof title === 'string' ? (
-          <h2 className="text-center text-xl font-semibold">{title}</h2>
-        ) : (
-          title
-        )}
+        {typeof title === 'string' ? <h2 className="text-center text-xl font-semibold">{title}</h2> : title}
 
         {typeof description === 'string' ? (
           <p className="max-w-prose text-center text-sm leading-5 text-muted-foreground">{description}</p>

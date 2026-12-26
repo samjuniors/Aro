@@ -23,11 +23,7 @@ function TextTab({ active = false, children, className, type = 'button', ...prop
       {...props}
     >
       {React.Children.map(children, child =>
-        React.isValidElement(child) && child.type === TextTabMeta ? (
-          child
-        ) : (
-          <span>{child}</span>
-        )
+        React.isValidElement(child) && child.type === TextTabMeta ? child : <span>{child}</span>
       )}
     </button>
   )

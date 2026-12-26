@@ -602,9 +602,7 @@ export function ConnectionsRegistrySection() {
       <p className="mb-1 text-aro-xs text-(--ui-text-tertiary)">{s.intro}</p>
       {/* Source selection lives in Sessions. Primary is the registry fallback,
           not an immediate workspace switch. */}
-      <p className="mb-4 text-aro-xs text-(--ui-text-tertiary)">
-        {s.stagedNote}
-      </p>
+      <p className="mb-4 text-aro-xs text-(--ui-text-tertiary)">{s.stagedNote}</p>
 
       {!loading && showSearch && (
         <Input

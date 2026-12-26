@@ -3,4 +3,3 @@
 
 export { hermesApi as aroApi, HermesGateway as AroGateway } from './api/client'
 export * from './hermes'
-

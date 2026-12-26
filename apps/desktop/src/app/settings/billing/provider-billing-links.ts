@@ -71,7 +71,9 @@ export const NOUS_PROVIDER_BILLING_INFO: ProviderBillingInfo = {
 }
 
 export function normalizeProviderId(provider?: string | null): string {
-  const raw = String(provider ?? '').trim().toLowerCase()
+  const raw = String(provider ?? '')
+    .trim()
+    .toLowerCase()
 
   if (!raw) {
     return ''
