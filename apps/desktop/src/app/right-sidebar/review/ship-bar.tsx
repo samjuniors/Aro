@@ -53,13 +53,8 @@ export function ReviewShipBar() {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    const handleFocus = (e: Event) => {
+    const handleFocus = () => {
       textareaRef.current?.focus()
-      const customEvent = e as CustomEvent<{ amend?: boolean }>
-
-      if (customEvent.detail?.amend) {
-        setMessage(prev => (prev ? prev : 'amend: update previous commit'))
-      }
     }
 
     window.addEventListener('aro-focus-commit-message', handleFocus)

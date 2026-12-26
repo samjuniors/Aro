@@ -652,11 +652,14 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   // Active keyboard navigation across visible sessions
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const isInput = ['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)
+      const target = e.target as HTMLElement | null
+      const isInput =
+        Boolean(target) &&
+        (['INPUT', 'TEXTAREA'].includes(target!.tagName) || Boolean(target!.isContentEditable))
       const isSearchInput = e.target === searchInputRef.current
 
-      // Cmd+F or Ctrl+F: Open search and focus input
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+      // Cmd+F or Ctrl+F (without Shift/Alt, outside editable fields): Open search and focus input
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && !isInput && e.key.toLowerCase() === 'f') {
         e.preventDefault()
         setSearchOpen(true)
 
