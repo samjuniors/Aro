@@ -1684,6 +1684,7 @@ export function useGatewayBoot({
           // that never became usable is retryable on its own. Anything after a
           // successful dial keeps the terminal recovery surface.
           const canRetry = bootRetryAttempt < BOOT_RETRY_MAX_ATTEMPTS
+
           const retryable =
             canRetry && (stage === 'dialing' || nativeStartFailed || (await bootFailureIsRetryable()))
 
@@ -1763,6 +1764,7 @@ export function useGatewayBoot({
       if (cancelled || !isLocalProfileNative('local', profile)) {
         return
       }
+
       const seen = nativeWorkers.get(profile)
       const pid = diag.pid ?? null
 

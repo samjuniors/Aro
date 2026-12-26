@@ -25,7 +25,6 @@
 import './sidebar.css'
 
 import { useStore } from '@nanostores/react'
-import { NotePencil } from '@phosphor-icons/react'
 import type React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -37,6 +36,7 @@ import { useSessionPullRequests } from '@/app/chat/sidebar/use-session-pull-requ
 import { openSession } from '@/app/open-session'
 import { CAPABILITIES_ROUTE, CRON_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
 import { prepareDefaultNewSession } from '@/app/session/new-session-route'
+import { type TaskTone, taskTone } from '@/aro/agent-status'
 import {
   $autopilotCreating,
   $autopilotDraft,
@@ -44,13 +44,14 @@ import {
   leaveAutopilotDraft,
   openAutopilot
 } from '@/aro/autopilot/autopilot'
-import { type TaskTone, taskTone } from '@/aro/agent-status'
 import { FeatureTip } from '@/aro/FeatureTip'
 import { TaskStatusDot } from '@/aro/status-indicators'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
+import { NotePencil } from '@/lib/icons'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
 import { displayModelName } from '@/lib/model-status-label'
 import { cn } from '@/lib/utils'
@@ -94,6 +95,7 @@ import {
   $gatewayState,
   $selectedStoredSessionId,
   $sessions,
+  $sessionsLoading,
   sessionPinId,
   setActiveSessionId,
   setCurrentCwd,
@@ -218,6 +220,14 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
 
   // Real Hermes stores
   const sessions = useStore($sessions)
+  const sessionsLoading = useStore($sessionsLoading)
+  // The first load only: refreshing an empty list reports loading again.
+  const [sessionsListed, setSessionsListed] = useState(false)
+
+  if (!sessionsLoading && !sessionsListed) {
+    setSessionsListed(true)
+  }
+
   const selectedSessionId = useStore($selectedStoredSessionId)
   const activeSessionId = useStore($activeSessionId)
   const pinnedIds = useStore($pinnedSessionIds)
@@ -645,11 +655,16 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   // Active keyboard navigation across visible sessions
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const isInput = ['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)
+      const target = e.target as HTMLElement | null
+
+      const isInput =
+        Boolean(target) &&
+        (['INPUT', 'TEXTAREA'].includes(target!.tagName) || Boolean(target!.isContentEditable))
+
       const isSearchInput = e.target === searchInputRef.current
 
-      // Cmd+F or Ctrl+F: Open search and focus input
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+      // Cmd+F or Ctrl+F (without Shift/Alt, outside editable fields): Open search and focus input
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && !isInput && e.key.toLowerCase() === 'f') {
         e.preventDefault()
         setSearchOpen(true)
 
@@ -687,6 +702,14 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         searchInputRef.current?.blur()
         setCursorId(visibleSessions[0]?.id ?? null)
 
+        return
+      }
+
+      // A focused button, menu or dialog keeps its own arrows and Enter; only unfocused keys and the list's are ours.
+      const focused = target instanceof HTMLElement && target !== document.body
+      const inRow = focused && Boolean(target.closest('[data-session]'))
+
+      if (e.defaultPrevented || (focused && !inRow && !isSearchInput)) {
         return
       }
 
@@ -1250,7 +1273,11 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
       <button className="sidebar-audit-header" onClick={() => setAuditDrawerOpen(!auditDrawerOpen)} type="button">
         <span>{auditDrawerOpen ? 'Fewer workspace tools' : 'More workspace tools'}</span>
         <span className="text-aro-xs text-aro-ink-4">
-          {cronJobs.length + messagingOpenIds.length + (connectionsRegistry?.connections?.length || 0)} items
+          {(() => {
+            const count = cronJobs.length + messagingOpenIds.length + (connectionsRegistry?.connections?.length || 0)
+
+            return `${count} ${count === 1 ? 'item' : 'items'}`
+          })()}
         </span>
       </button>
 
@@ -1351,6 +1378,8 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               {searchHint && <span aria-hidden="true" className="rail-kbd ml-auto">{searchHint}</span>}
             </button>
             <FeatureTip
+              // It opens over the chat list, so only while that list is empty.
+              hidden={!sessionsListed || sessions.length > 0}
               id="autopilot-projects"
               text={t.aroFeatureTip.autopilotText}
               title={t.aroFeatureTip.autopilotTitle}
@@ -1996,7 +2025,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         >
           <IconSettings size={15} />
           <span className="rail-label">{t.aroUi.settings}</span>
-          <Kbd className="rail-kbd ml-auto">⌘,</Kbd>
+          <Kbd className="rail-kbd ml-auto">{formatCombo('mod+,')}</Kbd>
         </button>
 
         <p className="mt-2 px-1 text-aro-xs text-aro-ink-4">Code workspace · saved on this device</p>

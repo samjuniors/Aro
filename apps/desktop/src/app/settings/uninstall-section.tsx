@@ -123,7 +123,7 @@ export function UninstallSection(): ReactElement | null {
     <div className={cn('mx-auto w-full max-w-2xl', !hasBreadcrumb && 'mt-8')}>
       <SectionHeading icon={AlertTriangle} page title={t.settings.uninstallSection.dangerZone} />
 
-      <div className="rounded-overlay border border-destructive/30 bg-destructive/5 px-4 py-3">
+      <div>
         {pendingOption ? (
           <div>
             <p className="text-sm font-medium text-destructive">{t.settings.uninstallSection.confirmUninstall}</p>
@@ -148,13 +148,10 @@ export function UninstallSection(): ReactElement | null {
           <div className="flex flex-col gap-2">
             <p className="text-sm font-medium">{t.settings.uninstallSection.uninstallHermes}</p>
             <p className="text-xs text-muted-foreground">{u.chooseHowMuch}</p>
-            <div className="mt-1 flex flex-col gap-2">
+            <div className="mt-1 flex flex-col">
               {visibleOptions.map((opt: ModeOption): ReactElement => (
                 <button
-                  className={cn(
-                    'flex items-start gap-3 rounded-panel border border-border/60 bg-background/40 px-3 py-2.5 text-left transition',
-                    'hover:border-destructive/40 hover:bg-destructive/5'
-                  )}
+                  className="flex items-start gap-3 rounded-control px-2 py-2.5 text-left transition-colors hover:bg-destructive/5"
                   key={opt.mode}
                   onClick={(): void => {
                     setError(null)

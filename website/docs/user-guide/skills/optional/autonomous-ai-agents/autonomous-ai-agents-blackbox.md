@@ -108,8 +108,8 @@ terminal(command="REVIEW=$(mktemp -d) && git clone https://github.com/user/repo.
 Spawn multiple Blackbox instances for independent tasks:
 
 ```
-terminal(command="blackbox --prompt 'Fix the login bug'", workdir="~/.aro/cache/scratch/issue-1", background=true, pty=true)
-terminal(command="blackbox --prompt 'Add unit tests for auth'", workdir="~/.aro/cache/scratch/issue-2", background=true, pty=true)
+terminal(command="blackbox --prompt 'Fix the login bug'", workdir="~/.olyqa/cache/scratch/issue-1", background=true, pty=true)
+terminal(command="blackbox --prompt 'Add unit tests for auth'", workdir="~/.olyqa/cache/scratch/issue-2", background=true, pty=true)
 
 # Monitor all
 process(action="list")

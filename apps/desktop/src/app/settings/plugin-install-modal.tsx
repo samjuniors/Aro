@@ -136,7 +136,15 @@ export function PluginInstallModal() {
         return
       }
 
-      const result = await probeFn({ identifier: payload.repo })
+      const result = await probeFn({ identifier: payload.repo }).catch(
+        (error: unknown): ProbeResult => ({
+          ok: false,
+          agent: false,
+          desktop: false,
+          warnings: [],
+          error: error instanceof Error ? error.message : String(error)
+        })
+      )
 
       if (token !== probeToken.current) {
         return
@@ -185,7 +193,7 @@ export function PluginInstallModal() {
       ? m.agentTargetRemote(targetProfileLabel)
       : m.agentTargetLocal(
           targetProfileLabel,
-          targetProfile === 'default' ? '~/.hermes/plugins/' : `~/.hermes/profiles/${targetProfile}/plugins/`
+          targetProfile === 'default' ? '~/.olyqa/plugins/' : `~/.olyqa/profiles/${targetProfile}/plugins/`
         )
 
   // A unified package installed into a local backend carries its own desktop
@@ -331,8 +339,8 @@ export function PluginInstallModal() {
         }
 
         closePluginInstallRequest()
-        // Catalog picks come from Capabilities → Plugins; land back there.
-        navigate(request.catalogName ? '/capabilities?tab=plugins' : '/settings?tab=plugins')
+        // Both catalog and direct Git installs land back on Capabilities → Plugins.
+        navigate('/capabilities?tab=plugins')
 
         return
       }

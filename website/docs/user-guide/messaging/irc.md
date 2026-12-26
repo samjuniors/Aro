@@ -15,7 +15,7 @@ IRC is plain text: there is no voice, image, file, thread, reaction, typing, or 
 
 ## Configure OLYQA
 
-You can configure IRC two ways — environment variables (for a quick env-only setup) or the `gateway` block in `~/.aro/config.yaml`.
+You can configure IRC two ways — environment variables (for a quick env-only setup) or the `gateway` block in `~/.olyqa/config.yaml`.
 
 ### Option A — config.yaml
 

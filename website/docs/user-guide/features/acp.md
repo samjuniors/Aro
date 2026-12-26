@@ -64,7 +64,7 @@ client asks for them per session, and they are always added.
 Install OLYQA normally, then add the ACP extra from the install checkout:
 
 ```bash
-cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 This installs the `agent-client-protocol` dependency and enables:
@@ -113,7 +113,7 @@ This is the standalone command. The terminal-auth flow (`olyqa acp --setup`) als
 
 What it does:
 
-- Installs Node.js 26 into `~/.aro/node/` if missing
+- Installs Node.js 26 into `~/.olyqa/node/` if missing
 - `npm install -g agent-browser @askjo/camofox-browser` into that prefix (no sudo needed — `npm`'s `--prefix` points at the user-writable Hermes-managed Node)
 - Installs Playwright Chromium, or uses a detected system Chrome/Chromium when available
 
@@ -241,7 +241,7 @@ Configure OLYQA as a custom agent server in Zed settings:
 
 Prerequisites:
 
-- Configure OLYQA provider credentials first with `olyqa model`, or set them in `~/.aro/.env` / `~/.aro/config.yaml`.
+- Configure OLYQA provider credentials first with `olyqa model`, or set them in `~/.olyqa/.env` / `~/.olyqa/config.yaml`.
 
 ### JetBrains
 
@@ -307,10 +307,10 @@ command from everyone else.
 
 ACP mode uses the same OLYQA configuration as the CLI:
 
-- `~/.aro/.env`
-- `~/.aro/config.yaml`
-- `~/.aro/skills/`
-- `~/.aro/state.db`
+- `~/.olyqa/.env`
+- `~/.olyqa/config.yaml`
+- `~/.olyqa/skills/`
+- `~/.olyqa/state.db`
 
 Provider resolution uses OLYQA's normal runtime resolver, so ACP inherits the currently configured provider and credentials. OLYQA also advertises a terminal auth method (`--setup`) for first-run ACP clients; this opens OLYQA's interactive model/provider setup.
 
@@ -403,7 +403,7 @@ Check:
 
 - For manual/local development, verify the host command points to `olyqa acp`.
 - OLYQA is installed and on your PATH.
-- The ACP extra is installed (`cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`).
+- The ACP extra is installed (`cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`).
 
 ### ACP starts but immediately errors
 
@@ -424,7 +424,7 @@ ACP mode uses OLYQA's existing provider setup. Configure credentials with:
 olyqa model
 ```
 
-or by editing `~/.aro/.env`. The terminal auth flow (`olyqa acp --setup`) can also trigger the interactive provider/model setup.
+or by editing `~/.olyqa/.env`. The terminal auth flow (`olyqa acp --setup`) can also trigger the interactive provider/model setup.
 
 ## See also
 

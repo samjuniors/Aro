@@ -68,21 +68,6 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] [data-role='assistant'] { padding-inline: 0; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] :is([data-tool-row], [data-conversation-scaffold]) { margin-inline-start: 0; }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary {
-  inset-inline-end: 8px;
-  top: calc(100% + 6px);
-  width: min(300px, calc(100% - 16px));
-  padding: 16px;
-  border: none;
-  border-radius: var(--aro-radius-overlay);
-  background: var(--codex-panel);
-  box-shadow: none;
-  scale: 1;
-  translate: 0 0;
-  transition: opacity 160ms ease-out, translate 160ms ease-out, visibility 160ms;
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary[aria-hidden='true'] { translate: 0 -4px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row { min-height: 32px; padding-inline: 4px; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar {
@@ -107,18 +92,21 @@
 }
 
 /* Phase 6: Thread rhythm & component spacing */
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] > [data-slot='aui_assistant-message-content'] {
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] [data-slot='aui_assistant-message-content'] {
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thinking-disclosure'] {
-  margin-block: 6px;
+/* One gap between any two steps, whether they share a bubble or a live turn has
+   split them across two, so nothing shifts as a step finishes. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-slot='aui_response-group'], [data-role='assistant'] [data-slot='aui_assistant-message-content']) {
+  gap: 8px;
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] {
-  margin-block: 6px;
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_assistant-message-content'] > :is([data-slot='tool-block'], [data-slot='aui_thinking-disclosure'], [data-slot='aui_turn-activity'], .aui-md),
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_assistant-message-content'] > .aui-md > :first-child > :first-child,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_assistant-message-content'] > .aui-md > :last-child > :last-child {
+  margin-block: 0;
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'] {
@@ -198,10 +186,6 @@
   opacity: 1;
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] {
-  margin-block: 2px;
-}
-
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] [data-tool-group] {
   margin-inline-start: 0;
 }
@@ -223,13 +207,25 @@
 
 /* ── Tool runs, Claude-style: a quiet grey line ("Ran 3 commands ›") that
    opens into one light bordered list, one row per call. ── */
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary] :is(span, p) {
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-tool-summary], [data-slot='aui_thinking-disclosure'] > :first-child) :is(span, p) {
   font-size: var(--aro-text-sm);
   color: var(--aro-ink-3);
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary]:hover :is(span, p) {
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-tool-summary], [data-slot='aui_thinking-disclosure'] > :first-child):hover :is(span, p) {
   color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary] {
+  --disclosure-caret-rest: 0.4;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thinking-body'] p:first-child {
+  margin-block-start: 0;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thinking-body'] p:last-child {
+  margin-block-end: 0;
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary] > * {
@@ -254,4 +250,14 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div > :last-child [data-aro-tool-card],
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div > [data-aro-tool-card]:last-child {
   border-bottom-width: 0;
+}
+
+/* The live row is a whole tool card, so its window is one card tall, not one text line. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > .tool-ticker {
+  --tool-ticker-row-height: 2rem;
+  box-sizing: content-box;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .tool-ticker__row > [data-aro-tool-card] {
+  flex: 1;
 }

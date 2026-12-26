@@ -1,5 +1,5 @@
 /* Wide chat: the summary is a docked, full-height column beside the transcript, like Claude's Environment rail.
-   Narrow chat keeps the popover. The header stops being the containing block, so the rail anchors to the chat screen. */
+   The header stops being the containing block, so the rail anchors to the chat screen. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-session-header]:has(.aro-pinned-summary-anchor[data-rail]) { position: static; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary-anchor[data-rail] .aro-pinned-summary {
   inset-block: 52px 0; inset-inline-end: 0; z-index: 5;
@@ -13,9 +13,16 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen] [data-slot='composer-dock']:not([data-popped-out]) { left: calc(50% - var(--aro-rail-w, 0px) / 2); width: min(736px, calc(100% - var(--aro-rail-w, 0px) - 24px)); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen] .aro-offline-banner.absolute { inset-inline-end: var(--aro-rail-w, 0px); }
 
-[data-rail] .aro-pinned-summary .aro-summary-section:first-child { margin-block-start: 0; }
+/* Narrow chat: the summary sits above the transcript, in the flow, so it never covers the text. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-session-header][data-titlebar-hosted]:has(.aro-pinned-summary-anchor:not([data-rail]) .aro-pinned-summary[aria-hidden='false']) { position: relative; inset: auto; display: block; height: auto; overflow: visible; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-titlebar-hosted] .aro-pinned-summary-anchor:not([data-rail]) .aro-pinned-summary[aria-hidden='false'] {
+  position: static; width: auto; max-height: min(280px, 34vh); padding: 8px 12px;
+  border: 0; border-block-end: 1px solid var(--aro-line-soft); border-radius: 0;
+  background: var(--codex-canvas); box-shadow: none; pointer-events: auto;
+}
+
+.aro-pinned-summary .aro-summary-section:first-child { margin-block-start: 0; }
 
 /* Section heads carry their one action on the right; Connectors sits under a hairline. */
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary :is(.aro-summary-section-heading, .aro-summary-repo) { display: flex; align-items: center; justify-content: space-between; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-repo > .aro-summary-row { flex: 1; min-width: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-section-heading { display: flex; align-items: center; justify-content: space-between; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-connectors { margin-block: 8px 4px; padding-block-start: 8px; border-block: 1px solid var(--aro-line-soft); border-block-end: 0; }

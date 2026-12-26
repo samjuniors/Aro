@@ -63,7 +63,7 @@ optional_env:
     prompt: "Allow all users? (true/false)"
     password: false
   - name: PHOTON_READ_RECEIPTS
-    description: "Mark inbound iMessages read after forwarding to Hermes (true/false, default true)"
+    description: "Mark inbound iMessages read after forwarding to OLYQA (true/false, default true)"
     prompt: "Send read receipts? (true/false)"
     password: false
   - name: PHOTON_REQUIRE_MENTION

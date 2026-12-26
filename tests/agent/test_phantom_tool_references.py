@@ -56,6 +56,15 @@ class TestCodingBriefTodoGating:
         brief = self._brief({"terminal", "read_file"})
         assert "todo_list" not in brief
 
+    def test_deferred_todo_keeps_the_plan_rule_and_says_how_to_call_it(self):
+        # `todo_list` is deferred by default, so without this no coding session was ever told to plan.
+        from agent.coding_context import CODING_PROFILE, RuntimeMode
+        mode = RuntimeMode(profile=CODING_PROFILE, surface="cli", cwd=Path.cwd())
+        (brief,), _ws, _tr = mode.system_prompt_parts(
+            valid_tool_names={"terminal", "tool_call"}, deferred_tool_names={"todo_list"})
+        assert "through `tool_call`" in brief
+        assert "through `tool_call`" not in self._brief({"todo_list", "terminal"})
+
     def test_unknown_toolset_keeps_full_brief(self):
         brief = self._brief(None)
         assert "todo_list" in brief

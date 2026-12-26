@@ -35,7 +35,7 @@ Currently, OLYQA Desktop connects to the agent runtime via two main paths:
 | **Chat & Streaming** | `src/app/chat/`, `src/store/composer-queue.ts`, `src/store/gateway.ts` | `/api/ws` (methods: `prompt.submit`, `prompt.cancel`, `session.interrupt`) | Expects WebSocket connection to `hermes serve` or direct stdio worker. |
 | **Approvals & YOLO** | `src/aro/live.tsx`, `src/lib/yolo-session.ts`, `src/app/chat/composer/approval-mode-pill.tsx` | `/api/ws` (methods: `session.approve`, `session.yolo`, `config.set`) | Needs interactive bidirectional server-request IPC. |
 | **Session Persistence** | `src/api/sessions.ts`, `src/store/session.ts` | `/api/sessions`, `/api/sessions/:id`, `/api/sessions/:id/messages` | Reads/writes `state.db` SQLite database via FastAPI REST. |
-| **Configuration** | `src/api/config.ts`, `src/app/settings/` | `/api/config`, `/api/config/env` | Reads/writes `~/.aro/config.yaml` and `.env` via FastAPI. |
+| **Configuration** | `src/api/config.ts`, `src/app/settings/` | `/api/config`, `/api/config/env` | Reads/writes `~/.olyqa/config.yaml` and `.env` via FastAPI. |
 | **Model / Provider BYOK** | `src/api/models.ts`, `src/components/model-picker.tsx` | `/api/models`, `/api/models/options` | Queries available providers (Anthropic, OpenAI, OpenRouter, Ollama, etc.). |
 | **Profiles Management** | `src/api/profiles.ts`, `src/store/profile.ts` | `/api/profiles` | Multi-profile switching and profile configuration. |
 | **Skills System** | `src/api/skills.ts`, `src/app/capabilities/skills/` | `/api/skills`, `/api/skills/install`, `/api/skills/uninstall` | REST routes managing skill installation and discovery. |
@@ -341,7 +341,7 @@ HERMES_INDEX_URL = "https://hermes-agent.nousresearch.com/docs/api/skills-index.
 
 1. **Non-Destructive Copy Migration (`ADR-0006`)**:
    - Implemented in `apps/desktop/electron/aro-migration.ts`.
-   - Copies `config.yaml`, `.env`, `active_profile`, `hermes.db`, `state.db`, `sessions/`, `skills/` from `~/.hermes` to `~/.aro`.
+   - Copies `config.yaml`, `.env`, `active_profile`, `hermes.db`, `state.db`, `sessions/`, `skills/` from `~/.hermes` to `~/.olyqa`.
    - Governed by `.aro_migrated` marker; never deletes or alters the original `~/.hermes` files.
 2. **Compatibility Transport**:
    - Keep `hermes-serve` transport available as an opt-in fallback via `ARO_RUNTIME_TRANSPORT=hermes-serve` or Settings UI toggle during the beta transition.

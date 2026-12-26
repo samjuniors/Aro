@@ -48,6 +48,7 @@ export interface McpServersController extends McpDraft, PublishedProbes {
   descriptionFor: (name: string, entry: McpServerEntry) => null | string
   names: string[]
   onCatalogInstalled: () => Promise<void>
+  profile?: ProfileScope
   profilePending: boolean
   refetchConfig: () => void
   removeServer: (name: string) => Promise<boolean>
@@ -144,16 +145,26 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
     armProfileLatch()
   })
 
-  const silentReload = async () => {
+  const notifyDeferredReload = () => {
     if (!gateway) {
       return
     }
 
-    try {
-      await gateway.request('reload.mcp', { confirm: true, session_id: activeSessionId ?? undefined })
-    } catch (err) {
-      notifyError(err, m.reloadFailed)
-    }
+    // Preserve prompt caching: default MCP mutations to deferred reload (new
+    // sessions pick up changes automatically) and only invoke `reload.mcp`
+    // when the user explicitly opts in.
+    notify({
+      kind: 'info',
+      message: 'MCP changes saved. They apply to new sessions to preserve prompt caching.',
+      action: {
+        label: 'Apply now',
+        onClick: () => {
+          void gateway
+            .request('reload.mcp', { confirm: true, session_id: activeSessionId ?? undefined })
+            .catch(err => notifyError(err, m.reloadFailed))
+        }
+      }
+    })
   }
 
   const authenticate = async (serverName: string) => {
@@ -195,7 +206,7 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
           title: m.authenticatedTitle,
           message: m.authenticatedMessage(serverName, result.tools.length)
         })
-        void silentReload()
+        notifyDeferredReload()
       } else if (result.error) {
         notifyError(new Error(result.error), serverName)
       }
@@ -232,7 +243,7 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
     }
 
     setConfig(current => ({ ...current, mcp_servers: nextServers }))
-    void silentReload()
+    notifyDeferredReload()
 
     return true
   }
@@ -252,7 +263,7 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
 
     mirror(nextServers, doc => ({ ...nextServers, ...doc }))
 
-    void silentReload()
+    notifyDeferredReload()
   }
 
   const writeEntry = async (
@@ -410,6 +421,7 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
     names,
     onCatalogInstalled,
     probes: fleet.probes,
+    profile,
     profilePending,
     refetchConfig: () => void refetchConfigQuery(),
     removeServer,

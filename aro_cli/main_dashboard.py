@@ -654,7 +654,7 @@ def _maybe_setup_dashboard_auth_interactively(args) -> None:
             "    olyqa dashboard register\n"
             "  It provisions a Nous Portal OAuth client and writes "
             "HERMES_DASHBOARD_OAUTH_CLIENT_ID into ~/.hermes/.env for you.\n"
-            "  Docs: https://hermes-agent.nousresearch.com/docs/"
+            "  Docs: https://github.com/samjuniors/OLYQA/tree/OLYQA/website/docs/"
             "user-guide/features/web-dashboard#authentication-gated-mode"
         )
         sys.exit(0)

@@ -17,7 +17,6 @@ import type {
 } from '@/global'
 import { useI18n } from '@/i18n'
 import { reestablishCloudAgentSession } from '@/lib/cloud-agent-session'
-import { ExternalLink } from '@/lib/external-link'
 import {
   AlertCircle,
   Check,
@@ -48,7 +47,6 @@ import { notify, notifyError, readableError } from '@/store/notifications'
 import { AroCloudGatewaySection } from './aro-cloud-gateway-section'
 import { cloudTeamChanged, reconnectMovedCloudAgent } from './cloud-team-change'
 import { ConnectionsRegistrySection } from './connections-registry'
-import { CONTROL_TEXT } from './constants'
 import { ManagedUpdatesSection } from './managed-updates-section'
 import { EmptyState, ListRow, Pill, SettingsContent, SettingsSkeleton, ToggleRow } from './primitives'
 import { SETTING_IDS, settingElementId } from './settings-manifest'
@@ -1253,9 +1251,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
                     <AlertCircle className="mt-0.5 size-4 shrink-0" />
                     <span>
                       {g.cloudNoAgents.before}
-                      <ExternalLink href="https://portal.nousresearch.com/agents" showExternalIcon={false}>
-                        {g.cloudNoAgents.linkText}
-                      </ExternalLink>
+                      {g.cloudNoAgents.linkText}
                       {g.cloudNoAgents.after}
                     </span>
                   </div>
@@ -1342,7 +1338,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
                   // another option.
                   value={sshHostSuggestions.includes(state.sshHost) ? state.sshHost : ''}
                 >
-                  <SelectTrigger className={cn('h-8', CONTROL_TEXT)}>
+                  <SelectTrigger className="h-8">
                     <SelectValue placeholder={g.sshHostPick} />
                   </SelectTrigger>
                   <SelectContent>
@@ -1363,7 +1359,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
               action={
                 <Input
                   autoFocus={sshCustomHost}
-                  className={cn('h-8', CONTROL_TEXT)}
+                  className="h-8"
                   onBlur={() => {
                     // Empty host on blur with suggestions available = the user backed
                     // out of Custom; return to the dropdown.
@@ -1386,7 +1382,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           <ListRow
             action={
               <Input
-                className={cn('h-8', CONTROL_TEXT)}
+                className="h-8"
                 onChange={event => setState(current => ({ ...current, sshUser: event.target.value }))}
                 placeholder={g.sshUserPlaceholder}
                 value={state.sshUser}
@@ -1398,7 +1394,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           <ListRow
             action={
               <Input
-                className={cn('h-8', CONTROL_TEXT)}
+                className="h-8"
                 inputMode="numeric"
                 onChange={event =>
                   setState(current => ({ ...current, sshPort: event.target.value ? Number(event.target.value) : null }))
@@ -1413,7 +1409,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           <ListRow
             action={
               <Input
-                className={cn('h-8 font-mono', CONTROL_TEXT)}
+                className="h-8 font-mono"
                 onChange={event => setState(current => ({ ...current, sshKeyPath: event.target.value }))}
                 value={state.sshKeyPath}
               />
@@ -1424,7 +1420,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           <ListRow
             action={
               <Input
-                className={cn('h-8 font-mono', CONTROL_TEXT)}
+                className="h-8 font-mono"
                 onChange={event => setState(current => ({ ...current, sshRemoteHermesPath: event.target.value }))}
                 placeholder={g.sshHermesPathPlaceholder}
                 value={state.sshRemoteHermesPath}
@@ -1507,18 +1503,23 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
         </div>
       )}
 
-      {/* Preserve the full legacy page outside subpage navigation, without
-          mounting registry editors in connection-only or recovery views. */}
-      {embedded || standalone ? null : (
+      {/* Preserve the registry/cloud sections outside embedded connection-only
+          or recovery views; allow AroCloudGatewaySection on the primary
+          connection subpage when explicitly enabled. */}
+      {embedded ? null : (
         <>
           {/* OLYQA Cloud is not part of the beta.2 release: dev builds keep it for gateway work, and an
               installed build shows it only when launched with --aro-cloud. */}
           {import.meta.env.DEV || $aroCloudEnabled.get() ? <AroCloudGatewaySection /> : null}
-          <ConnectionsRegistrySection />
-          {/* Per-connection driver for the transactional managed SSH update
-              engine (#95942). Renders only when SSH sources are registered and
-              the Electron main exposes connections.updateManaged. */}
-          <ManagedUpdatesSection />
+          {standalone ? null : (
+            <>
+              <ConnectionsRegistrySection />
+              {/* Per-connection driver for the transactional managed SSH update
+                  engine (#95942). Renders only when SSH sources are registered and
+                  the Electron main exposes connections.updateManaged. */}
+              <ManagedUpdatesSection />
+            </>
+          )}
         </>
       )}
 

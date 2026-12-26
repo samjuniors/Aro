@@ -683,8 +683,14 @@ def _coding_parts(agent: Any) -> Tuple[List[str], List[str], List[str]]:
         pinned = getattr(agent, "_frozen_workspace_snapshot", None)
         # "" is a real pinned value (no workspace here) — only a cwd mismatch re-probes.
         replay = pinned[1] if pinned is not None and pinned[0] == cwd_key else None
+        from tools.tool_search_catalog import TOOL_CALL_NAME
+        deferred = frozenset()
+        if TOOL_CALL_NAME in agent.valid_tool_names:
+            from agent.tool_executor import _tool_search_scoped_names
+            deferred = _tool_search_scoped_names(agent)
         parts = coding_system_prompt_parts(platform=agent.platform, cwd=cwd, model=agent.model,
-                                           valid_tool_names=agent.valid_tool_names, workspace_block=replay)
+                                           valid_tool_names=agent.valid_tool_names, workspace_block=replay,
+                                           deferred_tool_names=deferred)
         if replay is None:
             agent._frozen_workspace_snapshot = (cwd_key, parts[1][0] if parts[1] else "")
         return parts

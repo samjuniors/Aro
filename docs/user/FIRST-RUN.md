@@ -9,7 +9,7 @@ This guide assumes OLYQA is installed. If it isn't, start with [INSTALL.md](../.
 
 To use a local model such as Ollama, choose a custom endpoint and enter its address, for example `http://localhost:11434/v1`.
 
-Your keys stay on your computer and are sent only to the provider they belong to. On Windows they are encrypted for your Windows account. On macOS and Linux they are stored in `~/.aro/.env`.
+Your keys stay on your computer and are sent only to the provider they belong to. On Windows they are encrypted for your Windows account. On macOS and Linux they are stored in `~/.olyqa/.env`.
 
 ## 2. Open a project
 

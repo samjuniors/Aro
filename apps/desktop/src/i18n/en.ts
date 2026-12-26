@@ -13,41 +13,6 @@ export const en: Translations = {
       message: 'This file does not exist — it may have been deleted or moved, or it lives on another machine.'
     }
   },
-  sharedMetrics: {
-    consentTitle: 'Help improve OLYQA?',
-    consentBody:
-      'Shared metrics contain only bounded counters. Never prompts, files, paths or error text. Collection is local. Sending them to Nous is a separate opt-in.',
-    whatIsCollected: 'What is collected',
-    collectedIntro: 'Only bounded counters:',
-    collectedActivity: 'Activity, session length, outcomes and error classes',
-    collectedModels: 'Model routes and token totals',
-    collectedNames: 'Built-in tool, command and catalog names',
-    collectedMilestones: 'Bucketed setup counts',
-    collectedReliability: 'Update results and timing, crashes, startup and reply speed, messaging-platform health',
-    collectedUsage:
-      'How OLYQA gets used: agent accuracy and efficiency (edit matches, loops, recoveries, tokens and tool calls per task, cache breaks), active time per surface and Desktop mode, which app areas, actions and settings are used, closed quickly or switched off, and provider setup outcomes',
-    collectedMachine:
-      'Coarse machine facts: RAM range, GPU type, OLYQA version age and release channel, updates behind, whether a local model server is used',
-    installId:
-      'Sending uploads each daily package to the Nous telemetry service. Packages carry this profile’s install ID: a stable random UUID with no personal information, reset by deleting the shared-metrics directory.',
-    consentWindow:
-      'Only packages whose entire collection period falls inside a recorded consent window are ever sent — data from before you opt in, or from any gap while sending was off, stays on this machine. Sending can be turned off again at any time.',
-    readDocs: 'Read the full details',
-    share: 'Collect and send to Nous',
-    local: 'Collect locally only',
-    off: 'No thanks',
-    changeLater: 'You can change this any time in Settings → Safety.',
-    saveFailed: 'Couldn’t save your choice',
-    collectLabel: 'Collect usage stats',
-    collectDesc: 'Bounded counters kept on this device. Never prompts, files, paths or error text.',
-    sendLabel: 'Send usage stats to Nous',
-    sendDesc:
-      'Upload each daily package to the Nous telemetry service. Only data from inside a consent window is sent. Needs collection on.',
-    unavailable: 'Update the OLYQA backend to change this setting.',
-    stripBody: 'Bounded counters only, never prompts or files.',
-    stripChoices: { share: 'Send to Nous', local: 'Local only', off: 'No thanks' },
-    stripDetails: 'Details'
-  },
   // English editorial copy stays in the shipped JSONL; other locales override it.
   intro: { stock: {}, custom: () => [] },
   connectors: {
@@ -2424,7 +2389,6 @@ export const en: Translations = {
           bulletSnapshot: 'Cookies and logins are copied into a managed snapshot.',
           bulletLiveProfile: 'Your live browser profile is never opened directly.',
           bulletLocal: 'Nothing leaves this computer.',
-          dontShowAgain: "Don't show again",
           notNow: 'Not now',
           enable: 'Use my profile'
         }
@@ -3114,7 +3078,6 @@ export const en: Translations = {
     search: 'Search webhooks...',
     loading: 'Loading webhooks...',
     loadFailed: 'Webhooks failed to load',
-    subscriptions: (count: number) => `Subscriptions (${count})`,
     hint: 'Subscription changes hot-reload once the receiver is running. Disabled subscriptions reject incoming events.',
     empty: 'No webhook subscriptions yet.',
     disabledTitle: 'Webhook receiver disabled',
@@ -3436,7 +3399,7 @@ export const en: Translations = {
     deleted: 'Cron deleted',
     created: 'Cron created',
     updated: 'Cron updated',
-    failedLoad: 'Failed to load cron jobs',
+    failedLoad: 'Failed to load routines',
     failedUpdate: 'Failed to update cron job',
     failedTrigger: 'Failed to trigger cron job',
     failedDelete: 'Failed to delete cron job',
@@ -3598,6 +3561,7 @@ export const en: Translations = {
   aroCompose: {
     chooseModel: 'Choose model',
     tabKey: 'Tab',
+    useNextStep: 'Use this suggestion',
     thinking: 'Thinking',
     thinkingLabel: (level: string) => `Thinking: ${level}`,
     levels: {
@@ -3673,6 +3637,9 @@ export const en: Translations = {
     unregister: 'Unregister adapter'
   },
   aroShell: {
+    threads: 'Threads',
+    fullScreen: 'Full screen',
+    exitFullScreen: 'Exit full screen · Esc',
     workspaceTools: 'Workspace tools',
     newTab: 'New tab',
     closeNewTab: 'Close new tab',
@@ -3756,6 +3723,18 @@ export const en: Translations = {
     closeTab: (title: string) => `Close ${title || 'tab'}`
   },
   aroSummary: {
+    sources: 'Sources',
+    agents: 'Agents',
+    modifiedFiles: 'Modified files',
+    pullRequests: 'Pull requests',
+    sideQuestions: 'Side questions',
+    artifacts: 'Artifacts',
+    documents: 'Documents',
+    links: 'Links',
+    uploads: 'Uploads',
+    customizeSections: 'Customize sections',
+    openFailed: 'Could not open this file',
+    agentCounts: (running: number, done: number) => `${running} running · ${done} done`,
     environment: 'Environment',
     connectors: 'Connectors',
     browser: 'Browser',
@@ -3764,14 +3743,12 @@ export const en: Translations = {
     hide: 'Hide pinned summary',
     show: 'Show pinned summary',
     taskSummary: 'Pinned task summary',
-    customize: 'Customize visible items in summary',
     expand: 'Expand summary',
     collapse: 'Collapse summary',
     openTerminal: 'Open terminal',
     viewContext: 'View session context',
     visibleInSummary: 'Visible in Summary',
     commitsChanges: 'Commits & Changes',
-    pullRequest: 'Pull Request',
     sourcesContext: 'Sources & Context',
     backgroundTasks: 'Background Tasks',
     goalsPlan: 'Goals & Plan',
@@ -3779,7 +3756,7 @@ export const en: Translations = {
     changes: 'Changes',
     fleet: 'Fleet',
     viewSources: 'View sources',
-    addConnector: 'Add a connector',
+    empty: 'This task has no activity yet',
     openChanges: 'Open changes',
     openPlan: 'Open plan',
     workPane: 'Work pane',
@@ -3791,6 +3768,16 @@ export const en: Translations = {
       `Context: ${used}k of ${max}k tokens used (${percent}%)`
   },
   aroWorkStrip: {
+    pr: (number: number) => `Pull request #${number}`,
+    checks: {
+      cancel: (count: number) => `${count} canceled`,
+      fail: (count: number) => `${count} failed`,
+      pass: (count: number) => `${count} passed`,
+      pending: (count: number) => `${count} running`,
+      skipping: (count: number) => `${count} skipped`
+    },
+    noChecks: 'No checks have run on this pull request.',
+    openPr: 'Open on GitHub',
     ready: 'Ready',
     working: 'Working',
     waiting: 'Waiting for you',
@@ -3798,7 +3785,19 @@ export const en: Translations = {
     cost: 'Session cost',
     review: 'Review',
     audit: 'Audit',
-    details: 'Details'
+    details: 'Details',
+    activity: {
+      code: 'Editing code',
+      delegate: 'Handing off work',
+      files: 'Searching',
+      image: 'Looking at an image',
+      run: 'Running a command',
+      tool: 'Using a tool',
+      web: 'Browsing the web',
+      writing: 'Writing'
+    },
+    moods: ['Thinking', 'Tinkering', 'Sketching', 'Untangling', 'Digging', 'Weaving', 'Polishing'],
+    runningTasks: (count: number) => `${count} running ${count === 1 ? 'task' : 'tasks'}`
   },
   aroHub: {
     hubAria: 'OLYQA Skills Hub',
@@ -4047,6 +4046,7 @@ export const en: Translations = {
     searchFilesAria: 'Search project files',
     searchFilesPh: 'Search project files…',
     clearSearch: 'Clear search',
+    noFilterMatches: 'No files match this filter.',
     noRepo: 'No Git Repository',
     treeClean: 'Working tree clean',
     noSubagents: 'No subagents running',
@@ -4064,6 +4064,14 @@ export const en: Translations = {
     local: 'Local'
   },
   aroAppearance: {
+    layoutDensityHint: 'Adjusts sidebar navigation item heights (28px vs 34px), padding, and transcript row spacing.',
+    animationMotionHint: 'Follow system accessibility preferences or suppress non-essential animations.',
+    ambientLayerHint: 'Drifting starfield canvas behind idle screens. Automatically pauses on battery, weak GPU, or reduced motion.',
+    comfortable: 'Comfortable',
+    compact: 'Compact',
+    system: 'System',
+    reduced: 'Reduced',
+    moreThemes: 'More themes and imports',
     layoutDensity: 'Layout Density',
     animationMotion: 'Animation Motion',
     ambientLayer: 'Ambient Space Layer'
@@ -4134,6 +4142,7 @@ export const en: Translations = {
     bridgeDemoSuffix: 'above to run against a real model engine.',
     prBranchFilters: 'PR & Branch Filters',
     gitMergeStrategy: 'Preferred Git merge strategy',
+    gitMergeStrategyHint: 'Default branch integration preference. OLYQA saves this on this computer, not in your project configuration.',
     aroProfile: 'OLYQA profile',
     accountHelp: 'Help and feedback',
     accountProviders: 'Model providers',
@@ -4178,6 +4187,18 @@ export const en: Translations = {
     embedTitle: (name: string) => `${name} embed`
   },
   aroSettingsGroups: {
+    accountsHint: 'Connect BYOK model providers (OpenAI, Anthropic, Gemini, OpenRouter, local) and API keys.',
+    billingHint: 'OLYQA Free Beta plan status, local token usage estimates, and provider billing links.',
+    workspaceHint: 'Choose where OLYQA works and which projects it discovers.',
+    appearanceHint: 'Theme, typography, contrast and motion.',
+    petOnHint: 'Customize your selected pet, voice control and shared OLYQA presence.',
+    petOffHint: 'Choose the minimal presence or an optional pet; configure voice separately.',
+    memoryHint: 'Review persistence, retention and context controls.',
+    localModelsHint: 'Configure local models available on this device.',
+    advancedHint: 'Developer controls, diagnostics and optional execution tuning.',
+    aboutHint: 'OLYQA version, updates and installation controls.',
+    intro: 'Manage your workspace, preferences, and connections.',
+    notificationsHint: 'Tune notifications without changing task behavior.',
     startHere: 'Start here',
     makeAroYours: 'Make OLYQA yours',
     exploreWhenNeeded: 'Explore when needed',
@@ -5250,7 +5271,7 @@ export const en: Translations = {
     remoteSetupDesc: 'Enter your gateway URL. OLYQA Desktop will detect whether it needs a token or browser sign-in.',
     remoteUrlTitle: 'Gateway URL',
     remoteUrlDesc: 'Use the base URL of the OLYQA gateway, including https:// when remote.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: 'Detecting gateway authentication...',
     probeError:
       "OLYQA can't reach that address. Check the URL and that the other computer is running OLYQA — sign-in options appear once it answers.",
@@ -5863,7 +5884,10 @@ export const en: Translations = {
       goForward: 'Forward',
       reload: 'Reload page',
       address: 'Address',
-      addressPlaceholder: 'Enter address',
+      addressPlaceholder: 'Search or type a URL',
+      stopLoading: 'Stop loading',
+      devServers: 'Dev servers',
+      runServer: name => `Run ${name}`,
       blankPageBody: 'Type an address above to browse, or ask OLYQA to open a page.',
       browserOptions: "Browser options",
       showFullUrl: "Show full URL",
@@ -6269,7 +6293,7 @@ export const en: Translations = {
       reject: 'Deny',
       alwaysTitle: 'Always allow this command?',
       alwaysDescription: pattern =>
-        `This adds the “${pattern}” pattern to your permanent allowlist (~/.aro/config.yaml). OLYQA won’t ask again for commands like this — in this session or any future one.`,
+        `This adds the “${pattern}” pattern to your permanent allowlist (~/.olyqa/config.yaml). OLYQA won’t ask again for commands like this — in this session or any future one.`,
       alwaysAllow: 'Always allow'
     },
     clarify: {

@@ -25,8 +25,8 @@ class SkinConfig:
     branding: Dict[str, str] = field(default_factory=dict)
     tool_prefix: str = "┊"
     tool_emojis: Dict[str, str] = field(default_factory=dict)  # per-tool emoji overrides
-    banner_logo: str = ""    # Rich-markup ASCII art logo (replaces HERMES_AGENT_LOGO)
-    banner_hero: str = ""    # Rich-markup hero art (replaces HERMES_CADUCEUS)
+    banner_logo: str = ""    # Rich-markup ASCII art logo (replaces the OLYQA wordmark)
+    banner_hero: str = ""    # Rich-markup hero art (none by default)
     custom_css: str = ""     # Raw CSS injected as a <style> tag on the desktop GUI (32 KiB cap)
 
     def get_color(self, key: str, fallback: str = "") -> str:
@@ -56,14 +56,88 @@ def _wings(*glyphs) -> List[List[str]]:
             for g in glyphs]
 
 
-# Branding shared by every Hermes-named built-in (mono/daylight override help_header).
+def _palette(*, text: str, dim: str, border: str, accent: str, ok: str, warn: str, error: str, link: str,
+             surface: str, chip: str, selection: str, title: str = "", label: str = "") -> Dict[str, str]:
+    """Map a theme's published roles onto every skin color key.
+
+    Text greys carry the hierarchy; ``accent`` marks only the prompt, the cursor row and live state."""
+    title, label = title or text, label or dim
+    return {
+        "banner_border": border, "banner_title": title, "banner_accent": accent, "banner_dim": dim,
+        "banner_text": text, "ui_accent": accent, "ui_label": label, "ui_ok": ok, "ui_error": error,
+        "ui_warn": warn, "prompt": accent, "input_rule": border, "response_border": border,
+        "status_bar_bg": surface, "status_bar_text": dim, "status_bar_strong": title,
+        "status_bar_dim": dim, "status_bar_good": ok, "status_bar_warn": warn, "status_bar_bad": warn,
+        "status_bar_critical": error, "session_label": dim, "session_border": border,
+        "completion_menu_bg": surface, "completion_menu_current_bg": chip, "selection_bg": selection,
+        "shell_dollar": link, "voice_status_bg": surface}
+
+
+# Branding shared by every OLYQA-named built-in (mono/daylight override help_header).
 _HERMES_BRANDING: Dict[str, str] = _branding(
-    "OLYQA", "☤", "Goodbye! ☤", prompt="❯", help_header="(^_^)? Available Commands")
+    "OLYQA", "◆", "Goodbye!", prompt="❯", help_header="Available Commands")
 
 _BUILTIN_SKINS: Dict[str, Dict[str, Any]] = {
     "default": {
-        "name": "default", "description": "Classic OLYQA — gold and kawaii",
-        # Dark-authored; values match the TUI's DARK_THEME so both render the same gold.
+        "name": "default", "description": "OLYQA — charcoal neutrals, mint accent",
+        # docs/brand/BRAND.md §4; must match DARK_SEEDS / LIGHT_SEEDS in ui-tui/src/theme.ts.
+        "colors": _palette(
+            title="#FFFFFF", text="#E4E4E7", label="#D4D4D8", dim="#8F8F98", border="#63636C",
+            accent="#4ADE80", ok="#4ADE80", warn="#FBBF24", error="#F87171", link="#60A5FA",
+            surface="#18181B", chip="#303036", selection="#3F3F46"),
+        "light_colors": _palette(
+            title="#121214", text="#27272A", label="#3F3F46", dim="#6B6B74", border="#A1A1AA",
+            accent="#15803D", ok="#15803D", warn="#B45309", error="#B91C1C", link="#1D4ED8",
+            surface="#F4F4F5", chip="#DEDEE2", selection="#D4D4D8"),
+        "spinner": {},  # empty = hardcoded defaults in display.py
+        "branding": _HERMES_BRANDING,
+        "tool_prefix": "┊"},
+    "tokyo-night": {
+        "name": "tokyo-night", "description": "Tokyo Night — indigo dark, Day on light terminals",
+        "colors": _palette(
+            text="#c0caf5", label="#a9b1d6", dim="#737aa2", border="#5f6996",
+            accent="#7aa2f7", ok="#9ece6a", warn="#e0af68", error="#f7768e", link="#7dcfff",
+            surface="#1a1b26", chip="#2f3549", selection="#33467c"),
+        "light_colors": _palette(
+            title="#2e5857", text="#3760bf", label="#6172b0", dim="#6c76a8", border="#a8aecb",
+            accent="#2e7de9", ok="#587539", warn="#8c6c3e", error="#c64343", link="#007197",
+            surface="#e9e9ed", chip="#c4c8da", selection="#b7c1e3"),
+        "spinner": {}, "branding": _HERMES_BRANDING, "tool_prefix": "┊"},
+    "rose-pine": {
+        "name": "rose-pine", "description": "Rosé Pine — muted mauve, Dawn on light terminals",
+        "colors": _palette(
+            text="#e0def4", label="#c4a7e7", dim="#908caa", border="#6e6a86",
+            accent="#ebbcba", ok="#9ccfd8", warn="#f6c177", error="#eb6f92", link="#c4a7e7",
+            surface="#1f1d2e", chip="#403d52", selection="#524f67"),
+        "light_colors": _palette(
+            text="#575279", label="#907aa9", dim="#797593", border="#b5b0c0",
+            accent="#b4637a", ok="#286983", warn="#a8660c", error="#b4637a", link="#907aa9",
+            surface="#f2e9e1", chip="#dfdad9", selection="#cecacd"),
+        "spinner": {}, "branding": _HERMES_BRANDING, "tool_prefix": "┊"},
+    "solarized": {
+        "name": "solarized", "description": "Solarized — low-glare, dark and light",
+        "colors": _palette(
+            title="#eee8d5", text="#93a1a1", label="#93a1a1", dim="#839496", border="#657b83",
+            accent="#2aa198", ok="#859900", warn="#b58900", error="#e4504d", link="#268bd2",
+            surface="#073642", chip="#164b58", selection="#205a68"),
+        "light_colors": _palette(
+            title="#073642", text="#586e75", label="#586e75", dim="#657b83", border="#93a1a1",
+            accent="#1f7d76", ok="#657400", warn="#8f6c00", error="#dc322f", link="#1f73ad",
+            surface="#eee8d5", chip="#d9d3bf", selection="#d3cdb9"),
+        "spinner": {}, "branding": _HERMES_BRANDING, "tool_prefix": "┊"},
+    "colorblind": {
+        "name": "colorblind", "description": "Colour-blind friendly — blue and orange, never red/green",
+        "colors": _palette(
+            title="#FFFFFF", text="#E4E4E7", label="#D4D4D8", dim="#8F8F98", border="#63636C",
+            accent="#58A6FF", ok="#58A6FF", warn="#F2E14C", error="#F0883E", link="#D2A8FF",
+            surface="#18181B", chip="#303036", selection="#3F3F46"),
+        "light_colors": _palette(
+            title="#121214", text="#27272A", label="#3F3F46", dim="#6B6B74", border="#A1A1AA",
+            accent="#0969DA", ok="#0969DA", warn="#7A5B00", error="#BC4C00", link="#8250DF",
+            surface="#F4F4F5", chip="#DEDEE2", selection="#D4D4D8"),
+        "spinner": {}, "branding": _HERMES_BRANDING, "tool_prefix": "┊"},
+    "classic": {
+        "name": "classic", "description": "The original gold and navy",
         "colors": {
             "banner_border": "#CD7F32", "banner_title": "#FFD700", "banner_accent": "#FFBF00",
             "banner_dim": "#B8860B", "banner_text": "#FFF8DC", "ui_accent": "#FFBF00",
@@ -153,7 +227,7 @@ _BUILTIN_SKINS: Dict[str, Dict[str, Any]] = {
             "completion_menu_current_bg": "#464646", "selection_bg": "#505050",
             "shell_dollar": "#aaaaaa", "voice_status_bg": "#1F1F1F"},
         "spinner": {},
-        "branding": {**_HERMES_BRANDING, "help_header": "[?] Available Commands"},
+        "branding": _HERMES_BRANDING,
         "tool_prefix": "┊"},
     "slate": {
         "name": "slate", "description": "Cool blue — developer-focused",
@@ -187,7 +261,7 @@ _BUILTIN_SKINS: Dict[str, Dict[str, Any]] = {
             "completion_menu_meta_current_bg": "#BFDBFE", "selection_bg": "#D3E0FB",
             "shell_dollar": "#2563EB", "voice_status_bg": "#E5EDF8"},
         "spinner": {},
-        "branding": {**_HERMES_BRANDING, "help_header": "[?] Available Commands"},
+        "branding": _HERMES_BRANDING,
         "tool_prefix": "│"},
     "warm-lightmode": {
         "name": "warm-lightmode",
@@ -397,7 +471,7 @@ def _build_skin_config(data: Dict[str, Any]) -> SkinConfig:
         return {**default.get(key, {}), **section(key)}
     # Paired palettes are NOT merged over the default skin's blocks: an empty block means
     # "no hand-tuned variant for that polarity" and consumers (the TUI) fall back to `colors`
-    # + automatic adaptation, which beats the default's gold light palette under a crimson skin.
+    # + automatic adaptation, which beats the default's neutral light palette under a crimson skin.
     return SkinConfig(
         name=skin_name, description=data.get("description", ""), colors=merged("colors"),
         light_colors=section("light_colors"), dark_colors=section("dark_colors"),
@@ -487,11 +561,11 @@ def get_active_prompt_symbol(fallback: str = "❯") -> str:
     return f"{cleaned or fallback.strip()} "
 
 
-def get_active_help_header(fallback: str = "(^_^)? Available Commands") -> str:
+def get_active_help_header(fallback: str = "Available Commands") -> str:
     return _active_branding("help_header", fallback)
 
 
-def get_active_goodbye(fallback: str = "Goodbye! ☤") -> str:
+def get_active_goodbye(fallback: str = "Goodbye!") -> str:
     return _active_branding("goodbye", fallback)
 
 

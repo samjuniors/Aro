@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n'
 import { $starmapError, $starmapGraph, $starmapLoading, loadStarmapGraph } from '@/store/starmap'
 import type { StarmapGraph } from '@/types/hermes'
 
-import { Panel, PanelEmpty } from '../overlays/panel'
+import { Panel, PanelEmpty, PanelHeader } from '../overlays/panel'
 
 import { StarMap } from './star-map'
 
@@ -44,7 +44,10 @@ export function StarmapView({ onClose }: { onClose: () => void }) {
       ) : !shown && loading ? (
         <PageLoader aria-label={t.starmap.loading} className="min-h-0 flex-1" />
       ) : shown && !shown.nodes?.length && !imported ? (
-        <PanelEmpty description={t.starmap.emptyDesc} icon="lightbulb" title={t.starmap.emptyTitle} />
+        <>
+          <PanelHeader title={t.starmap.title} />
+          <PanelEmpty description={t.starmap.emptyDesc} icon="lightbulb" title={t.starmap.emptyTitle} />
+        </>
       ) : shown ? (
         <StarMap
           graph={shown}

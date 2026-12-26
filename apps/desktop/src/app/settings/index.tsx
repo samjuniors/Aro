@@ -37,8 +37,8 @@ import { $activeConnectionId } from '@/store/connections'
 import { recordFeatureUse, settingsArea } from '@/store/desktop-metrics'
 import { bindingsFor } from '@/store/keybinds'
 import { $localModelsEnabled } from '@/store/local-models-flag'
-import { notifyError } from '@/store/notifications'
-import { $settingsScopeProfile } from '@/store/settings-scope'
+import { notify, notifyError } from '@/store/notifications'
+import { $settingsRequestProfile, $settingsScopeProfile } from '@/store/settings-scope'
 
 import { useRouteEnumParam } from '../hooks/use-route-enum-param'
 import { OverlayIconButton } from '../overlays/overlay-chrome'
@@ -48,6 +48,7 @@ import { OverlayView } from '../overlays/overlay-view'
 import { AboutSettings } from './about-settings'
 import { AppearanceSettings } from './appearance-settings'
 import { BILLING_VIEWS, BillingSettings, type BillingSubView } from './billing'
+import { MAX_ARO_CONFIG_IMPORT_BYTES, parseAroConfigImport } from './config-import-validation'
 import { ConfigSettings } from './config-settings'
 import { SECTIONS } from './constants'
 import { contextualSettingsNavigation } from './contextual-navigation'
@@ -85,6 +86,8 @@ const SETTINGS_VIEWS: readonly SettingsViewId[] = [
 
 export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: SettingsPageProps) {
   const scopeProfile = useStore($settingsScopeProfile)
+  const requestProfile = useStore($settingsRequestProfile)
+  const localModelsEnabled = useStore($localModelsEnabled)
   const activeConnectionId = useStore($activeConnectionId)
   const { t } = useI18n()
   const navigate = useNavigate()
@@ -106,6 +109,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const [showAllCategories, setShowAllCategories] = useState(() =>
     storedBoolean('aro.settings.showAllCategories', false)
   )
+
   useEffect(() => recordFeatureUse(settingsArea(activeView)), [activeView])
   const params = new URLSearchParams(search)
   const requestedSubpage = params.get('page')
@@ -214,7 +218,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     }
 
     try {
-      const cfg = await getHermesConfigRecord()
+      const cfg = await getHermesConfigRecord(requestProfile)
       const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -240,12 +244,52 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     }
 
     try {
-      await saveHermesConfig(await getHermesConfigDefaults())
+      await saveHermesConfig(await getHermesConfigDefaults(), requestProfile)
       triggerHaptic('success')
       onConfigSaved?.()
     } catch (err) {
       notifyError(err, t.settings.resetFailed)
     }
+  }
+
+  const handleFallbackImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+
+    if (!file) {
+      return
+    }
+
+    if (file.size > MAX_ARO_CONFIG_IMPORT_BYTES) {
+      notifyError(new Error('OLYQA configuration exceeds the 4 MiB import limit.'), t.settings.config.invalidJson)
+      e.target.value = ''
+
+      return
+    }
+
+    const reader = new FileReader()
+
+    reader.onload = () => {
+      try {
+        const parsed = parseAroConfigImport(String(reader.result))
+        void saveHermesConfig(parsed, requestProfile)
+          .then(result => {
+            if (!result.ok) {
+              throw new Error(t.settings.config.autosaveFailed)
+            }
+
+            triggerHaptic('success')
+            notify({ kind: 'success', message: t.settings.config.imported })
+            onConfigSaved?.()
+          })
+          .catch(err => notifyError(err, t.settings.config.autosaveFailed))
+      } catch (err) {
+        notifyError(err, t.settings.config.invalidJson)
+      }
+    }
+
+    reader.onerror = () => notifyError(reader.error, t.settings.config.invalidJson)
+    reader.readAsText(file)
+    e.target.value = ''
   }
 
   const routeNavGroups: OverlayNavGroup[] = useMemo(
@@ -345,7 +389,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
               // nav entry (the pane itself also refuses to render, so a stale
               // ?pview=local deep link falls back to accounts-shaped emptiness
               // rather than a hidden feature).
-              ...($localModelsEnabled.get()
+              ...(localModelsEnabled
                 ? [
                   {
                     active: activeView === 'providers' && providerView === 'local',
@@ -444,11 +488,13 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       openProviderView,
       openKeysView,
       openSettingsPage,
-      openSubView
+      openSubView,
+      localModelsEnabled
     ]
   )
 
   const credentialGroups = groupCredentialNavigation(routeNavGroups, t.settings.nav)
+
   const navGroups = contextualSettingsNavigation(
     credentialGroups,
     showAllCategories,
@@ -554,6 +600,15 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
           <Upload />
         </OverlayIconButton>
       </Tip>
+      {!activeView.startsWith('config:') && (
+        <input
+          accept=".json,application/json"
+          className="hidden"
+          onChange={handleFallbackImport}
+          ref={importInputRef}
+          type="file"
+        />
+      )}
       <Tip label={t.settings.resetToDefaults}>
         <OverlayIconButton
           aria-label={t.settings.resetToDefaults}
@@ -575,6 +630,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
         onOpen={(view, page) => {
           if (view === 'providers' && page === 'local') {
             openProviderView('local')
+
             return
           }
 
@@ -625,7 +681,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       closeLabel={t.settings.closeSettings}
       edgeBadge={searchPill}
       onClose={onClose}
-      rootClassName={activeView === 'config:browser' ? 'aro-settings-page aro-browser-settings' : 'aro-settings-page'}
+      rootClassName="aro-settings-page"
     >
       <OverlaySplitLayout>
         <OverlayNav

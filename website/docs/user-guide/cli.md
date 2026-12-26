@@ -106,7 +106,7 @@ Safety guarantees (all modes, any age):
   remote can't be reached, the tree is preserved.
 - Trees **in use by a running hermes session** are never touched.
 - **Untracked-only scratch** (PR body drafts, notes) is archived to
-  `~/.aro/archive/worktree-prune/` before its tree is removed — never
+  `~/.olyqa/archive/worktree-prune/` before its tree is removed — never
   destroyed.
 - Branch deletion is content-gated, not name-gated: any local branch whose
   commits are all on upstream is safe to delete; branches with unique work,
@@ -224,7 +224,7 @@ Start a line with `!` to run it as a shell command instead of sending it to the 
 - **Zero cost.** The model is never invoked — no API call, no tokens, no latency.
 - **Nothing enters the conversation.** The command and its output are not added to history, so your context stays clean and the prompt cache is untouched.
 - **Runs on your machine, in the session working directory.** With the default local terminal backend `!pwd` matches what the agent would see. A remote or sandboxed `terminal.backend` (`ssh`, `docker`, …) is **not** used for `!` commands — they always run on the host where OLYQA itself runs, so `!hostname` names your machine while the agent's `terminal` tool names the backend. Ask the agent (or open a shell on the target) to run something *inside* the backend. Path completion in the composer, by contrast, does follow the configured backend and lists the target's filesystem.
-- **Approvals still apply.** A dangerous command (`rm -rf`, writes to `~/.aro/config.yaml`, etc.) goes through the same approval prompt the agent's `terminal` tool uses. `!` is a cost/latency shortcut, not a security bypass.
+- **Approvals still apply.** A dangerous command (`rm -rf`, writes to `~/.olyqa/config.yaml`, etc.) goes through the same approval prompt the agent's `terminal` tool uses. `!` is a cost/latency shortcut, not a security bypass.
 - **Non-zero exits are shown.** A failing command prints `! exited <code>` after its output.
 - `!` on its own prints a one-line usage reminder.
 
@@ -268,7 +268,7 @@ Commands are case-insensitive — `/HELP` works the same as `/help`. Installed s
 You can define custom commands that run shell commands instantly without invoking the LLM. These work in both the CLI and messaging platforms (Telegram, Discord, etc.).
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 quick_commands:
   status:
     type: exec
@@ -311,7 +311,7 @@ Each entry is a skill name. The list is resolved once when a session's system pr
 
 ## Skill Slash Commands
 
-Every installed skill in `~/.aro/skills/` is automatically registered as a slash command. The skill name becomes the command:
+Every installed skill in `~/.olyqa/skills/` is automatically registered as a slash command. The skill name becomes the command:
 
 ```
 /gif-search funny cats
@@ -336,7 +336,7 @@ Built-in personalities include: `helpful`, `concise`, `technical`, `creative`, `
 
 To go back to the default (no overlay), use `/personality none` — `default` and `neutral` work too.
 
-You can also define custom personalities in `~/.aro/config.yaml`:
+You can also define custom personalities in `~/.olyqa/config.yaml`:
 
 ```yaml
 personalities:
@@ -362,7 +362,7 @@ There are two ways to enter multi-line messages:
 `Ctrl+J` and backslash continuation are enabled by default, matching Claude Code / Codex / OpenCode multiline shortcuts. On supported terminals such as iTerm2, OLYQA also requests extended key reporting so `Shift+Enter` arrives as a distinct newline key. If your terminal sends LF for plain `Enter` and you need the legacy `Ctrl+J`-as-submit fallback, opt out:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 display:
   cli_multiline_shortcuts: false
 ```
@@ -406,7 +406,7 @@ The `display.busy_input_mode` config key controls what happens when you press En
 | `"steer"` | Your message is injected into the current run via `/steer`, arriving at the agent after the next tool call — no interrupt, no new turn |
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 display:
   busy_input_mode: "steer"   # or "queue" or "interrupt" (default)
 ```
@@ -465,7 +465,7 @@ Cycle through display modes with `/verbose`: `off → new → all → verbose`. 
 The `display.tool_preview_length` config key controls the maximum number of characters shown in tool call preview lines (e.g. file paths, terminal commands). The default is `0`, which means no limit — full paths and commands are shown.
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 display:
   tool_preview_length: 80   # Truncate tool previews to 80 chars (0 = no limit)
 ```
@@ -506,7 +506,7 @@ Use `/title My Session Name` inside a chat to name the current session, or `olyq
 
 ### Session Storage
 
-CLI sessions are stored in OLYQA's SQLite state database under `~/.aro/state.db`. The database keeps:
+CLI sessions are stored in OLYQA's SQLite state database under `~/.olyqa/state.db`. The database keeps:
 
 - session metadata (ID, title, timestamps, token counters)
 - message history
@@ -520,7 +520,7 @@ Some messaging adapters also keep per-platform transcript files alongside the da
 Long conversations are automatically summarized when approaching context limits:
 
 ```yaml
-# In ~/.aro/config.yaml
+# In ~/.olyqa/config.yaml
 compression:
   enabled: true
   threshold: 0.50    # Compress at 50% of context limit by default

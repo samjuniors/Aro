@@ -70,4 +70,46 @@ describe('credential navigation ownership', () => {
     expect(models.children?.[0].onSelect).toBe(groups[1].onSelect)
     expect(models.onSelect).toBe(groups[1].onSelect)
   })
+
+  it('preserves extra model subpages (fallbacks, auxiliary, moa) when merging with providers', () => {
+    const groups: OverlayNavGroup[] = [
+      link('overview'),
+      {
+        ...link('config:model', true),
+        children: [
+          link('config:model:main', true),
+          link('config:model:fallbacks'),
+          link('config:model:auxiliary'),
+          link('config:model:moa')
+        ]
+      },
+      { ...link('providers'), children: [link('pview:accounts'), link('pview:keys')] }
+    ]
+
+    const result = groupCredentialNavigation(groups, copy)
+    const models = result.find(group => group.id === 'providers')!
+
+    expect(models.children?.map(child => child.id)).toEqual([
+      'config:model',
+      'config:model:fallbacks',
+      'config:model:auxiliary',
+      'config:model:moa',
+      'pview:accounts',
+      'pview:keys'
+    ])
+  })
+
+  it('marks Default model active only on its own page, not on Fallbacks, Auxiliary or MoA', () => {
+    const activeChildren = (active: string) => {
+      const pages = ['config:model:main', 'config:model:fallbacks'].map(id => link(id, id === active))
+
+      return groupCredentialNavigation([{ ...link('config:model', true), children: pages }, link('providers')], copy)
+        .flatMap(group => group.children ?? [])
+        .filter(child => child.active)
+        .map(child => child.label)
+    }
+
+    expect(activeChildren('config:model:fallbacks')).toEqual(['config:model:fallbacks'])
+    expect(activeChildren('config:model:main')).toEqual([copy.defaultModel])
+  })
 })

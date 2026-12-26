@@ -209,4 +209,29 @@ describe('RightSidebarPane', () => {
     expect($terminals.get()).toHaveLength(2)
     $terminals.set([])
   })
+
+  it('filters files inside open folders by name and says when nothing matches', async () => {
+    setRightSidebarSection('files')
+    setCurrentCwd('/repo')
+    readDir.mockImplementation(async path => ({
+      entries:
+        path === '/repo'
+          ? [
+              { isDirectory: true, name: 'src', path: '/repo/src' },
+              { isDirectory: false, name: 'README.md', path: '/repo/README.md' }
+            ]
+          : [{ isDirectory: false, name: 'needle.ts', path: '/repo/src/needle.ts' }]
+    }))
+
+    render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
+
+    const filter = await screen.findByRole('textbox', { name: 'Filter files in workspace…' })
+
+    // "repo" is only in the absolute path, so it matches no file name.
+    fireEvent.change(filter, { target: { value: 'repo' } })
+    expect(await screen.findByText('No files match this filter.')).toBeTruthy()
+
+    fireEvent.change(filter, { target: { value: 'README' } })
+    await waitFor(() => expect(screen.queryByText('No files match this filter.')).toBeNull())
+  })
 })

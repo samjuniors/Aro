@@ -23,6 +23,7 @@ beforeAll(() => {
   vi.stubGlobal('CSS', { ...globalThis.CSS, escape: (value: string) => value })
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
     cb(0)
+
     return null as unknown as number
   })
   vi.stubGlobal('cancelAnimationFrame', () => undefined)

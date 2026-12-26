@@ -20,6 +20,7 @@
 @import './aro/environment-rail.css';
 @import './aro/work-strip.css';
 @import './aro/desktop-fit.css';
+@import './aro/tabs.css';
 
 /* Titlebar clusters: 24×24 hit targets, 13.9px glyphs. codicon.css is
    unlayered (`font: 16px/1`); Tailwind utilities in @layer lose that fight. */
@@ -609,10 +610,9 @@
     --dt-user-bubble-border: var(--ui-stroke-tertiary);
 
     --dt-font-sans:
-      'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', system-ui, sans-serif,
+      var(--aro-font-ui),
       'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', emoji;
-    --dt-font-display:
-      'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', system-ui, sans-serif;
+    --dt-font-display: var(--aro-font-ui);
     /* Key caps always use the native UI face — never theme typography overrides. */
     --dt-font-kbd: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
     /* JetBrains Mono first — the face we bundle (@font-face above) and the
@@ -2641,7 +2641,7 @@ button[data-slot='aui_msg-reactions'] svg {
    Rows are clipped to a uniform line box so the offset stays exact whatever a
    row contains. */
 .tool-ticker {
-  height: var(--conversation-line-height);
+  height: var(--tool-ticker-row-height, var(--conversation-line-height));
   overflow: hidden;
   /* clip beats hidden when an ancestor opacity stacking context would
      otherwise let the transformed reel paint old rows through the window. */
@@ -2650,13 +2650,13 @@ button[data-slot='aui_msg-reactions'] svg {
 }
 
 .tool-ticker__reel {
-  transform: translateY(calc(var(--tool-ticker-index, 0) * var(--conversation-line-height) * -1));
+  transform: translateY(calc(var(--tool-ticker-index, 0) * var(--tool-ticker-row-height, var(--conversation-line-height)) * -1));
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tool-ticker__row {
   display: flex;
-  height: var(--conversation-line-height);
+  height: var(--tool-ticker-row-height, var(--conversation-line-height));
   align-items: center;
   overflow: hidden;
 }

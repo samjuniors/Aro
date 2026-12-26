@@ -25,7 +25,7 @@ from tools.skills_hub_sources import BrowseShSource, LobeHubSource, UrlSource, W
 logger = logging.getLogger("tools.skills_hub")
 
 # Legacy opt-in only. OLYQA never contacts Nous for skill discovery by default.
-HERMES_INDEX_URL = "https://hermes-agent.nousresearch.com/docs/api/skills-index.json"
+HERMES_INDEX_URL = ""
 HERMES_INDEX_TTL = 6 * 3600  # 6 hours
 
 

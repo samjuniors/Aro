@@ -40,7 +40,7 @@ import {
   updateAgentPlugin
 } from '@/store/agent-plugins'
 import { confirm } from '@/store/confirm'
-import { notify, notifyError } from '@/store/notifications'
+import { notify, notifyError, readableError } from '@/store/notifications'
 import { openPluginInstallRequest } from '@/store/plugin-install-request'
 import { $connection } from '@/store/session'
 
@@ -356,7 +356,12 @@ function PackageRow({
           <span className="flex size-7 shrink-0 items-center justify-center">
             {desktop?.file && (
               <Tip label={d.reveal}>
-                <Button onClick={() => reveal(desktop.file!)} size="icon" variant="ghost">
+                <Button
+                  aria-label={`${d.reveal}: ${pkg.name}`}
+                  onClick={() => reveal(desktop.file!)}
+                  size="icon"
+                  variant="ghost"
+                >
                   <Codicon name="folder-opened" size="0.85rem" />
                 </Button>
               </Tip>
@@ -552,8 +557,16 @@ export const PluginsTab = memo(function PluginsTab({
   }, [requestGateway, scope])
 
   const packages = useMemo(
-    () => mergePluginPackages(Object.values(desktopRecords), agentRows.filter(isDesktopRelevantPlugin)),
-    [agentRows, desktopRecords]
+    () => {
+      // Unread agent rows are unknown, not absent: never offer to install a half that may be there.
+      const merged = mergePluginPackages(
+        Object.values(desktopRecords),
+        status === 'error' ? [] : agentRows.filter(isDesktopRelevantPlugin)
+      )
+
+      return status === 'ready' ? merged : merged.map(pkg => ({ ...pkg, agentMissingInProfile: false }))
+    },
+    [agentRows, desktopRecords, status]
   )
 
   useDeepLinkHighlight({ param: 'plugin', ready: () => true, elementId: pluginElementId })
@@ -606,18 +619,19 @@ export const PluginsTab = memo(function PluginsTab({
           </div>
         </div>
 
-        {status === 'error' ? (
+        {status === 'error' && (
           <PanelEmpty
             action={
               <Button onClick={() => void loadAgentPlugins(requestGateway, scope)} size="sm">
-                {t.skills.refresh}
+                {t.common.retry}
               </Button>
             }
-            description={error ?? undefined}
+            description={error ? readableError(error, p.loadFailed).message : undefined}
             icon="error"
             title={p.loadFailed}
           />
-        ) : packages.length === 0 && status === 'ready' ? (
+        )}
+        {packages.length === 0 && status === 'error' ? null : packages.length === 0 && status === 'ready' ? (
           <p className="px-3 py-3 text-aro-xs text-(--ui-text-tertiary)">
             {p.emptyAll} {p.emptyHint}
           </p>
@@ -639,7 +653,7 @@ export const PluginsTab = memo(function PluginsTab({
               </div>
               <div className={HALF_COL} role="columnheader">
                 <Package aria-hidden className="size-3.5 shrink-0" />
-                {scopeSelector ?? <span className="truncate font-medium">{p.halfAgentIn(label)}</span>}
+                {scopeSelector ?? <span className="min-w-0 font-medium break-words">{p.halfAgentIn(label)}</span>}
               </div>
             </div>
             {packages.map(pkg => (

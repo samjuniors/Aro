@@ -6,7 +6,6 @@
 }
 .aro-work-strip-state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .aro-work-strip-state > i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--aro-ink-4); }
-.aro-work-strip-state[data-state='working'] > i { background: var(--aro-mint); }
 .aro-work-strip-state[data-state='waiting'] > i { background: var(--aro-amber); }
 .aro-work-strip-state[data-state='offline'] > i { background: var(--aro-rose); }
 .aro-work-strip-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
@@ -15,3 +14,84 @@
   color: inherit; background: transparent; cursor: pointer;
 }
 .aro-work-strip-actions > button:is(:hover, [aria-pressed='true']) { background: var(--aro-hover); color: var(--aro-ink); }
+
+/* ── Working: four dots with a motion per kind of work, and a warm word ── */
+.aro-work-strip-state[data-state='working'] { position: absolute; }
+.aro-work-mood { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; color: light-dark(#a84a28, #e08b6b); }
+.aro-work-dots { position: relative; width: 16px; height: 16px; flex: none; }
+.aro-work-dots > i { position: absolute; inset: 6px; border-radius: 50%; background: currentColor; transform: translate(var(--x), var(--y)); }
+.aro-work-dots > i:nth-child(1) { --i: 0; --x: -4px; --y: -4px; --zx: -6px; --zy: -6px; }
+.aro-work-dots > i:nth-child(2) { --i: 1; --x: 4px; --y: -4px; --zx: -3px; --zy: 0px; }
+.aro-work-dots > i:nth-child(3) { --i: 2; --x: 4px; --y: 4px; --zx: 3px; --zy: 0px; }
+.aro-work-dots > i:nth-child(4) { --i: 3; --x: -4px; --y: 4px; --zx: 6px; --zy: 6px; }
+
+/* Thinking: they turn and regroup. */
+.aro-work-mood[data-mode='thinking'] .aro-work-dots { animation: aro-work-turn 6.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.aro-work-mood[data-mode='thinking'] .aro-work-dots > i { animation: aro-work-regroup 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+/* Commands, tools and hand-offs: a light runs round the square. */
+.aro-work-mood:is([data-mode='run'], [data-mode='tool'], [data-mode='delegate']) .aro-work-dots > i { animation: aro-work-chase 1.2s linear calc(var(--i) * 0.3s - 1.2s) infinite; }
+/* Web, search and images: one ring that looks around. */
+.aro-work-mood:is([data-mode='web'], [data-mode='files'], [data-mode='image']) .aro-work-dots { animation: aro-work-orbit 2.4s linear infinite; }
+.aro-work-mood:is([data-mode='web'], [data-mode='files'], [data-mode='image']) .aro-work-dots > i { animation: aro-work-gather 2.4s ease-in-out infinite; }
+/* Code and the answer: typed in a row, left to right. */
+.aro-work-mood:is([data-mode='code'], [data-mode='writing']) .aro-work-dots > i { --x: calc(var(--i) * 5px - 7.5px); --y: 0px; animation: aro-work-type 1.2s ease-in-out calc(var(--i) * 0.14s - 1.2s) infinite; }
+
+.aro-work-tasks {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding-inline: 8px; margin-inline: -8px;
+  border-radius: var(--aro-radius-control); color: inherit; background: transparent; cursor: pointer; white-space: nowrap;
+}
+.aro-work-tasks:is(:hover, [aria-pressed='true']) { background: var(--aro-hover); color: var(--aro-ink); }
+
+@keyframes aro-work-regroup {
+  0%, 15%, 100% { transform: translate(var(--x), var(--y)); }
+  50%, 65% { transform: translate(var(--zx), var(--zy)); }
+}
+@keyframes aro-work-turn {
+  0%, 10% { transform: rotate(14deg); }
+  50%, 60% { transform: rotate(194deg); }
+  100% { transform: rotate(374deg); }
+}
+@keyframes aro-work-chase {
+  0% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1.25); }
+  60%, 100% { opacity: 0.3; transform: translate(var(--x), var(--y)) scale(0.9); }
+}
+@keyframes aro-work-orbit { to { transform: rotate(360deg); } }
+@keyframes aro-work-gather {
+  0%, 100% { transform: translate(var(--x), var(--y)); }
+  50% { transform: translate(calc(var(--x) * 0.55), calc(var(--y) * 0.55)); }
+}
+@keyframes aro-work-type {
+  0%, 60%, 100% { opacity: 0.45; transform: translate(var(--x), 0); }
+  30% { opacity: 1; transform: translate(var(--x), -4px); }
+}
+
+/* ── The branch's pull request: number, state of its checks, and the list behind it ── */
+.aro-work-tasks[data-aro-pr] { margin-inline: 0; }
+.aro-pr-state { display: inline-flex; width: 12px; flex: none; color: var(--aro-ink-4); }
+.aro-pr-state[data-state='fail'] { color: var(--aro-rose-fg); }
+.aro-pr-state[data-state='pending'] { color: var(--aro-amber); }
+.aro-pr-state[data-state='pass'] { color: var(--ui-green); }
+.aro-pr-card { width: 320px; padding: 4px; font-size: var(--aro-text-sm); }
+.aro-pr-card ul { max-height: 260px; margin: 4px 0 0; padding: 4px 0 0; overflow-y: auto; list-style: none; border-top: 1px solid var(--aro-line-soft); }
+.aro-pr-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 4px 8px;
+  border-radius: var(--aro-radius-control); color: var(--aro-ink-2); background: transparent; text-align: start; cursor: pointer;
+}
+.aro-pr-row:is(:hover, :focus-visible):not(:disabled) { background: var(--aro-hover); color: var(--aro-ink); }
+.aro-pr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aro-pr-name > :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; }
+.aro-pr-name > strong { font-weight: 500; color: var(--aro-ink); }
+.aro-pr-name > small { font-size: var(--aro-text-xs); color: var(--aro-ink-3); }
+
+/* ── The suggested next message: ghost text with a small button to take it ── */
+.aro-next-step {
+  position: absolute; inset: 0; display: flex; align-items: center; pointer-events: none;
+  color: var(--ui-text-tertiary); font-size: var(--aro-text-md); line-height: 1.5;
+}
+.aro-next-step > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aro-next-step > button {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 20px;
+  margin-inline: 8px; border: 1px solid var(--aro-line-strong); border-radius: var(--aro-radius-pill);
+  color: var(--aro-ink-3); background: transparent; pointer-events: auto; cursor: pointer;
+}
+.aro-next-step > button:is(:hover, :focus-visible) { background: var(--aro-hover); color: var(--aro-ink); }

@@ -5,7 +5,7 @@
 export const overlaysEn = {
   prompt: {
     approval: {
-      title: '⚠ approval required',
+      title: '! Approval required',
       moreLines: (count: number) => `… +${count} more line${count === 1 ? '' : 's'} (full text above)`,
       once: 'Allow once',
       session: 'Allow this session',

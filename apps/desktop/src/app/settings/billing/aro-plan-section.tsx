@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
-import { ExternalLink, KeyRound, Package, ShieldLock } from '@/lib/icons'
+import { ExternalLink, KeyRound, ShieldLock } from '@/lib/icons'
 
 import { ListRow, SettingsSection } from '../primitives'
 
@@ -21,15 +21,15 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
   const entitlement = DEFAULT_ARO_FREE_BETA_ENTITLEMENT
 
   return (
-    <SettingsSection icon={Package} title={t.aroBilling.planTitle}>
+    <section className="mb-6">
       <div
-        className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary) p-4"
+        className="mb-4"
         data-testid="aro-plan-card"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-base font-semibold text-foreground">{entitlement.label}</span>
+              <span className="text-aro-md font-medium text-foreground">{entitlement.label}</span>
               <span className="rounded-full bg-aro-mint-tint px-2 py-0.5 text-aro-xs font-medium text-aro-mint-fg">
                 Active
               </span>
@@ -66,7 +66,7 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
           </div>
         </div>
       </div>
-    </SettingsSection>
+    </section>
   )
 }
 
@@ -76,9 +76,10 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
  */
 export function ProviderBillingLinksSection() {
   const { t } = useI18n()
+
   return (
     <SettingsSection icon={ExternalLink} title={t.aroBilling.providerBilling}>
-      <div className="rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary)/50 px-3">
+      <div>
         {BYOK_PROVIDER_BILLING_DIRECTORY.map(provider => (
           <ListRow
             action={

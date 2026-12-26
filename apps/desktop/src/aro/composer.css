@@ -247,7 +247,8 @@
 :root[data-aro-ui='true'] .aro-run-key:disabled {
   background: var(--aro-raise);
   color: var(--aro-ink-4);
-  opacity: 1;
+  opacity: 0.38;
+  cursor: default;
 }
 
 :root[data-aro-ui='true'] .aro-run-key[data-stop] {

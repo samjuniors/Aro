@@ -28,9 +28,11 @@ export function ContextSection() {
   const requestGateway = useCallback(
     function <T = unknown>(method: string, params?: Record<string, unknown>): Promise<T> {
       const gw = activeGateway()
+
       if (!gw) {
         return Promise.reject(new Error('Gateway not connected'))
       }
+
       return gw.request(method, params ?? {})
     },
     []
@@ -48,10 +50,13 @@ export function ContextSection() {
 
   useEffect(() => {
     let mounted = true
+
     if (!window.hermesDesktop?.api) {
       setMcpLoading(false)
+
       return
     }
+
     setMcpLoading(true)
     listMcpServers()
       .then(res => {
@@ -69,6 +74,7 @@ export function ContextSection() {
           setMcpLoading(false)
         }
       })
+
     return () => {
       mounted = false
     }
@@ -76,7 +82,6 @@ export function ContextSection() {
 
   const usagePercent = Math.min(100, Math.max(0, Math.round(breakdown?.context_percent ?? 0)))
   const totalTokens = breakdown?.context_used ?? 0
-  const maxTokens = breakdown?.context_max ?? 200_000
   const categories = breakdown?.categories ?? []
 
   return (
@@ -93,13 +98,14 @@ export function ContextSection() {
             <div className="flex items-baseline justify-between">
               <span className="text-aro-sm font-medium text-aro-ink-2">{t.aroUi.contextWindow}</span>
               <span className="text-aro-xs tabular-nums text-aro-ink-4">
-                {compactNumber(totalTokens)} / {compactNumber(maxTokens)}
+                {breakdown ? `${compactNumber(totalTokens)} / ${compactNumber(breakdown.context_max)}` : '—'}
               </span>
             </div>
 
             {categories.length > 0 ? (
               categories.map(c => {
                 const percent = totalTokens > 0 ? Math.round((c.tokens / totalTokens) * 100) : 0
+
                 return (
                   <div className="flex items-center gap-2" key={c.id}>
                     <span className="w-[84px] shrink-0 truncate text-aro-xs text-aro-ink-3">{c.label}</span>
@@ -141,6 +147,7 @@ export function ContextSection() {
             <div className="grid grid-cols-2 gap-1.5">
               {mcpServers.map(s => {
                 const toolCount = s.tools?.length ?? 0
+
                 return (
                   <div className="rounded-control border border-aro-line-soft bg-aro-well px-2 py-1.5" key={s.name}>
                     <div className="flex items-center gap-1.5">

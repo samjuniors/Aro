@@ -61,15 +61,15 @@ Delivery targets are case-sensitive and require the correct platform to be confi
 
 | Target | Requires |
 |--------|----------|
-| `telegram` | `TELEGRAM_BOT_TOKEN` in `~/.aro/.env` |
-| `discord` | `DISCORD_BOT_TOKEN` in `~/.aro/.env` |
-| `slack` | `SLACK_BOT_TOKEN` in `~/.aro/.env` |
+| `telegram` | `TELEGRAM_BOT_TOKEN` in `~/.olyqa/.env` |
+| `discord` | `DISCORD_BOT_TOKEN` in `~/.olyqa/.env` |
+| `slack` | `SLACK_BOT_TOKEN` in `~/.olyqa/.env` |
 | `whatsapp` | WhatsApp gateway configured |
 | `signal` | Signal gateway configured |
 | `matrix` | Matrix homeserver configured |
 | `email` | SMTP configured in `config.yaml` |
 | `sms` | SMS provider configured |
-| `local` | Write access to `~/.aro/cron/output/` |
+| `local` | Write access to `~/.olyqa/cron/output/` |
 | `origin` | Delivers to the chat where the job was created |
 
 Other supported platforms include `mattermost`, `homeassistant`, `dingtalk`, `feishu`, `wecom`, `weixin`, `bluebubbles`, `qqbot`, and `webhook`. You can also target a specific chat with `platform:chat_id` syntax (e.g., `telegram:-1001234567890`).
@@ -148,7 +148,7 @@ In this example, `context-skill` loads before `target-skill`.
 If a job ran and failed, you may see error context in:
 
 1. The chat where the job delivers (if delivery succeeded)
-2. `~/.aro/logs/agent.log` for scheduler messages (or `errors.log` for warnings)
+2. `~/.olyqa/logs/agent.log` for scheduler messages (or `errors.log` for warnings)
 3. The job's `last_run` metadata via `olyqa cron list`
 
 ### Check 2: Common error patterns
@@ -156,8 +156,8 @@ If a job ran and failed, you may see error context in:
 **"No such file or directory" for scripts**
 The `script` path must be an absolute path (or relative to the OLYQA config directory). Verify:
 ```bash
-ls ~/.aro/scripts/your-script.py   # Must exist
-olyqa cron edit <job_id> --script ~/.aro/scripts/your-script.py
+ls ~/.olyqa/scripts/your-script.py   # Must exist
+olyqa cron edit <job_id> --script ~/.olyqa/scripts/your-script.py
 ```
 
 **"Skill not found" at job execution**
@@ -181,11 +181,11 @@ ps aux | grep hermes
 
 ### Check 4: Permissions on jobs.json
 
-Jobs are stored in `~/.aro/cron/jobs.json`. If this file is not readable/writable by your user, the scheduler will fail silently:
+Jobs are stored in `~/.olyqa/cron/jobs.json`. If this file is not readable/writable by your user, the scheduler will fail silently:
 
 ```bash
-ls -la ~/.aro/cron/jobs.json
-chmod 600 ~/.aro/cron/jobs.json   # Your user should own it
+ls -la ~/.olyqa/cron/jobs.json
+chmod 600 ~/.olyqa/cron/jobs.json   # Your user should own it
 ```
 
 ---
@@ -223,7 +223,7 @@ olyqa skills list                  # Verify installed skills
 If you've worked through this guide and the issue persists:
 
 1. Run the job with `olyqa cron run <job_id>` (fires on next gateway tick) and watch for errors in the chat output
-2. Check `~/.aro/logs/agent.log` for scheduler messages and `~/.aro/logs/errors.log` for warnings
+2. Check `~/.olyqa/logs/agent.log` for scheduler messages and `~/.olyqa/logs/errors.log` for warnings
 3. Open an issue at [https://github.com/samjuniors/OLYQA](https://github.com/samjuniors/OLYQA) with:
    - The job ID and schedule
    - The delivery target

@@ -1734,6 +1734,18 @@ describe('createGatewayEventHandler', () => {
     expect(getOverlayState().clarify).not.toBeNull()
   })
 
+  it('does not report a timeout when tool.complete beats the response to the last answer', () => {
+    const appended: Msg[] = []
+    const onEvent = createGatewayEventHandler(buildCtx(appended))
+    patchOverlayState({
+      clarify: { questions: [{ choices: ['A'], qid: 'q0', question: 'Pick?' }], requestId: 'req-5', settling: true }
+    })
+
+    onEvent({ payload: { name: 'clarify', tool_id: 'clar-1' }, type: 'tool.complete' } as any)
+
+    expect(appended).toEqual([])
+  })
+
   it('does not persist when an answered clarify already cleared the overlay before tool.complete', () => {
     const appended: Msg[] = []
     const onEvent = createGatewayEventHandler(buildCtx(appended))

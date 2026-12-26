@@ -1,4 +1,4 @@
-# ADR 0039: Task status dots, agent phase glyph and silver startup mark
+# ADR 0039: Task status dots and agent phase glyph
 Status: implemented
 Date / Author: 2026-12-24 / Claude for Sam
 
@@ -29,9 +29,9 @@ Decision:
 - Hover: session quick actions slide 4px as they fade in; message actions
   rise 2px; a task dot lifts on row hover or focus. Focus reveals what hover
   reveals.
-- Startup: the mark's bands take a satin silver gradient (brushed graphite in
-  light mode), settle in over `--aro-dur-hero`, then the existing sweep runs;
-  a hairline under the mark follows real boot progress.
+- Startup: a silver mark with a progress line was built here and dropped on
+  merge: the newer loading screen (one grey mark on a soft tint, PR #210)
+  replaced it.
 
 Alternatives considered: animating every dot (rejected: only live states
 move, so a finished list stays still); a row of three dots for the chat
@@ -50,4 +50,4 @@ Roadmap slot: Bot Mode job cards (Working / Needs input / Done) reuse
 `TaskStatusDot` with `running` / `needs` / `review`.
 
 Acceptance: `agent-status.test.ts`, `status-indicators.test.tsx`, turn-gap
-indicator phase cases, startup mark silver test; DESIGN.md 6.7 updated.
+indicator phase cases; DESIGN.md 6.7 updated.

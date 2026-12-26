@@ -12,9 +12,9 @@ description: "SOUL.md vs USER.md vs MEMORY.md vs AGENTS.md — a one-page map of
 
 | File | What it holds | Who writes it | When the agent sees it | Where it lives |
 |------|---------------|---------------|------------------------|----------------|
-| **SOUL.md** | The agent's primary identity — personality, tone, communication style, what to avoid stylistically | You. OLYQA seeds a starter file automatically if one doesn't exist; existing files are never overwritten | Slot #1 of the system prompt, at session start | `~/.aro/SOUL.md` (or `$HERMES_HOME/SOUL.md` with a custom home) — never the working directory |
-| **USER.md** | User profile — your name, role, preferences, communication style, expectations | The agent, via the `memory` tool (you can gate saves with `write_approval`, or edit entries via `olyqa journey edit`) | Injected into the system prompt as a frozen snapshot at session start | `~/.aro/memories/` |
-| **MEMORY.md** | Agent's personal notes — environment facts, project conventions, tool quirks, things learned | The agent, via the `memory` tool (same gating and editing options as USER.md) | Injected into the system prompt as a frozen snapshot at session start | `~/.aro/memories/` |
+| **SOUL.md** | The agent's primary identity — personality, tone, communication style, what to avoid stylistically | You. OLYQA seeds a starter file automatically if one doesn't exist; existing files are never overwritten | Slot #1 of the system prompt, at session start | `~/.olyqa/SOUL.md` (or `$HERMES_HOME/SOUL.md` with a custom home) — never the working directory |
+| **USER.md** | User profile — your name, role, preferences, communication style, expectations | The agent, via the `memory` tool (you can gate saves with `write_approval`, or edit entries via `olyqa journey edit`) | Injected into the system prompt as a frozen snapshot at session start | `~/.olyqa/memories/` |
+| **MEMORY.md** | Agent's personal notes — environment facts, project conventions, tool quirks, things learned | The agent, via the `memory` tool (same gating and editing options as USER.md) | Injected into the system prompt as a frozen snapshot at session start | `~/.olyqa/memories/` |
 | **AGENTS.md** | Project instructions, conventions, architecture — commands, ports, paths, repo-specific workflows | You (or whoever authors the project) | Loaded into the system prompt at startup from your working directory; nested copies are discovered progressively as the agent navigates subdirectories | Project working directory + subdirectories |
 | **.hermes.md** / **HERMES.md** | Project instructions, like AGENTS.md but Hermes-specific and highest priority | You | Loaded into the system prompt at startup (first match wins over AGENTS.md) | Your project — discovery walks up to the git root |
 
@@ -44,7 +44,7 @@ Memory (MEMORY.md and USER.md) is injected into the system prompt as a **frozen 
 If the agent saved your name to memory, the save worked — check with the `memory` tool's responses or `olyqa journey list`. What you're seeing is the frozen-snapshot rule above: the system prompt doesn't refresh mid-session, so the *injected* memory block still shows the session-start state. The agent can still use what you told it within the current conversation (it's in the context), and the saved entry will be in the system prompt from the next session onward. The same applies to edits you make to `SOUL.md` or `AGENTS.md` while a session is running: context is assembled at session start, so restart the session to pick up changes.
 
 :::tip Quick decision guide
-- Want to change how the agent **talks**? Edit `~/.aro/SOUL.md` — [Personality & SOUL.md](./features/personality.md).
+- Want to change how the agent **talks**? Edit `~/.olyqa/SOUL.md` — [Personality & SOUL.md](./features/personality.md).
 - Want the agent to **remember a fact**? Just tell it — it saves to memory itself. [Persistent Memory](./features/memory.md).
 - Want to set **project rules**? Put an `AGENTS.md` (or `.hermes.md`) in the project — [Context Files](./features/context-files.md).
 - Need a **temporary** personality change? Use `/personality` — it's a session-level overlay, no file edits needed.

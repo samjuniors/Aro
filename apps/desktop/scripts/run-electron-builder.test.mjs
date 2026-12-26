@@ -74,6 +74,19 @@ test('source multiarch prepares isolated native and packaging inputs before each
   assert.equal(runElectronBuilder(['--mac', '--x64', '--arm64'], { spawn: () => ({ status: 7 }) }), 7)
 })
 
+test("a caller's --publish never is not forwarded beside the strict one, and publishing is refused", () => {
+  for (const flags of [['--publish', 'never'], ['-p', 'never'], ['--publish=never']]) {
+    const calls = []
+    runElectronBuilder(['--linux', 'AppImage', ...flags], { spawn: (_node, args) => { calls.push(args); return { status: 0 } } })
+    const strict = calls.find(args => args[0].endsWith('run-electron-builder.mjs'))
+    assert.ok(strict.includes('AppImage'))
+    assert.ok(!strict.some(arg => /^(?:--publish|-p)\b|^never$/.test(arg)), strict.join(' '))
+  }
+  for (const flags of [['--publish', 'always'], ['--publish=always'], ['-p']]) {
+    assert.throws(() => runElectronBuilder(['--dir', ...flags], { spawn: () => { throw new Error('must not launch tools') } }), /release adapter/)
+  }
+})
+
 test('strict builder refuses absent inputs before loading electron-builder', () => {
   const result = spawnSync(process.execPath, [path.join(import.meta.dirname, 'run-electron-builder.mjs'),
     '--prepared', path.join(import.meta.dirname, 'missing-prepared.json'), '--native-deps', 'missing', '--dir'], { encoding: 'utf8' })

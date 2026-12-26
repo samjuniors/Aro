@@ -101,7 +101,7 @@ olyqa skills install https://sharethis.chat/SKILL.md
 ```
 
 What happens:
-1. The skill directory is copied to `~/.aro/skills/`
+1. The skill directory is copied to `~/.olyqa/skills/`
 2. It appears in your `skills_list` output
 3. It becomes available as a slash command
 
@@ -174,12 +174,12 @@ Skills are just markdown files with YAML frontmatter. Creating one takes under f
 ### 1. Create the Directory
 
 ```bash
-mkdir -p ~/.aro/skills/my-category/my-skill
+mkdir -p ~/.olyqa/skills/my-category/my-skill
 ```
 
 ### 2. Write SKILL.md
 
-```markdown title="~/.aro/skills/my-category/my-skill/SKILL.md"
+```markdown title="~/.olyqa/skills/my-category/my-skill/SKILL.md"
 ---
 name: my-skill
 description: Brief description of what this skill does
@@ -238,7 +238,7 @@ Start a new session and try your skill:
 olyqa chat -q "/my-skill help me with the thing"
 ```
 
-The skill appears automatically — no registration needed. Drop it in `~/.aro/skills/` and it's live.
+The skill appears automatically — no registration needed. Drop it in `~/.olyqa/skills/` and it's live.
 
 :::info
 The agent can also create and update skills itself using `skill_manage`. After solving a complex problem, OLYQA may offer to save the approach as a skill for next time.
@@ -281,7 +281,7 @@ Both are persistent across sessions, but they serve different purposes:
 
 **Let the agent create skills.** After a complex multi-step task, OLYQA will often offer to save the approach as a skill. Say yes — these agent-authored skills capture the exact workflow including pitfalls that were discovered along the way.
 
-**Use categories.** Organize skills into subdirectories (`~/.aro/skills/devops/`, `~/.aro/skills/research/`, etc.). This keeps the list manageable and helps the agent find relevant skills faster.
+**Use categories.** Organize skills into subdirectories (`~/.olyqa/skills/devops/`, `~/.olyqa/skills/research/`, etc.). This keeps the list manageable and helps the agent find relevant skills faster.
 
 **Update skills when they go stale.** If you use a skill and hit issues not covered by it, tell OLYQA to update the skill with what you learned. Skills that aren't maintained become liabilities.
 

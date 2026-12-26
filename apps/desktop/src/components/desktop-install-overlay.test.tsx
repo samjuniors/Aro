@@ -288,7 +288,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     render(<DesktopInstallOverlay />)
 
     fireEvent.click(await screen.findByText('Connect to OLYQA on another machine'))
-    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/aro'), {
+    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/olyqa'), {
       target: { value: 'https://gateway.example.com/aro' }
     })
 
@@ -354,7 +354,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     render(<DesktopInstallOverlay />)
 
     fireEvent.click(await screen.findByText('Connect to OLYQA on another machine'))
-    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/aro'), {
+    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/olyqa'), {
       target: { value: 'https://gateway.example.com/aro' }
     })
 
@@ -406,7 +406,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     render(<DesktopInstallOverlay />)
 
     fireEvent.click(await screen.findByText('Connect to OLYQA on another machine'))
-    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/aro'), {
+    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/olyqa'), {
       target: { value: 'https://gateway.example.com/aro' }
     })
 
@@ -472,7 +472,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     )
     render(<DesktopInstallOverlay />)
     fireEvent.click(await screen.findByText('Connect to OLYQA on another machine'))
-    const url = screen.getByPlaceholderText('https://gateway.example.com/aro')
+    const url = screen.getByPlaceholderText('https://gateway.example.com/olyqa')
     fireEvent.change(url, { target: { value: 'https://a.example' } })
     fireEvent.click(await screen.findByRole('button', { name: /Sign in with/ }))
     await waitFor(() => expect(desktop.oauthLoginConnectionConfig).toHaveBeenCalledWith('https://a.example'))
@@ -528,7 +528,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       return { mode: 'remote' }
     })
 
-    fireEvent.change(screen.getByPlaceholderText('https://gateway.example.com/aro'), {
+    fireEvent.change(screen.getByPlaceholderText('https://gateway.example.com/olyqa'), {
       target: { value: 'https://gateway.example.com/aro' }
     })
 

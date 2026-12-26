@@ -130,12 +130,12 @@ never changes `display.language`.
 Drop a partial file into your OLYQA home:
 
 ```yaml
-# ~/.aro/locales/en.yaml — only the keys you want to change
+# ~/.olyqa/locales/en.yaml — only the keys you want to change
 approval:
   denied: "      ✗ Nope."
 ```
 
-The overlay applies to that profile only (`~/.aro/profiles/<name>/locales/` for a named profile).
+The overlay applies to that profile only (`~/.olyqa/profiles/<name>/locales/` for a named profile).
 Overlay files for a language OLYQA does not bundle make that language selectable too. Edits are read
 on the next start or the next `display.language` change.
 

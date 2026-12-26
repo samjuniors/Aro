@@ -153,7 +153,7 @@ def generate_zsh(parser: argparse.ArgumentParser) -> str:
                 f"                    ;;")
     sub_cases_str = "\n".join(sub_cases)
     return f"""#compdef hermes
-# Hermes Agent zsh completion
+# OLYQA zsh completion
 # Add to ~/.zshrc:
 #   eval "$(olyqa completion zsh)"
 

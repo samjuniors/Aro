@@ -81,7 +81,7 @@ export function SidebarLoadErrorState({ onRetry }: { onRetry: () => void }) {
 }
 
 const SESSION_STORAGE_RECOVERY_URL =
-  'https://hermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery#when-the-three-steps-do-not-work'
+  'https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/session-storage-recovery.md#when-the-three-steps-do-not-work'
 
 interface SidebarStorageCorruptNoticeProps {
   openRecoveryGuide?: (url: string) => void
@@ -110,7 +110,7 @@ export function SidebarStorageCorruptNotice({
           <p>{copy.body(profiles.join(', '))}</p>
           <p>{copy.action}</p>
           <code className="break-all text-aro-xs">
-            hermes sessions recover --source &lt;state.db&gt; --inspect-only
+            olyqa sessions recover --source &lt;state.db&gt; --inspect-only
           </code>
           <Button
             className="-ml-1 mt-0.5 text-(--ui-text-secondary)"

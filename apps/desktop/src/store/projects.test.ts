@@ -569,7 +569,7 @@ describe('createProject', () => {
     setShowAllProfiles(true)
 
     const pending = createProject({ folders: ['/srv/hermes'], name: 'Hermes Agent' })
-    const rejection = expect(pending).rejects.toThrow('Active Hermes profile changed while connecting')
+    const rejection = expect(pending).rejects.toThrow('Active OLYQA profile changed while connecting')
     const otherGateway = { connectionState: 'open', request }
     $activeGatewayProfile.set('other')
     activeGateway.mockReturnValue(otherGateway as never)
@@ -1345,8 +1345,10 @@ describe('openFolderAsProject', () => {
       if (method === 'projects.tree') {
         return Promise.resolve({ projects: [existingNode], active_id: 'p_existing', scoped_session_ids: [] })
       }
+
       return Promise.resolve({})
     })
+
     activeGateway.mockReturnValue({ connectionState: 'open', request } as never)
     vi.mocked(hermes.hermesApi).mockResolvedValue({ projects: [existingNode], active_id: 'p_existing', scoped_session_ids: [] })
 

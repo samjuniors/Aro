@@ -91,7 +91,7 @@ describe('WebhooksView', () => {
 
     await waitFor(() => {
       expect(screen.getAllByText('github-push').length).toBeGreaterThanOrEqual(1)
-      expect(screen.getByText('Subscriptions (1)')).toBeDefined()
+      expect(screen.getByText('Webhooks')).toBeDefined()
     })
   })
 

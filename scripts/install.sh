@@ -24,7 +24,7 @@ REPO_URL="${HERMES_REPO_URL:-https://github.com/samjuniors/OLYQA.git}"
 BRANCH="main"
 INSTALL_COMMIT=""
 INSTALL_DIR="${HERMES_INSTALL_DIR:-}"
-HERMES_HOME="${HERMES_HOME:-$HOME/.aro}"
+HERMES_HOME="${HERMES_HOME:-$HOME/.olyqa}"
 STAGE=""
 WANT_MANIFEST=false
 JSON=false
@@ -331,7 +331,7 @@ check_platform() {
     # install the phone cannot run (no Android wheels in the lock). The
     # signed APT package is the only supported shape there.
     if [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux/files/usr*) true ;; *) false ;; esac; then
-        fail "Termux is installed from its APT repository, not install.sh: pkg install hermes-agent (setup: https://hermes-agent.nousresearch.com/docs/getting-started/termux)"
+        fail "Termux is installed from its APT repository, not install.sh: pkg install hermes-agent (setup: https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/getting-started/termux.md)"
     fi
     case "$(uname -s 2>/dev/null)" in
         Linux*) : ;;
@@ -663,7 +663,19 @@ bootstrap_pm() {
     log_success "dependencies installed"
 }
 
+# OLYQA 1.0.0 moved its home from ~/.aro to ~/.olyqa. Copy the user's data over once,
+# before pm and the config stage write anything there; ~/.aro itself is left untouched.
+migrate_legacy_home() {
+    local boot_py
+    [ -d "$HOME/.aro" ] || return 0
+    bootstrap_python
+    run_logged --may-fail "Copying your data from ~/.aro" \
+        "$boot_py" -I -B "$INSTALL_DIR/aro_migration.py" "$HERMES_HOME" \
+        || log_warn "could not copy data from ~/.aro; it is still there"
+}
+
 stage_python_deps() {
+    migrate_legacy_home
     bootstrap_pm
 }
 
@@ -696,7 +708,7 @@ append_shell_path() {
         return 0
     fi
     mkdir -p "$(dirname "$rc")"
-    printf '\n# Hermes Agent command\n%s\n' "$line" >> "$rc" || fail "cannot update PATH in $rc"
+    printf '\n# OLYQA command\n%s\n' "$line" >> "$rc" || fail "cannot update PATH in $rc"
     log_success "added ~/.local/bin to PATH in $rc"
 }
 

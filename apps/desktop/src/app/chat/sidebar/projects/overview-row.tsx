@@ -195,9 +195,11 @@ export function ProjectOverviewRow({
       onDragStart={e => {
         if (!project.isNoProject) {
           e.dataTransfer.setData('application/aro-project', project.id)
+
           if (newSessionPath) {
             e.dataTransfer.setData('text/plain', newSessionPath)
           }
+
           e.dataTransfer.effectAllowed = 'copyMove'
         }
       }}

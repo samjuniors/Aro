@@ -302,6 +302,9 @@ def _install_skin_light_mode_hook() -> None:
     def _wrapped_get_color(self, key, fallback=""):
         value = _orig_get_color(self, key, fallback)
         try:
+            from cli import _detect_light_mode
+            if key in self.light_colors and _detect_light_mode():
+                return self.light_colors[key]
             return _maybe_remap_for_light_mode(value)
         except Exception:
             return value
@@ -916,10 +919,7 @@ def _build_compact_banner() -> str:
     title_color = _color("banner_title", "#FFBF00")
     dim_color = _color("banner_dim", "#B8860B")
 
-    if (getattr(_skin, "name", "default") if _skin else "default") == "default":
-        tiny_line = "☤ NOUS HERMES"
-    else:
-        tiny_line = _skin.get_branding("agent_name", "OLYQA") if _skin else "OLYQA"
+    tiny_line = _skin.get_branding("agent_name", "OLYQA") if _skin else "OLYQA"
     line1 = t("cli.render.banner_tagline", name=tiny_line)
 
     if os.environ.get("HERMES_FAST_STARTUP_BANNER") == "1":
@@ -932,20 +932,20 @@ def _build_compact_banner() -> str:
 
     w = min(shutil.get_terminal_size().columns - 2, 88)
     if w < 30:
-        return f"\n[{title_color}]{tiny_line}[/] [dim {dim_color}]- Nous Research[/]\n"
+        return f"\n[{title_color}]{tiny_line}[/] [dim {dim_color}]by samjuniors[/]\n"
 
     inner = w - 2  # inside the box border
-    bar = "═" * w
+    bar = "─" * inner
     content_width = inner - 2
 
     line1 = line1[:content_width].ljust(content_width)
     line2 = version_line[:content_width].ljust(content_width)
 
     return (
-        f"\n[bold {border_color}]╔{bar}╗[/]\n"
-        f"[bold {border_color}]║[/] [{title_color}]{line1}[/] [bold {border_color}]║[/]\n"
-        f"[bold {border_color}]║[/] [dim {dim_color}]{line2}[/] [bold {border_color}]║[/]\n"
-        f"[bold {border_color}]╚{bar}╝[/]\n"
+        f"\n[{border_color}]╭{bar}╮[/]\n"
+        f"[{border_color}]│[/] [{title_color}]{line1}[/] [{border_color}]│[/]\n"
+        f"[{border_color}]│[/] [dim {dim_color}]{line2}[/] [{border_color}]│[/]\n"
+        f"[{border_color}]╰{bar}╯[/]\n"
     )
 
 
@@ -960,15 +960,18 @@ def _panel_box_width(title: str, content_lines: list[str], min_width: int = 46, 
 def _wrap_panel_text(text: str, width: int, subsequent_indent: str = "", *, keep_ws: bool = False) -> list[str]:
     """Wrap panel text; ``keep_ws`` preserves whitespace (command/detail previews)."""
     kw = dict(replace_whitespace=False, drop_whitespace=False) if keep_ws else dict(break_long_words=False, break_on_hyphens=False)
-    wrapped = textwrap.wrap(text, width=max(8, width), subsequent_indent=subsequent_indent, **kw)
-    return wrapped or [""]
+    # Per line: textwrap leaves embedded newlines in place, which breaks a diff out of its box.
+    return [row for line in text.split("\n")
+            for row in textwrap.wrap(line, width=max(8, width), subsequent_indent=subsequent_indent, **kw) or [""]]
 
 
 _wrap_panel_text_keep_ws = functools.partial(_wrap_panel_text, keep_ws=True)
 
 
 def _append_panel_line(lines, border_style: str, content_style: str, text: str, box_width: int) -> None:
-    lines.extend(((border_style, "│ "), (content_style, text.ljust(max(0, box_width - 2))), (border_style, " │\n")))
+    from prompt_toolkit.utils import get_cwidth
+    pad = " " * max(0, box_width - 2 - get_cwidth(text))
+    lines.extend(((border_style, "│ "), (content_style, text + pad), (border_style, " │\n")))
 
 
 def _append_blank_panel_line(lines, border_style: str, box_width: int) -> None:

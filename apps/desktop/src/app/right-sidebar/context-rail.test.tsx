@@ -75,7 +75,7 @@ describe('Right Context Rail', () => {
     const workspace = screen.getByRole('region')
 
     expect(filesTab.tabIndex).toBe(0)
-    expect(workspace.getAttribute('aria-labelledby')).toBe(filesTab.id)
+    expect(workspace.getAttribute('aria-label')).toBe('Files')
 
     filesTab.focus()
     fireEvent.keyDown(filesTab, { key: 'ArrowRight' })
@@ -164,7 +164,7 @@ describe('Right Context Rail', () => {
     })
 
     await waitFor(() => {
-      expect(search).toHaveBeenCalledWith({ query: 'test-needle', root: '/repo' })
+      expect(search).toHaveBeenCalledWith(expect.objectContaining({ query: 'test-needle', root: '/repo' }))
       expect(screen.getByText('no matches for “test-needle”')).toBeDefined()
     })
   })

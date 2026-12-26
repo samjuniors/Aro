@@ -352,7 +352,7 @@ cua-driver team ships and maintains for every other agent harness.
 cua-driver skills install
 ```
 
-links the pack into `~/.aro/skills/cua-driver` (OLYQA is a detected
+links the pack into `~/.olyqa/skills/cua-driver` (OLYQA is a detected
 agent; `cua-driver skills status` shows the link state). You'll then have:
 
 - `SKILL.md` — the cross-platform core (snapshot invariant, no-

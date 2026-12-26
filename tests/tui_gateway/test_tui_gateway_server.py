@@ -9377,7 +9377,7 @@ def test_config_get_statusbar_survives_non_dict_display(monkeypatch):
         {"id": "1", "method": "config.get", "params": {"key": "statusbar"}}
     )
 
-    assert resp["result"]["value"] == "top"
+    assert resp["result"]["value"] == "bottom"
 
 
 def test_config_get_busy_survives_non_dict_display(monkeypatch):
@@ -19029,13 +19029,15 @@ def test_config_get_indicator_normalizes_casing_and_whitespace(monkeypatch):
 def test_config_get_indicator_falls_back_to_default_for_unknown(monkeypatch):
     """An unknown value in config.yaml falls back to the same default
     the frontend uses (`_INDICATOR_DEFAULT`)."""
+    from hermes_constants import DEFAULT_INDICATOR_STYLE
+
     monkeypatch.setattr(
         server, "_load_cfg", lambda: {"display": {"tui_status_indicator": "rainbow"}}
     )
     resp = server.handle_request(
         {"id": "1", "method": "config.get", "params": {"key": "indicator"}}
     )
-    assert resp["result"] == {"value": "kaomoji"}
+    assert resp["result"] == {"value": DEFAULT_INDICATOR_STYLE}
 
 
 

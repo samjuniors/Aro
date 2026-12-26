@@ -1,60 +1,24 @@
 import { useStore } from '@nanostores/react'
-import {
-  type ComponentProps,
-  type ComponentType,
-  type KeyboardEvent as ReactKeyboardEvent,
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState
-} from 'react'
+import { type ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { BranchBar } from '@/app/chat/work-chips'
 import { ThreadsSection } from '@/aro/autopilot/ThreadsSection'
-import {
-  IconBook,
-  IconBrain,
-  IconBranch,
-  IconFolder,
-  IconGit,
-  IconGlobe,
-  IconGrid,
-  IconLayers,
-  IconList,
-  IconMaximize,
-  IconMinimize,
-  IconMore,
-  IconPlus,
-  IconRefresh,
-  IconSearch,
-  IconSummary,
-  IconTerminal,
-  IconTrash,
-  IconX
-} from '@/aro/Icons'
 import { TreeSkeleton } from '@/components/chat/skeletons'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { SearchField } from '@/components/ui/search-field'
 import { Tip } from '@/components/ui/tooltip'
 import { useDelayedTrue } from '@/hooks/use-delayed-true'
 import { useI18n } from '@/i18n'
 import { normalizeOrLocalPreviewTarget } from '@/lib/local-preview'
 import { cn } from '@/lib/utils'
-import { refreshRepoStatus, registerRepoStatusCwd, repoStatusForCwd } from '@/store/coding-status'
-import { $backgroundStatusBySession } from '@/store/composer-status'
+import { refreshRepoStatus, registerRepoStatusCwd } from '@/store/coding-status'
 import { $fileBrowserOpen, $panesFlipped, toggleRightSide } from '@/store/layout'
 import { notifyError } from '@/store/notifications'
 import { openPreview } from '@/store/preview'
 import { openFolderAsProject } from '@/store/projects'
-import { $reviewFiles } from '@/store/review'
-import { $activeSessionId, $selectedStoredSessionId } from '@/store/session'
 import { $focusedWorkspaceCwd } from '@/store/session-states'
-import { $subagentsBySession } from '@/store/subagents'
-import { $retainedTodosBySession, $todosBySession } from '@/store/todos'
 
 import { SidebarPanelLabel } from '../shell/sidebar-label'
 
@@ -62,56 +26,28 @@ import { BrowserSection } from './browser-section'
 import { ChangesSection } from './changes-section'
 import { ContextSection } from './context-section'
 import { ProjectTree } from './files/tree'
-import { useProjectTree } from './files/use-project-tree'
+import { type TreeNode, useProjectTree } from './files/use-project-tree'
 import { FleetSection } from './fleet-section'
 import { GitSection } from './git-section'
-import { openWorkspaceBrowser, WorkspaceLaunchpad } from './launchpad'
+import { WorkspaceLaunchpad } from './launchpad'
 import { OverviewSection } from './overview-section'
 import { PlanSection } from './plan-section'
 import { SearchSection } from './search-section'
 import { SourcesSection } from './sources-section'
-import {
-  $rightSidebarSection,
-  $workspaceOpenTabs,
-  closeWorkspaceTab,
-  type ContextSectionId,
-  openWorkspaceTab,
-  setRightSidebarSection
-} from './store'
+import { $rightSidebarSection, $workspaceFullscreen, $workspaceRefresh, openWorkspaceTab, setRightSidebarSection } from './store'
 import { watchTaskTabs } from './task-tabs'
 import { TerminalSection } from './terminal-section'
-import { clearActiveTerminal } from './terminal/buffer'
-import { createTerminal } from './terminal/terminals'
 import { useWorkspaceFullscreen } from './use-workspace-fullscreen'
+import { SECTION_TABS, WorkspaceAddTab, WorkspaceTabs, WorkspaceTabTools } from './workspace-tab-strip'
 
 interface RightSidebarPaneProps {
   onActivateFile: (path: string) => void
   onActivateFolder: (path: string) => void
 }
 
-const SECTION_CONFIG: Record<
-  ContextSectionId,
-  { id: ContextSectionId; label: string; icon: ComponentType<{ size?: number; className?: string }> }
-> = {
-  overview: { id: 'overview', label: 'Overview', icon: IconGrid },
-  changes: { id: 'changes', label: 'Changes', icon: IconGit },
-  terminal: { id: 'terminal', label: 'Terminal', icon: IconTerminal },
-  files: { id: 'files', label: 'Files', icon: IconFolder },
-  search: { id: 'search', label: 'Search', icon: IconSearch },
-  browser: { id: 'browser', label: 'Browser', icon: IconGlobe },
-  plan: { id: 'plan', label: 'Plan', icon: IconSummary },
-  context: { id: 'context', label: 'Context', icon: IconBrain },
-  sources: { id: 'sources', label: 'Sources', icon: IconBook },
-  git: { id: 'git', label: 'Git', icon: IconBranch },
-  fleet: { id: 'fleet', label: 'Fleet', icon: IconLayers },
-  threads: { id: 'threads', label: 'Threads', icon: IconList },
-  launchpad: { id: 'launchpad', label: 'New tab', icon: IconPlus }
-}
-
 export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSidebarPaneProps) {
   const { t } = useI18n()
   const r = t.rightSidebar
-  const panelId = useId()
   const panesFlipped = useStore($panesFlipped)
   const rightSideOpen = useStore($fileBrowserOpen)
   const targetCwd = useStore($focusedWorkspaceCwd)
@@ -120,12 +56,12 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
 
   useEffect(() => watchTaskTabs(), [])
 
-  const [fullscreen, setFullscreen] = useState(false)
+  const fullscreen = useStore($workspaceFullscreen)
   const panelRef = useRef<HTMLElement>(null)
   useWorkspaceFullscreen(panelRef, fullscreen)
   useEffect(() => {
     if (!rightSideOpen) {
-      setFullscreen(false)
+      $workspaceFullscreen.set(false)
     }
   }, [rightSideOpen])
 
@@ -159,7 +95,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       if (e.key === 'Escape') {
         e.preventDefault()
         e.stopPropagation()
-        setFullscreen(false)
+        $workspaceFullscreen.set(false)
       }
     }
 
@@ -167,118 +103,6 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
 
     return () => window.removeEventListener('keydown', esc, true)
   }, [fullscreen])
-
-  const activeSessionId = useStore($activeSessionId)
-  const selectedStoredId = useStore($selectedStoredSessionId)
-  const sessionId = activeSessionId || selectedStoredId
-  const todosMap = useStore($todosBySession)
-  const retainedMap = useStore($retainedTodosBySession)
-
-  const activeTodos = useMemo(() => {
-    const list = (sessionId ? todosMap[sessionId] ?? retainedMap[sessionId] : null) ?? []
-
-    return list.filter(item => item.status === 'pending' || item.status === 'in_progress').length
-  }, [sessionId, todosMap, retainedMap])
-
-  const reviewFiles = useStore($reviewFiles)
-  const bgStatus = useStore($backgroundStatusBySession)
-  const subagents = useStore($subagentsBySession)
-
-  const backgroundTasksCount = useMemo(() => {
-    let count = 0
-
-    if (sessionId) {
-      count += (bgStatus[sessionId] ?? []).filter(i => i.state === 'running').length
-      count += (subagents[sessionId] ?? []).filter(i => i.status === 'running').length
-    } else {
-      for (const items of Object.values(bgStatus)) {
-        count += items.filter(i => i.state === 'running').length
-      }
-
-      for (const items of Object.values(subagents)) {
-        count += items.filter(i => i.status === 'running').length
-      }
-    }
-
-    return count
-  }, [sessionId, bgStatus, subagents])
-
-  const openTabs = useStore($workspaceOpenTabs)
-
-  // The panel holds one Terminal tab, so adding Terminal while it is open means another shell inside it.
-  const addTab = (id: ContextSectionId) => {
-    if (id === 'browser') {
-      openWorkspaceBrowser()
-
-      return
-    }
-
-    if (id === 'terminal' && openTabs.includes('terminal')) {
-      createTerminal()
-    }
-
-    openWorkspaceTab(id)
-  }
-
-  const handleCloseTab = (tabId: ContextSectionId, e: React.MouseEvent) => {
-    e.stopPropagation()
-    const nextTabs = openTabs.filter(id => id !== tabId)
-    const nextSection = section === tabId ? (nextTabs.at(-1) ?? 'launchpad') : section
-    closeWorkspaceTab(tabId)
-
-    if (!nextTabs.length) {
-      toggleRightSide()
-
-      return
-    }
-
-    window.requestAnimationFrame(() => {
-      document.getElementById(panelTabId(nextSection))?.focus()
-    })
-  }
-
-  const panelTabId = (tabId: ContextSectionId) => panelId + '-tab-' + tabId
-  const workspacePanelId = panelId + '-panel'
-
-  // A long tab row scrolls: keep the open tab in sight.
-  useEffect(() => {
-    document.getElementById(`${panelId}-tab-${section}`)?.parentElement?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-  }, [panelId, section])
-
-  const handleWorkspaceToolKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const currentTab = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-workspace-tab]')
-
-    if (!currentTab) {
-      return
-    }
-
-    const tabs: ContextSectionId[] = [...openTabs, 'launchpad']
-    const currentIndex = tabs.indexOf(currentTab.dataset.workspaceTab as ContextSectionId)
-
-    if (currentIndex < 0) {
-      return
-    }
-
-    const nextIndex =
-      event.key === 'ArrowRight'
-        ? (currentIndex + 1) % tabs.length
-        : event.key === 'ArrowLeft'
-          ? (currentIndex - 1 + tabs.length) % tabs.length
-          : event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? tabs.length - 1
-              : -1
-
-    if (nextIndex < 0) {
-      return
-    }
-
-    const nextTab = tabs[nextIndex]
-    event.preventDefault()
-    setRightSidebarSection(nextTab)
-    document.getElementById(panelTabId(nextTab))?.focus()
-  }
 
   const {
     collapseAll,
@@ -296,8 +120,6 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   } = useProjectTree(hasWorkspace ? targetCwd : '')
 
   const activeRepoCwd = effectiveCwd || (hasWorkspace ? targetCwd : '')
-  const repoStatus = useStore(repoStatusForCwd(activeRepoCwd))
-  const dirtyCount = repoStatus ? (repoStatus.staged ?? 0) + (repoStatus.unstaged ?? 0) : 0
 
   useEffect(() => {
     if (!activeRepoCwd) {
@@ -315,6 +137,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
     }
   }, [activeRepoCwd, refreshRoot])
 
+  useEffect(() => $workspaceRefresh.listen(handleRefresh), [handleRefresh])
+
   const cwdName =
     effectiveCwd
       .split(/[\\/]+/)
@@ -323,7 +147,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
 
   const canCollapse = Object.values(openState).some(Boolean)
 
-  const previewFile = async (path: string) => {
+  const previewFile = async (path: string, line?: number) => {
     try {
       const preview = await normalizeOrLocalPreviewTarget(path, effectiveCwd || undefined)
 
@@ -331,180 +155,12 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
         throw new Error(r.couldNotPreview(path))
       }
 
-      openPreview(preview)
+      // A line only exists in the source view, so an HTML hit opens as source.
+      openPreview(line ? { ...preview, line, renderMode: 'source' } : preview)
     } catch (error) {
       notifyError(error, r.previewUnavailable)
     }
   }
-
-  const tabStrip = (
-    <div
-      aria-label={t.aroShell.workspaceTools}
-      className="workspace-tabstrip"
-      onKeyDown={handleWorkspaceToolKeyDown}
-      role="group"
-    >
-      <div className="workspace-tabs-scroll">
-        {openTabs.map(tabId => {
-          const config = SECTION_CONFIG[tabId]
-
-          if (!config) {
-            return null
-          }
-
-          const active = section === tabId
-          const Icon = config.icon
-
-          const runningSubagents = sessionId
-            ? (subagents[sessionId] ?? []).filter(i => i.status === 'running' || i.status === 'queued').length
-            : 0
-
-          const count =
-            tabId === 'plan'
-              ? (activeTodos > 0 ? activeTodos : undefined)
-              : tabId === 'changes'
-                ? (reviewFiles.length > 0 ? reviewFiles.length : undefined)
-                : tabId === 'git'
-                  ? (dirtyCount > 0 ? dirtyCount : undefined)
-                  : tabId === 'fleet'
-                    ? (runningSubagents > 0 ? runningSubagents : undefined)
-                    : undefined
-
-          return (
-            <div className={cn('workspace-tab', active && 'is-active')} key={tabId} role="presentation">
-              <button
-                aria-controls={workspacePanelId}
-                aria-label={config.label}
-                aria-pressed={active}
-                className="workspace-tab-main"
-                data-workspace-tab={tabId}
-                id={panelTabId(tabId)}
-                onClick={() => setRightSidebarSection(tabId)}
-                tabIndex={active ? 0 : -1}
-                type="button"
-              >
-                <Icon size={16} />
-                <span className="workspace-tab-title">{config.label}</span>
-                {count !== undefined && count > 0 && (
-                  <span className="ml-1 rounded-full bg-aro-hover px-1 text-aro-xs text-aro-ink-3">
-                    {count}
-                  </span>
-                )}
-              </button>
-              <button
-                aria-label={`Close ${config.label}`}
-                className="workspace-tab-close"
-                onClick={e => handleCloseTab(tabId, e)}
-                type="button"
-              >
-                <IconX size={14} />
-              </button>
-            </div>
-          )
-        })}
-
-        {/* Active Blank Tab Shape when on Launchpad */}
-        {section === 'launchpad' && (
-          <div
-            className="workspace-tab is-active animate-in fade-in slide-in-from-left-2 duration-aro-mid"
-            role="presentation"
-          >
-            <button
-              aria-controls={workspacePanelId}
-              aria-label={t.aroShell.newTab}
-              aria-pressed={true}
-              className="workspace-tab-main"
-              data-workspace-tab="launchpad"
-              id={panelTabId('launchpad')}
-              tabIndex={0}
-              type="button"
-            >
-              <IconPlus size={14} />
-              <span className="workspace-tab-title">{t.aroShell.newTab}</span>
-            </button>
-            <button
-              aria-label={t.aroShell.closeNewTab}
-              className="workspace-tab-close"
-              onClick={e => {
-                e.stopPropagation()
-
-                if (openTabs.length > 0) {
-                  setRightSidebarSection(openTabs[openTabs.length - 1])
-                } else {
-                  toggleRightSide()
-                }
-              }}
-              type="button"
-            >
-              <IconX size={14} />
-            </button>
-          </div>
-        )}
-
-      </div>
-
-      {/* Like Claude: "+" sits right after the tabs and stays put when they scroll. */}
-      <DropdownMenu>
-        <Tip label={t.aroShell.newTabTip} side="bottom">
-          <DropdownMenuTrigger asChild>
-            <button aria-label={t.aroShell.newTabLaunchpad} className="workspace-tab-new" data-aro-add-tab="" type="button">
-              <IconPlus size={16} />
-            </button>
-          </DropdownMenuTrigger>
-        </Tip>
-        <DropdownMenuContent align="start" className="aro-add-tab-menu">
-          {(['changes', 'browser', 'files', 'terminal'] as const).map(id => {
-            const Icon = SECTION_CONFIG[id].icon
-
-            return (
-              <DropdownMenuItem data-aro-add-tab-item={id} key={id} onSelect={() => addTab(id)}>
-                <Icon size={16} />
-                {SECTION_CONFIG[id].label}
-              </DropdownMenuItem>
-            )
-          })}
-          <DropdownMenuItem data-aro-add-tab-item="launchpad" onSelect={() => openWorkspaceTab('launchpad')}>
-            <IconGrid size={16} />
-            {t.aroLaunchpad.moreTools}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <div className="workspace-tab-tools">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button aria-label={t.aroShell.panelOptions} className="workspace-tab-toolbar" type="button">
-              <IconMore size={16} />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="aro-add-tab-menu">
-            {section === 'terminal' && (
-              <DropdownMenuItem onSelect={() => clearActiveTerminal()}>
-                <IconTrash size={16} />
-                {t.aroPanels.clearTerminal}
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem onSelect={handleRefresh}>
-              <IconRefresh size={16} />
-              {t.aroShell.refreshWorkspace}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <span aria-hidden className="workspace-tab-divider" />
-        <Tip label={fullscreen ? 'Exit full screen · Esc' : 'Full screen workspace tool'} side="bottom">
-          <button
-            aria-label={fullscreen ? 'Exit full screen' : 'Full screen workspace tool'}
-            aria-pressed={fullscreen}
-            className={cn('workspace-panel-full', fullscreen && 'is-on')}
-            onClick={() => setFullscreen(v => !v)}
-            type="button"
-          >
-            {fullscreen ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
-          </button>
-        </Tip>
-      </div>
-    </div>
-  )
 
   return (
     <aside
@@ -519,15 +175,19 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       popover={fullscreen ? 'manual' : undefined}
       ref={panelRef}
     >
-      {tabStrip}
+      {/* A zone shared with browser pages draws these in its own strip instead (aro/tabs.css). */}
+      <div className="workspace-tabstrip">
+        <WorkspaceTabs />
+        <WorkspaceAddTab />
+        <WorkspaceTabTools />
+      </div>
 
       <BranchBar />
 
       {/* Workspace Body */}
       <div
-        aria-labelledby={panelTabId(section)}
+        aria-label={SECTION_TABS[section].label(t)}
         className="workspace-body flex min-h-0 flex-1 flex-col overflow-hidden"
-        id={workspacePanelId}
         role="region"
         tabIndex={0}
       >
@@ -587,6 +247,24 @@ const HEADER_ACTION_CLASS =
 
 const HEADER_ACTION_LABEL_REVEAL = `${HEADER_ACTION_CLASS} pointer-events-none opacity-0 transition-opacity focus-visible:pointer-events-auto focus-visible:opacity-100 group-focus-within/project-header:pointer-events-auto group-focus-within/project-header:opacity-100 group-hover/project-header:pointer-events-auto group-hover/project-header:opacity-100`
 
+/** Name matches at any loaded depth, with the folders that lead to them. Never
+ *  matches on the absolute path: a parent folder's name would keep every row. */
+function filterTree(nodes: TreeNode[], q: string): TreeNode[] {
+  return nodes.flatMap(node => {
+    if (node.placeholder) {
+      return []
+    }
+
+    if (node.name.toLowerCase().includes(q)) {
+      return [node]
+    }
+
+    const children = filterTree(node.children ?? [], q)
+
+    return children.length > 0 ? [{ ...node, children }] : []
+  })
+}
+
 function FilesystemTab({
   canCollapse,
   collapseNonce,
@@ -614,9 +292,8 @@ function FilesystemTab({
 
   const filteredTreeData = useMemo(() => {
     if (!fileFilter.trim()) { return data }
-    const q = fileFilter.toLowerCase()
 
-    return data.filter(node => node.name.toLowerCase().includes(q) || node.id.toLowerCase().includes(q))
+    return filterTree(data, fileFilter.trim().toLowerCase())
   }, [data, fileFilter])
 
   // No working directory (a bare/detached chat) → no tree, but keep a way back
@@ -630,7 +307,7 @@ function FilesystemTab({
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div className="flex flex-col items-center justify-center gap-2 p-6 text-center border-b border-aro-line-soft">
           <SidebarPanelLabel className="pl-0 text-(--ui-text-quaternary)">{r.noProjectOpen}</SidebarPanelLabel>
-          <Button className="h-7 gap-1.5 text-aro-sm" onClick={() => void openFolderAsProject()} size="sm" variant="outline">
+          <Button onClick={() => void openFolderAsProject()} size="sm" variant="outline">
             <Codicon name="folder-opened" size="0.8125rem" />
             {r.openFolder}
           </Button>
@@ -673,23 +350,16 @@ function FilesystemTab({
           </Button>
         </Tip>
       </RightSidebarSectionHeader>
-      <div className="px-2.5 py-1.5 border-b border-aro-line-soft bg-aro-well/30">
-        <div className="flex items-center gap-1.5 rounded-control border border-aro-line/50 bg-aro-well px-2 py-1 text-aro-ink-4 focus-within:border-aro-iris focus-within:text-aro-ink">
-          <IconSearch className="shrink-0" size={11} />
-          <input
-            className="w-full bg-transparent text-aro-sm text-aro-ink outline-none placeholder:text-aro-ink-4"
-            onChange={e => setFileFilter(e.target.value)}
-            placeholder={t.aroShell.filterFiles}
-            type="text"
-            value={fileFilter}
-          />
-          {fileFilter && (
-            <button className="hover:text-aro-ink" onClick={() => setFileFilter('')} type="button">
-              <IconX size={10} />
-            </button>
-          )}
-        </div>
-      </div>
+      <SearchField
+        aria-label={t.aroShell.filterFiles}
+        containerClassName="mx-2.5 mb-1 shrink-0"
+        onChange={setFileFilter}
+        placeholder={t.aroShell.filterFiles}
+        value={fileFilter}
+      />
+      {data.length > 0 && filteredTreeData.length === 0 ? (
+        <EmptyState body={t.aroPanels.noFilterMatches} />
+      ) : (
       <FileTreeBody
         collapseNonce={collapseNonce}
         cwd={cwd}
@@ -704,6 +374,7 @@ function FilesystemTab({
         onRetry={onRefresh}
         openState={openState}
       />
+      )}
     </div>
   )
 }

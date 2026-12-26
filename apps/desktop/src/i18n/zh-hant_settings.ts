@@ -1536,7 +1536,6 @@ export const zhHantSettings = {
           bulletSnapshot: 'Cookie 與登入資訊會複製到受管理的快照中。',
           bulletLiveProfile: '絕不會直接開啟你的真實瀏覽器設定檔。',
           bulletLocal: '所有資料都不會離開這台電腦。',
-          dontShowAgain: '不再顯示',
           notNow: '暫不',
           enable: '使用我的設定檔'
         }

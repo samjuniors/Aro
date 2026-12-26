@@ -331,7 +331,7 @@ import {
 import { assertNoSecondLocalBackend, assertNotPassiveSpawn } from './host-backend-singleton'
 import { lookupPublishedSessionToken } from './host-published-token'
 import { claimHostSpawnGate } from './host-spawn-gate'
-import { HERMES_HUB_FALLBACK_ORIGIN, HERMES_HUB_ORIGIN, isHermesHubClipboardWrite } from './hub-iframe-policy'
+import { isHermesHubClipboardWrite, isHermesHubOrigin } from './hub-iframe-policy'
 import { requestHudClose } from './hud-close'
 import { cursorPointInWindow } from './hud-cursor'
 import { startHudGameOverlayWatch } from './hud-game-overlay'
@@ -465,6 +465,7 @@ import { capturePreviewContents } from './preview-capture'
 import { onPreviewWatchOwnerDestroyed, sendPreviewFileChangedToOwner } from './preview-file-watch'
 import { hasClosePreviewFlag, previewGuestInputAction } from './preview-guest-escape'
 import { commandFocusedGuest, notePreviewGuestHidden } from './preview-guest-offscreen'
+import { allowsPreviewPermission } from './preview-permissions'
 import { PreviewReachRegistry } from './preview-reach'
 import { previewHttpUrlTarget } from './preview-url-target'
 import {
@@ -1271,7 +1272,7 @@ if (!isPrimaryInstance) {
   // do about it, because the indistinguishable case -- an owner wedged with no
   // window -- looks identical here and leaves every later launch dead too.
   console.error(
-    '[hermes] another Hermes Desktop instance holds the single-instance lock; exiting\n' +
+    '[hermes] another OLYQA Desktop instance holds the single-instance lock; exiting\n' +
     '[hermes] if that instance has no window, end it (Task Manager, or `taskkill /IM electron.exe /F`) and launch again.'
   )
   app.exit(0)
@@ -2161,7 +2162,7 @@ function logPoolSpawnFailure(label: string, error: unknown): void {
     rememberLog(`Profile backend ${label} slot wait timed out (background); retry is backing off`)
   } else {
     rememberLog(
-      `Hermes backend for profile ${label} failed to start: ${error instanceof Error ? error.message : String(error)}`
+      `OLYQA backend for profile ${label} failed to start: ${error instanceof Error ? error.message : String(error)}`
     )
   }
 }
@@ -3203,7 +3204,7 @@ async function waitForUpdateToFinish() {
 
       await advanceBootProgress(
         'backend.update-wait',
-        'An update is finishing — Hermes will start automatically when it completes…',
+        'An update is finishing — OLYQA will start automatically when it completes…',
         12
       )
     },
@@ -4359,7 +4360,7 @@ function killHermesOwnedVenvDaemons(updateRoot) {
     const pid = Number(holder?.ProcessId)
 
     if (Number.isInteger(pid) && pid > 0) {
-      rememberLog(`[updates] stopping Hermes-owned venv daemon (hindsight) PID ${pid} before hand-off`)
+      rememberLog(`[updates] stopping OLYQA-owned venv daemon (hindsight) PID ${pid} before hand-off`)
 
       try {
         forceKillProcessTree(pid)
@@ -4404,7 +4405,7 @@ function killExternalVenvHolders(updateRoot) {
 
     if (Number.isInteger(pid) && pid > 0) {
       rememberLog(
-        `[updates] stopping external Hermes venv holder (autostart gateway/dashboard) PID ${pid} before hand-off`
+        `[updates] stopping external OLYQA venv holder (autostart gateway/dashboard) PID ${pid} before hand-off`
       )
 
       try {
@@ -4766,7 +4767,7 @@ async function claimBackendChild(
   if (decision.action === 'fail') {
     await localBackendLifecycle.stop(child)
     throw new Error(
-      `Hermes backend (PID ${child.pid}) died before its identity could be recorded: ${decision.reason}${outputTail?.describe() ?? ''}`
+      `OLYQA backend (PID ${child.pid}) died before its identity could be recorded: ${decision.reason}${outputTail?.describe() ?? ''}`
     )
   }
 
@@ -4775,7 +4776,7 @@ async function claimBackendChild(
   if (decision.action === 'degrade') {
     startMarker = pidOnlyStartMarker(child.pid)
     rememberLog(
-      `WARNING: process start marker probe failed for live Hermes backend PID ${child.pid}; ` +
+      `WARNING: process start marker probe failed for live OLYQA backend PID ${child.pid}; ` +
       `claiming with PID-only identity instead of stopping it: ${decision.reason}`
     )
   } else {
@@ -4802,7 +4803,7 @@ async function claimBackendChild(
   } catch (error) {
     await localBackendLifecycle.stop(child)
     throw new Error(
-      `Could not persist ownership for the Hermes backend: ${error.message}${outputTail?.describe() ?? ''}`
+      `Could not persist ownership for the OLYQA backend: ${error.message}${outputTail?.describe() ?? ''}`
     )
   }
 }
@@ -5319,7 +5320,7 @@ function resolveRendererIndexWithMissing(): { index: string; missing: string[] }
     rememberLog(
       `[renderer] every renderer bundle is incomplete (${present.join(', ')}). ` +
       `The last update replaced the app while its files were locked. ` +
-      `Repair with: hermes desktop --force-build`
+      `Repair with: olyqa desktop --force-build`
     )
 
     // present[0]'s own list, captured on the first loop iteration — never the
@@ -5333,7 +5334,7 @@ function resolveRendererIndexWithMissing(): { index: string; missing: string[] }
   rememberLog(
     `[renderer] index.html not found — the desktop app was packaged without a ` +
     `renderer bundle. Tried: ${candidates.join(', ')}. ` +
-    `Rebuild with: hermes desktop --force-build`
+    `Rebuild with: olyqa desktop --force-build`
   )
 
   return { index: candidates[0], missing: [] }
@@ -5487,6 +5488,7 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
   //    venv is broken, record the preflight error so rungs 3-5 can still fall
   //    back to a healthy installed runtime before surfacing the preflight error.
   let devPreflightError: StartupPreflightError | null = null
+
   const overrideRoot: string | undefined =
     process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT)
 
@@ -5549,12 +5551,12 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
     } else if (!isWindowsBinaryPathInWsl(hermesOverride, { isWsl: IS_WSL })) {
       hermesCommand = hermesOverride
     } else {
-      rememberLog(`Ignoring Windows Hermes override under WSL: ${hermesOverride}`)
+      rememberLog(`Ignoring Windows OLYQA override under WSL: ${hermesOverride}`)
     }
 
     if (hermesCommand) {
       if (looksLikeDesktopAppBinary(hermesCommand)) {
-        rememberLog(`Ignoring desktop app executable on PATH while resolving Hermes CLI: ${hermesCommand}`)
+        rememberLog(`Ignoring desktop app executable on PATH while resolving OLYQA CLI: ${hermesCommand}`)
         hermesCommand = null
       } else {
         const unwrapped: Awaited<ReturnType<typeof unwrapWindowsVenvHermesCommand>> =
@@ -5571,7 +5573,7 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
           (await verifyHermesCli(hermesCommand, { shell: shellForProbe }))
         ) {
           return {
-            label: `existing Hermes CLI at ${hermesCommand}`,
+            label: `existing OLYQA CLI at ${hermesCommand}`,
             command: hermesCommand,
             args: backendArgs,
             bootstrap: false,
@@ -5583,7 +5585,7 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
         }
 
         rememberLog(
-          `Ignoring existing Hermes CLI at ${hermesCommand}: --version probe failed; falling through to bootstrap.`
+          `Ignoring existing OLYQA CLI at ${hermesCommand}: --version probe failed; falling through to bootstrap.`
         )
       }
     }
@@ -5607,7 +5609,7 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
   if (activeBackend && !bootstrapRepairRequested) {
     if (!activeRuntime.hasValidMarker) {
       rememberLog(
-        `[bootstrap] Active Hermes runtime at ${ACTIVE_HERMES_ROOT} is usable but the bootstrap marker is missing or stale; skipping first-run bootstrap.`
+        `[bootstrap] Active OLYQA runtime at ${ACTIVE_HERMES_ROOT} is usable but the bootstrap marker is missing or stale; skipping first-run bootstrap.`
       )
     }
 
@@ -5630,14 +5632,14 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
       )
 
       if (userBackend) {
-        rememberLog(`[boot] Using Hermes install at ${userInstall.root} (published launcher ${userInstall.launcher})`)
+        rememberLog(`[boot] Using OLYQA install at ${userInstall.root} (published launcher ${userInstall.launcher})`)
 
         return userBackend
       }
 
-      rememberLog(`[bootstrap] Hermes install at ${userInstall.root} (from ${userInstall.launcher}) is not usable`)
+      rememberLog(`[bootstrap] OLYQA install at ${userInstall.root} (from ${userInstall.launcher}) is not usable`)
     } else {
-      rememberLog(`[bootstrap] no usable Hermes install at ${ACTIVE_HERMES_ROOT} and no published user-bin launcher`)
+      rememberLog(`[bootstrap] no usable OLYQA install at ${ACTIVE_HERMES_ROOT} and no published user-bin launcher`)
     }
   }
 
@@ -5657,7 +5659,7 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
   //    is a recoverable state the GUI can drive through.
   return {
     kind: 'bootstrap-needed',
-    label: 'Hermes Agent not installed yet; bootstrap required',
+    label: 'OLYQA not installed yet; bootstrap required',
     command: null,
     args: backendArgs,
     bootstrap: true,
@@ -5717,7 +5719,7 @@ async function ensureRuntime(
     rememberLog('[bootstrap] REFUSING installer on a bundled install; payload missing or damaged — reinstall the app')
 
     const bundledError: Error & { isBootstrapFailure?: boolean } = new Error(
-      'This app bundles its own Hermes runtime, but the runtime files are missing or damaged. Reinstall Hermes Desktop to restore it.'
+      'This app bundles its own OLYQA runtime, but the runtime files are missing or damaged. Reinstall OLYQA Desktop to restore it.'
     )
 
     bundledError.isBootstrapFailure = true
@@ -5726,11 +5728,11 @@ async function ensureRuntime(
   }
 
   if (backend.kind === 'bootstrap-needed') {
-    rememberLog('[bootstrap] no Hermes install found; starting first-launch bootstrap')
+    rememberLog('[bootstrap] no OLYQA install found; starting first-launch bootstrap')
 
     if (await handOffWindowsBootstrapRecovery('bootstrap-needed')) {
       const handoffError: Error & { isBootstrapFailure?: boolean; bootstrapHandedOff?: boolean } = new Error(
-        'Hermes recovery was handed off to Hermes Setup. The desktop will restart when recovery completes.'
+        'OLYQA recovery was handed off to OLYQA Setup. The desktop will restart when recovery completes.'
       )
 
       handoffError.isBootstrapFailure = true
@@ -5875,7 +5877,7 @@ function fetchJson(url, token, options: any = {}) {
         const timeoutMs = resolveTimeoutMs(options.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
 
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-          reject(new Error(`Unsupported Hermes backend URL protocol: ${parsed.protocol}`))
+          reject(new Error(`Unsupported OLYQA backend URL protocol: ${parsed.protocol}`))
 
           return
         }
@@ -5951,7 +5953,7 @@ function fetchJson(url, token, options: any = {}) {
 
         req.on('error', reject)
         req.setTimeout(timeoutMs, () => {
-          req.destroy(new Error(`Timed out connecting to Hermes backend after ${timeoutMs}ms`))
+          req.destroy(new Error(`Timed out connecting to OLYQA backend after ${timeoutMs}ms`))
         })
 
         // From here the request goes on the wire: a later transport error can no
@@ -5994,7 +5996,7 @@ function fetchPublicJson(url, options: any = {}) {
         const timeoutMs = resolveTimeoutMs(options.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
 
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-          reject(new Error(`Unsupported Hermes backend URL protocol: ${parsed.protocol}`))
+          reject(new Error(`Unsupported OLYQA backend URL protocol: ${parsed.protocol}`))
 
           return
         }
@@ -6055,7 +6057,7 @@ function fetchPublicJson(url, options: any = {}) {
 
         req.on('error', reject)
         req.setTimeout(timeoutMs, () => {
-          req.destroy(new Error(`Timed out connecting to Hermes backend after ${timeoutMs}ms`))
+          req.destroy(new Error(`Timed out connecting to OLYQA backend after ${timeoutMs}ms`))
         })
 
         // Past this point the request is on the wire — see fetchJson.
@@ -7408,6 +7410,15 @@ function installDownloadHandling() {
 }
 
 function installMediaPermissions() {
+  const previewSession = session.fromPartition('persist:hermes-preview')
+
+  previewSession.setPermissionRequestHandler((_webContents, permission, callback, details) =>
+    callback(allowsPreviewPermission(permission, details.requestingUrl))
+  )
+  previewSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin) =>
+    allowsPreviewPermission(permission, requestingOrigin)
+  )
+
   // Async request handler: the prompt-style path (most platforms).
   // clipboard-sanitized-write is granted ONLY to the exact Skills Hub origins
   // (hub-iframe-policy.ts): the picker's Copy controls write to the clipboard,
@@ -7468,7 +7479,7 @@ function focusedFrameOrigin(
 function isHermesHubPickerUrl(url: string): boolean {
   try {
     const parsed = new URL(url)
-    const isHubOrigin = parsed.origin === HERMES_HUB_ORIGIN || parsed.origin === HERMES_HUB_FALLBACK_ORIGIN
+    const isHubOrigin = isHermesHubOrigin(parsed.origin)
     const isPickerPath = parsed.pathname === '/hermes-agent/docs/skills' || parsed.pathname === '/docs/skills'
 
     return isHubOrigin && isPickerPath
@@ -8005,7 +8016,7 @@ function fetchJsonViaOauthSession(url, options: any = {}) {
       }
 
       if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-        reject(new Error(`Unsupported Hermes backend URL protocol: ${parsed.protocol}`))
+        reject(new Error(`Unsupported OLYQA backend URL protocol: ${parsed.protocol}`))
 
         return
       }
@@ -8048,7 +8059,7 @@ function fetchJsonViaOauthSession(url, options: any = {}) {
           // already finished
         }
 
-        reject(new Error(`Timed out connecting to Hermes backend after ${timeoutMs}ms`))
+        reject(new Error(`Timed out connecting to OLYQA backend after ${timeoutMs}ms`))
       }, timeoutMs)
 
       request.on('response', (res: Electron.IncomingMessage): void => {
@@ -8145,8 +8156,10 @@ function _aroAccountStoreIo(): AroAccountStoreIo {
     encrypt: value => encryptDesktopSecretStrict(value, safeStorage),
     decrypt: secret => {
       if (secret?.encoding !== SAFE_STORAGE_ENCODING || typeof secret.value !== 'string') {return ''}
+
       try {
         if (!safeStorage.isEncryptionAvailable()) {return ''}
+
         return safeStorage.decryptString(Buffer.from(secret.value, 'base64'))
       } catch {
         return ''
@@ -8154,6 +8167,7 @@ function _aroAccountStoreIo(): AroAccountStoreIo {
     },
     readStoreText: () => {
       const p = _aroAccountStorePath()
+
       return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '{}'
     },
     writeStoreText: (text: string) => {
@@ -8416,13 +8430,16 @@ async function freshGatewayWsUrl(profile) {
 //     with that agent's session cookie — no prompt. Each agent still completes
 //     its own PKCE exchange; SSO removes the human click, not a security check.
 
-// Canonical Nous portal base URL, overridable for staging/dev. Mirrors the CLI
-// convention (hermes_cli/auth.py DEFAULT_NOUS_PORTAL_URL + the same env names)
-// so a single override flips every Hermes surface to the same portal.
-const DEFAULT_NOUS_PORTAL_URL = 'https://portal.nousresearch.com'
+// No default upstream Nous portal endpoint in OLYQA builds; operators who
+// explicitly want a portal host must set ARO_PORTAL_BASE_URL / HERMES_PORTAL_BASE_URL.
+const DEFAULT_NOUS_PORTAL_URL = ''
 
 function resolvePortalBaseUrl() {
-  const raw = process.env.HERMES_PORTAL_BASE_URL || process.env.NOUS_PORTAL_BASE_URL || DEFAULT_NOUS_PORTAL_URL
+  const raw =
+    process.env.ARO_PORTAL_BASE_URL ||
+    process.env.HERMES_PORTAL_BASE_URL ||
+    process.env.NOUS_PORTAL_BASE_URL ||
+    DEFAULT_NOUS_PORTAL_URL
 
   return String(raw).trim().replace(/\/+$/, '')
 }
@@ -8450,7 +8467,7 @@ async function discoverCloudAgents(org?: string) {
 
   if (!(await hasLivePortalSession())) {
     const err = new Error(
-      'You are not signed in to Hermes Cloud. Open Settings → Gateway, choose Hermes Cloud, and sign in.'
+      'You are not signed in to OLYQA Cloud. Open Settings → Gateway, choose OLYQA Cloud, and sign in.'
     ) as any
 
     err.needsCloudLogin = true
@@ -8501,7 +8518,7 @@ async function discoverCloudAgents(org?: string) {
       // recover it) — surface it as a re-login, not a generic failure.
       if (error && error.statusCode === 401) {
         const err = new Error(
-          'Your Hermes Cloud session has expired. Open Settings → Gateway and sign in again.'
+          'Your OLYQA Cloud session has expired. Open Settings → Gateway and sign in again.'
         ) as any
 
         err.needsCloudLogin = true
@@ -8596,7 +8613,7 @@ async function cloudAgentSilentSignIn(dashboardUrl) {
   // interactive prompt rather than a silent cascade. Discovery already gates on
   // this, but a selection can arrive after the session lapsed.
   if (!(await hasLivePortalSession())) {
-    const err = new Error('Your Hermes Cloud session has expired. Sign in to Hermes Cloud again.') as any
+    const err = new Error('Your OLYQA Cloud session has expired. Sign in to OLYQA Cloud again.') as any
     err.needsCloudLogin = true
     throw err
   }
@@ -9910,7 +9927,7 @@ async function buildRemoteConnection(
 
   if (!token) {
     throw new Error(
-      'Remote Hermes gateway is selected, but no session token is saved. ' +
+      'Remote OLYQA gateway is selected, but no session token is saved. ' +
       'Open Settings → Gateway and save a token, or switch back to Local.'
     )
   }
@@ -11012,7 +11029,7 @@ async function testDesktopConnectionConfig(input: any = {}) {
             return {
               reachable: false,
               sshError: 'update-required',
-              error: 'Update Hermes on the remote host before connecting with Desktop SSH.'
+              error: 'Update OLYQA on the remote host before connecting with Desktop SSH.'
             }
           }
 
@@ -12562,7 +12579,7 @@ async function runPoolBackendStart(
   assertLocalProfileCanStart(profile, profileDeletionGate, key =>
     directoryExists(path.join(HERMES_HOME, 'profiles', key))
   )
-  rememberLog(`Starting Hermes backend for profile "${profile}" via ${backend.label}`)
+  rememberLog(`Starting OLYQA backend for profile "${profile}" via ${backend.label}`)
 
   const parentStartMarker = await desktopParentStartMarker()
   const backendNonce = crypto.randomBytes(16).toString('hex')
@@ -12623,22 +12640,22 @@ async function runPoolBackendStart(
   startFailed.catch(() => { })
 
   child.once('error', error => {
-    rememberLog(`Hermes backend for profile "${profile}" failed to start: ${error.message}`)
+    rememberLog(`OLYQA backend for profile "${profile}" failed to start: ${error.message}`)
     void teardownFailedLocalBackend(poolKey, entry).catch(cleanupError => {
       rememberLog(
-        `Hermes backend for profile "${profile}" cleanup failed: ${cleanupError instanceof Error ? cleanupError.message : String(cleanupError)}`
+        `OLYQA backend for profile "${profile}" cleanup failed: ${cleanupError instanceof Error ? cleanupError.message : String(cleanupError)}`
       )
     })
     rejectStart?.(error)
   })
   child.once('exit', (code, signal) => {
-    rememberLog(formatBackendExitLine(`Hermes backend for profile "${profile}" exited`, code, signal, outputTail))
+    rememberLog(formatBackendExitLine(`OLYQA backend for profile "${profile}" exited`, code, signal, outputTail))
     releaseBackendChild(child)
 
     if (!ready) {
       rejectStart?.(
         new Error(
-          `Hermes backend for profile "${profile}" exited before it became ready (${signal || code}).${outputTail.describe()}`
+          `OLYQA backend for profile "${profile}" exited before it became ready (${signal || code}).${outputTail.describe()}`
         )
       )
     }
@@ -12680,7 +12697,7 @@ async function runPoolBackendStart(
 
   const authToken = await adoptServedDashboardToken(baseUrl, token, {
     childAlive,
-    label: `Hermes backend for profile "${profile}"`,
+    label: `OLYQA backend for profile "${profile}"`,
     rememberLog
   })
 
@@ -12702,7 +12719,7 @@ async function runPoolBackendStart(
 
   if (!wsProbe.ok) {
     throw new Error(
-      `Hermes backend for profile "${profile}" is HTTP-reachable but the WebSocket (/api/ws) rejected the session token: ${wsProbe.reason}`
+      `OLYQA backend for profile "${profile}" is HTTP-reachable but the WebSocket (/api/ws) rejected the session token: ${wsProbe.reason}`
     )
   }
 
@@ -13029,7 +13046,7 @@ function startAttachedBackendMonitor(attached: AttachedBackend) {
         stopAttachedBackendMonitor()
         rememberLog(`[attach] attached backend on ${attached.baseUrl} (pid ${attached.pid}) is gone; recovering`)
         backendConnectionState.invalidate()
-        scheduleUnexpectedPrimaryRecovery({ error: 'The Hermes backend this app attached to exited.', ready: true })
+        scheduleUnexpectedPrimaryRecovery({ error: 'The OLYQA backend this app attached to exited.', ready: true })
       })
   }, ATTACHED_LIVENESS_POLL_MS)
 
@@ -13185,7 +13202,7 @@ function reportPrimaryRecoveryCrashLoop(code: number | null, signal: string | nu
   }
 
   const message =
-    'Hermes backend keeps crashing right after it restarts; not restarting it again. Relaunch Hermes Desktop.'
+    'OLYQA backend keeps crashing right after it restarts; not restarting it again. Relaunch OLYQA Desktop.'
 
   rememberLog(`[supervisor] ${message}`)
   sendBackendExit({ code, signal, error: message })
@@ -13272,7 +13289,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
   // otherwise SIGTERMs the running instance's live backend (#87295).
   if (!isPrimaryInstance) {
     rememberLog('[boot] non-primary instance: skipping backend machinery')
-    throw new Error('Hermes Desktop is already running in another window.')
+    throw new Error('OLYQA Desktop is already running in another window.')
   }
 
   await reapOrphanedBackendsOnce()
@@ -13565,6 +13582,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
               stdio: ['ignore', 'pipe', 'pipe']
             })
           )
+
           hermesProcess = child
 
           // Buffer stdout+stderr from the instant of spawn (#93608): an early
@@ -13608,7 +13626,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
           if (!claimedOwner) {
             await localBackendLifecycle.stop(child)
             releaseBackendChild(child)
-            throw new Error('Hermes backend start was superseded by a newer connection attempt.')
+            throw new Error('OLYQA backend start was superseded by a newer connection attempt.')
           }
 
           processOwner = claimedOwner
@@ -13634,9 +13652,9 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
               : backendConnectionState.clearForCurrentProcess(claimedOwner)
 
             if (!owned) {
-              rememberLog(`Ignoring stale Hermes backend error: ${error.message}`)
+              rememberLog(`Ignoring stale OLYQA backend error: ${error.message}`)
               scheduleUnexpectedPrimaryRecovery({ error: error.message, ready: backendReady })
-              rejectBackendStart?.(new Error('Hermes backend start was superseded by a newer connection attempt.'))
+              rejectBackendStart?.(new Error('OLYQA backend start was superseded by a newer connection attempt.'))
 
               return
             }
@@ -13666,9 +13684,11 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
           child.once('exit', (code, signal) => {
             releaseBackendChild(child)
             const tail = primaryOutputTail.describe()
+
             const exitError = new Error(
               `OLYQA backend exited before it became ready (${signal || code}).${tail} Log: ${DESKTOP_LOG_PATH}\n${recentHermesLog()}`
             )
+
             const willRetry = attempt < maxLocalAttempts && !backendReady && isRetryableStartupError(exitError)
 
             const owned = willRetry
@@ -13676,7 +13696,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
               : backendConnectionState.clearForCurrentProcess(claimedOwner)
 
             if (!owned) {
-              rememberLog(formatBackendExitLine('Ignoring stale Hermes backend exit', code, signal, primaryOutputTail))
+              rememberLog(formatBackendExitLine('Ignoring stale OLYQA backend exit', code, signal, primaryOutputTail))
 
               scheduleUnexpectedPrimaryRecovery({ code, signal, ready: backendReady })
 
@@ -14011,7 +14031,7 @@ function wireCommonWindowHandlers(win, { zoom = true }: { zoom?: boolean } = {})
     const frame = findFrameByIdentifier(win.webContents, frameProcessId, frameRoutingId)
     const frameOrigin = safeFrameOrigin(frame)
 
-    if (frameOrigin !== HERMES_HUB_ORIGIN && frameOrigin !== HERMES_HUB_FALLBACK_ORIGIN) {
+    if (!isHermesHubOrigin(frameOrigin)) {
       return
     }
 
@@ -15554,6 +15574,7 @@ function createWindow() {
   }
 
   const shouldMaximize = savedWindowState ? savedWindowState.isMaximized : true
+
   if (shouldMaximize) {
     mainWindow.maximize()
   }
@@ -15791,7 +15812,7 @@ function createWindow() {
             errorCode: details?.exitCode,
             errorDescription:
               'The desktop renderer crashed repeatedly (Windows STATUS_STACK_BUFFER_OVERRUN / 0xC0000409). GPU fallback could not recover the window.',
-            repairHint: 'hermes desktop --force-build',
+            repairHint: 'olyqa desktop --force-build',
             reloadUrl: DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString()
           })
 
@@ -15848,7 +15869,7 @@ function createWindow() {
           errorCode: details?.errorCode,
           url: details?.url,
           errorDescription: 'The desktop renderer failed to load repeatedly after the update.',
-          repairHint: 'hermes desktop --force-build',
+          repairHint: 'olyqa desktop --force-build',
           reloadUrl: DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString()
         })
       },
@@ -15909,7 +15930,7 @@ function createWindow() {
       errorCode: 'ERR_FILE_NOT_FOUND',
       errorDescription: `The desktop renderer bundle is incomplete after the last update (${tornAssets.length} missing file(s)).`,
       missingAssets: tornAssets,
-      repairHint: 'hermes desktop --force-build',
+      repairHint: 'olyqa desktop --force-build',
       reloadUrl: pathToFileURL(rendererIndex).toString()
     })
   } else {
@@ -15933,6 +15954,7 @@ function createWindow() {
   const startup = nativeLocalConnection(defaultRoute ?? { connectionId: null, profile: primaryProfileKey() }).then(
     native => (native ? undefined : defaultRoute ? connectDesktopProfileRoute(defaultRoute) : startHermes())
   )
+
   startup.catch(error => rememberLog(error.stack || error.message))
 
   mainWindow.webContents.once('did-finish-load', () => {
@@ -16006,6 +16028,7 @@ ipcMain.handle('hermes:connection', async (event, profile, extra) => {
     windowConnectionRoutes.get(event.sender.id),
     primaryProfileKey()
   )
+
   // httpBackend: the caller dials the dashboard HTTP/WS server itself.
   const native = extra?.httpBackend ? null : await nativeLocalConnection(route, event.sender)
 
@@ -16297,7 +16320,7 @@ ipcMain.handle('hermes:window:openInTerminal', async (_event, sessionId, opts) =
     const backend = await resolveHermesBackend(tuiResumeArgs(sessionId.trim(), profile || undefined))
 
     if (!backend.command) {
-      return { ok: false, error: 'Hermes is not installed yet' }
+      return { ok: false, error: 'OLYQA is not installed yet' }
     }
 
     const { cwd } = sanitizeWorkspaceCwd(opts?.cwd)
@@ -19291,6 +19314,7 @@ async function resolveNativeWorkerRuntime(): Promise<null | { python: string; ba
     !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
     ACTIVE_HERMES_ROOT
   ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
+
   const runtimeRoot =
     rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
     rootCandidates[0] ??
@@ -19369,6 +19393,7 @@ async function resolveLocalAroWorkerEnvironment(
     !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
     ACTIVE_HERMES_ROOT
   ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
+
   const runtimeRoot =
     rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
     rootCandidates[0] ??
@@ -19405,6 +19430,7 @@ async function resolveLocalAroWorkerEnvironment(
   }
 
   const parentEnv = profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: profileName })
+
   // spawn() uses this env verbatim: without the (profile-scoped) parent env
   // the worker had no SystemRoot/LOCALAPPDATA/USERPROFILE/TEMP, so on Windows
   // it could not find Git Bash and the terminal tool failed for real tasks.
@@ -19413,6 +19439,7 @@ async function resolveLocalAroWorkerEnvironment(
     ...buildDesktopBackendEnv({ currentEnv: parentEnv }),
     HERMES_HOME: profileHome
   }
+
   delete workerEnv.HERMES_PROFILE
   delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
   // The worker's process cwd is the runtime root (the install dir); without this
@@ -19507,6 +19534,7 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
     }
 
     const cwd = fs.existsSync(resolved.runtimeRoot) ? resolved.runtimeRoot : app.getPath('home')
+
     const vaultBroker = resolved.canonicalHome
       ? await prepareWindowsWorkerProviderVault({
           userData: app.getPath('userData'),
@@ -19563,9 +19591,11 @@ try {
       const rawCid = String(scope.connectionId ?? '').trim()
       const registry = readDesktopConnectionsRegistry()
       const effectiveCid = rawCid || String(registry?.primary ?? '').trim()
+
       const isLocal = effectiveCid
         ? effectiveCid === 'local'
         : readDesktopConnectionConfig().mode !== 'remote'
+
       const profileName = String(scope.profile || primaryProfileKey() || 'default').trim() || 'default'
 
       if (!isLocal) {
@@ -19633,6 +19663,7 @@ if (ARO_CLOUD_ENABLED) {
       ipcMain,
       openExternal: async url => {
         const res = await openExternalUrl(url)
+
         if (res.ok === false) {
           throw new Error(res.reason === 'failed' && res.message ? res.message : 'Could not open browser')
         }

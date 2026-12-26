@@ -2233,3 +2233,14 @@ class TestLifecycleGuardLaunchctlParity:
             "launchctl print system/com.apple.WindowServer",
         ):
             assert contains_gateway_lifecycle_command(cmd) is False, cmd
+
+
+def test_always_allow_saved_before_the_rename_still_applies():
+    """Descriptions double as saved approval keys, so rewording one must keep the old key valid."""
+    from tools.approval import approve_permanent, is_approved
+    from tools.approval_detection import detect_dangerous_command
+
+    key = detect_dangerous_command("sed -i s/a/b/ ~/.hermes/config.yaml")[1]
+    assert "OLYQA" in key
+    approve_permanent(key.replace("OLYQA", "Hermes"))
+    assert is_approved("rename-session", key)

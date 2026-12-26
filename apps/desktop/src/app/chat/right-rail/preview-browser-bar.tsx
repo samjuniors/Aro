@@ -30,7 +30,6 @@ import { ANNOTATE_BLUE } from '@/lib/preview-annotate'
 import { cn } from '@/lib/utils'
 import { $showFullBrowserUrl } from '@/store/browser-full-url'
 import { isBrowserWindow } from '@/store/windows'
-import { useTheme } from '@/themes'
 
 import type { PreviewBrowserTools } from './use-preview-browser-tools'
 
@@ -54,6 +53,7 @@ interface PreviewBrowserBarProps {
   onPopIn?: () => void
   onPopOut?: () => void
   onReload: () => void
+  onStop: () => void
   onToggleAnnotate?: () => void
   onToggleConsole: () => void
   onToggleDevTools: () => void
@@ -97,6 +97,11 @@ export function normalizePreviewAddress(value: string): null | string {
     return null
   }
 
+  // Chromium's URL parser escapes spaces in a host instead of refusing them, so a typed phrase would "load".
+  if (!scheme && /\s/.test(address.split(/[/?#]/, 1)[0])) {
+    return null
+  }
+
   try {
     // A parse failure is the real filter for junk: `://broken`, `htp:/x`, and
     // half-typed nonsense all land here.
@@ -106,6 +111,24 @@ export function normalizePreviewAddress(value: string): null | string {
   } catch {
     return null
   }
+}
+
+/** Enter in the address bar: an address when it reads like one, otherwise a web search, as in every browser. */
+export function resolveAddressInput(value: string): null | string {
+  const text = value.trim()
+
+  if (!text || /^(data|javascript):/i.test(text)) {
+    return null
+  }
+
+  const address = /[.:/\s]/.test(text) || /^localhost$/i.test(text) ? normalizePreviewAddress(text) : null
+
+  // A half-typed address is a typo to fix, not something to search for.
+  if (!address && /^[a-z-]+:\/\//i.test(text)) {
+    return null
+  }
+
+  return address ?? `https://duckduckgo.com/?q=${encodeURIComponent(text)}`
 }
 
 export function PreviewBrowserBar({
@@ -127,6 +150,7 @@ export function PreviewBrowserBar({
   onPopIn,
   onPopOut,
   onReload,
+  onStop,
   onToggleAnnotate,
   onToggleConsole,
   onToggleDevTools,
@@ -134,7 +158,6 @@ export function PreviewBrowserBar({
   url
 }: PreviewBrowserBarProps) {
   const { t } = useI18n()
-  const { themeName } = useTheme()
   const inRouter = useInRouterContext()
   const hasSettingsRoute = inRouter && !isBrowserWindow()
   const copy = t.preview.web
@@ -153,9 +176,9 @@ export function PreviewBrowserBar({
   const selectAddressOnFocus = useRef(false)
   // Only while the user is typing: a page that navigates itself is never the
   // user's mistake to flag.
-  const invalid = draft !== null && draft.trim().length > 0 && !normalizePreviewAddress(draft)
+  const invalid = draft !== null && draft.trim().length > 0 && !resolveAddressInput(draft)
   const blank = url === 'about:blank'
-  const fullAddress = pending ?? (themeName === 'charcoal' && blank ? '' : url)
+  const fullAddress = pending ?? (blank ? '' : url)
 
   const displayAddress = !showFullUrl && /^https?:\/\//i.test(fullAddress)
     ? URL.parse(fullAddress)?.host ?? fullAddress
@@ -174,12 +197,14 @@ export function PreviewBrowserBar({
   }, [draft, fieldRef])
 
   const commit = (value: string) => {
-    const address = normalizePreviewAddress(value)
+    const address = resolveAddressInput(value)
 
+    // Keep focus and the text: blurring would silently wipe what they typed.
     if (!address) {
       return
     }
 
+    fieldRef.current?.blur()
     setDraft(null)
     setPending(address)
     onNavigate(address)
@@ -187,7 +212,7 @@ export function PreviewBrowserBar({
 
   return (
     <div aria-label={copy.address} className="aro-browser-toolbar" role="toolbar">
-      <div aria-label={copy.reload} className="aro-browser-navigation" role="group">
+      <div className="aro-browser-navigation">
         <PaneStripGlyph
           disabled={!canGoBack}
           icon={<Codicon name="arrow-left" size="0.8125rem" />}
@@ -201,9 +226,10 @@ export function PreviewBrowserBar({
           onSelect={onForward}
         />
         <PaneStripGlyph
-          icon={<Codicon name="refresh" size="0.8125rem" spinning={loading} />}
-          label={copy.reload}
-          onSelect={onReload}
+          disabled={blank && !loading}
+          icon={<Codicon name={loading ? 'close' : 'refresh'} size="0.8125rem" />}
+          label={loading ? copy.stopLoading : copy.reload}
+          onSelect={loading ? onStop : onReload}
         />
       </div>
       {/* The copy control lives INSIDE the field, on its right edge — the
@@ -219,9 +245,7 @@ export function PreviewBrowserBar({
           }
         }}
       >
-        {/* Progress lives IN the field, where the address it belongs to is —
-            the reload glyph also spins, but it sits in a row of four and
-            reads as chrome rather than as this page's state. */}
+        {/* Progress lives IN the field, where the address it belongs to is. */}
         {loading && (
           <Codicon
             className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -248,7 +272,6 @@ export function PreviewBrowserBar({
           onKeyDown={event => {
             if (isSubmitEnter(event)) {
               commit(event.currentTarget.value)
-              event.currentTarget.blur()
             }
 
             if (event.key === 'Escape') {
@@ -257,21 +280,23 @@ export function PreviewBrowserBar({
             }
           }}
           placeholder={
-            blank ? (themeName === 'charcoal' ? 'Search or enter a URL' : copy.addressPlaceholder) : undefined
+            blank ? copy.addressPlaceholder : undefined
           }
           ref={fieldRef}
           size="xs"
           spellCheck={false}
           value={shown}
         />
-        <CopyButton
-          appearance="inline"
-          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-control p-1"
-          iconClassName="size-3"
-          label={t.contextMenu.link.copyUrl}
-          showLabel={false}
-          text={draft ?? (fullAddress || url)}
-        />
+        {!blank && (
+          <CopyButton
+            appearance="inline"
+            className="absolute right-1 top-1/2 -translate-y-1/2 rounded-control p-1"
+            iconClassName="size-3"
+            label={t.contextMenu.link.copyUrl}
+            showLabel={false}
+            text={draft ?? (fullAddress || url)}
+          />
+        )}
       </div>
       {onToggleAnnotate ? (
         <Tip label={annotateMode ? copy.annotateOn : copy.annotate} placement="toolbar">

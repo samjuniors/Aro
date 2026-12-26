@@ -123,3 +123,13 @@ def test_set_preserves_a_symlinked_skin_file():
     data = yaml.safe_load(real.read_text(encoding="utf-8"))
     assert data["colors"]["ui_tool"] == "#00FFFF"
     assert data["colors"]["background"] == "#08201f"
+
+
+def test_forking_a_paired_builtin_keeps_light_mode_and_applies_the_edit_to_it():
+    _activate("default")
+
+    assert skin_cmd._skin_set("ui_accent", "#123456", None) == 0
+
+    data = yaml.safe_load((_skins() / "default-custom.yaml").read_text(encoding="utf-8"))
+    assert data["colors"]["ui_accent"] == data["light_colors"]["ui_accent"] == "#123456"
+    assert data["light_colors"]["banner_text"] != data["colors"]["banner_text"]

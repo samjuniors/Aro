@@ -1,7 +1,6 @@
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { AroStartupMark } from '@/components/startup/aro-startup-mark'
 import { prefersReducedMotion } from '@/hooks/use-media-query'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -34,13 +33,9 @@ function forcedPreview(): boolean {
 }
 
 /**
- * Premium OLYQA Startup Screen.
- *
- * Renders the satin-silver OLYQA mark against the app's canvas: it settles in,
- * a restrained specular light sweep passes over it, and a hairline under it
- * follows the real boot progress.
- * Follows OLYQA's boot and connection state machine, yielding smoothly on completion,
- * errors, or guided onboarding.
+ * OLYQA loading screen: one quiet grey mark on a soft tint. The look lives in index.html
+ * (`.olyqa-loading`), shared with the splash that shows before this bundle has loaded.
+ * Yields on completion, errors, or guided onboarding.
  */
 export function GatewayConnectingOverlay() {
   const { t } = useI18n()
@@ -155,7 +150,7 @@ export function GatewayConnectingOverlay() {
       aria-busy={phase === 'live' && (previewing || connecting)}
       aria-label={t.aroUi.loadingAro}
       className={cn(
-        'fixed inset-0 z-(--z-connecting) grid place-items-center bg-(--ui-chat-surface-background) select-none transition-opacity duration-aro-panel ease-out',
+        'olyqa-loading z-(--z-connecting) bg-(--ui-chat-surface-background) select-none transition-opacity duration-aro-panel ease-out',
         overlayHidden ? 'pointer-events-none opacity-0' : 'opacity-100'
       )}
       // Masks the whole app while booting — must stay filled under window
@@ -171,23 +166,7 @@ export function GatewayConnectingOverlay() {
           leaving ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         )}
       >
-        <AroStartupMark
-          animated={phase === 'live'}
-          className="w-12 sm:w-14 h-auto max-w-[56px]"
-          size={52}
-        />
-        {/* Real boot progress as a hairline, so a slow first start reads as
-            moving rather than stalled. Scales, never resizes. */}
-        <span
-          aria-hidden="true"
-          className="mt-6 block h-px w-16 overflow-hidden bg-(--aro-line)"
-          data-slot="startup-progress"
-        >
-          <span
-            className="block h-full origin-left bg-aro-ink-3 transition-transform duration-aro-hero ease-(--aro-ease-out-quint)"
-            style={{ transform: `scaleX(${Math.max(0.04, Math.min(1, (previewing ? 60 : boot.progress) / 100))})` }}
-          />
-        </span>
+        <div className="olyqa-loading-mark" data-slot="aro-startup-mark" />
       </div>
     </div>
   )

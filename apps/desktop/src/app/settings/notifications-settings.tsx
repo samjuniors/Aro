@@ -18,7 +18,6 @@ import {
 } from '@/store/native-notifications'
 import { notify } from '@/store/notifications'
 
-import { CONTROL_TEXT } from './constants'
 import { ListRow, SectionHeading, SettingsContent, ToggleRow } from './primitives'
 import { notificationKindSettingId, SETTING_IDS, settingElementId } from './settings-manifest'
 import { useSettingDeepLink } from './use-setting-deep-link'
@@ -92,7 +91,7 @@ export function NotificationsSettings({ subpage }: NotificationsSettingsProps = 
                 }}
                 value={String(completionSoundVariantId)}
               >
-                <SelectTrigger className={cn('min-w-56', CONTROL_TEXT)}>
+                <SelectTrigger className="min-w-56">
                   <SelectValue />
                 </SelectTrigger>
 

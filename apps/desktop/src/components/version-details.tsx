@@ -2,7 +2,7 @@ import type { DesktopVersionInfo, RuntimeSource } from '@/global'
 import { useI18n } from '@/i18n'
 import { distributionLabelKey } from '@/lib/distribution-label'
 import { ExternalLink } from '@/lib/external-link'
-import { shortVersion } from '@/lib/version-label'
+import { versionTag } from '@/lib/version-label'
 
 /**
  * Human label for an external build's runtime source: the resolution rung
@@ -56,7 +56,7 @@ export function VersionDetails({ version }: { version: DesktopVersionInfo }) {
       <div className="flex justify-between gap-4">
         <dt className="text-aro-ink-3">{u.versionDetailsVersion}</dt>
         <dd className="font-medium text-aro-ink">
-          {version.appVersion ? `v${shortVersion(version.appVersion)}` : u.versionUnavailable}
+          {version.appVersion ? versionTag(version.appVersion) : u.versionUnavailable}
           {version.dirty && <span className="text-warning"> (!)</span>}
         </dd>
       </div>
@@ -66,7 +66,7 @@ export function VersionDetails({ version }: { version: DesktopVersionInfo }) {
           <dd className="break-all text-right">
             <ExternalLink
               className="break-all font-aro-mono text-aro-xs text-aro-ink-2 hover:underline"
-              href={`https://github.com/NousResearch/hermes-agent/commit/${version.commit}`}
+              href={`https://github.com/samjuniors/OLYQA/commit/${version.commit}`}
               native
             >
               {version.commit.slice(0, 14)}

@@ -1,5 +1,4 @@
 import { useStore } from '@nanostores/react'
-import { PuzzlePiece } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
@@ -20,6 +19,7 @@ import { SearchField } from '@/components/ui/search-field'
 import { registry } from '@/contrib/registry'
 import { useI18n } from '@/i18n'
 import { connectorIconUrl, connectorTitle } from '@/lib/connector-tools'
+import { PuzzlePiece } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { type ConnectorCatalog, useConnectorCatalog } from '@/store/connector-catalog'
 import { $onboardingAnswers, setOnboardingAnswers } from '@/store/onboarding-answers'

@@ -119,6 +119,38 @@ describe('the turn timer covers the gaps, not just the streaming', () => {
     expect(container.querySelector('[data-slot="aui_turn-activity"]')).toBeNull()
   })
 
+  it('stays silent under a live thinking line, which already says it', () => {
+    const { container } = render(
+      <Harness
+        messages={[
+          userMessage('u1', 'think'),
+          assistant('a1', [{ type: 'reasoning', text: 'Reading the class first.' }], true)
+        ]}
+      />
+    )
+
+    act(() => vi.advanceTimersByTime(9_000))
+
+    expect(container.querySelector('[data-slot="aui_thinking-disclosure"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="aui_turn-activity"]')).toBeNull()
+  })
+
+  it('offers copy and retry only once the answer is finished', async () => {
+    const answer = (running: boolean) => [
+      userMessage('u1', 'do the thing'),
+      assistant('a1', [{ type: 'text', text: 'The count is' }], running)
+    ]
+
+    const { container, rerender } = render(<Harness messages={answer(true)} />)
+    const footer = () => container.querySelector('[data-slot="assistant-footer"]')
+
+    expect(footer()?.classList.contains('invisible')).toBe(true)
+
+    rerender(<Harness messages={answer(false)} />)
+    await act(async () => void (await vi.advanceTimersByTimeAsync(100)))
+    expect(footer()?.classList.contains('invisible')).toBe(false)
+  })
+
   it('stops when the session stops working', () => {
     $busy.set(false)
 

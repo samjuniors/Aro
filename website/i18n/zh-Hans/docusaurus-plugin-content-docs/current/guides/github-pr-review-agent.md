@@ -53,7 +53,7 @@ description: "构建一个自动化 AI 代码审查器，监控你的仓库、�
 - **已配置消息通知**（可选）— [Telegram](../user-guide/messaging/telegram.md) 或 [Discord](../user-guide/messaging/discord.md)
 
 :::tip 没有消息通知？没关系
-使用 `deliver: "local"` 将审查结果保存到 `~/.aro/cron/output/`。在接入通知之前用于测试非常方便。
+使用 `deliver: "local"` 将审查结果保存到 `~/.olyqa/cron/output/`。在接入通知之前用于测试非常方便。
 :::
 
 ---
@@ -101,10 +101,10 @@ OLYQA 将会：
 Skill 为 OLYQA 提供一致的审查准则，在会话和 cron 运行之间持久保存。没有 skill，审查质量会参差不齐。
 
 ```bash
-mkdir -p ~/.aro/skills/code-review
+mkdir -p ~/.olyqa/skills/code-review
 ```
 
-创建 `~/.aro/skills/code-review/SKILL.md`：
+创建 `~/.olyqa/skills/code-review/SKILL.md`：
 
 ```markdown
 ---

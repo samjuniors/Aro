@@ -120,7 +120,7 @@ class Chat:
         which profile answered is judged by the provider/state.db assertions, not by this wait."""
         def ready() -> bool:
             s = term.text()
-            return term.closed or ("❯" in s and "Session:" in s
+            return term.closed or ("❯" in s and "/helpcommands" in s
                                    and "startingagent" not in s and "summoninghermes" not in s)
         try:
             poll(ready, 120, "the TUI composer to be ready")

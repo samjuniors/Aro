@@ -282,6 +282,8 @@ function ValueRows({
   )
 }
 
+const SECRET_KEY_RE = /(?:api[_-]?key|token|secret|password|passwd|auth|bearer|credential|cookie)/i
+
 function PairRows({
   addLabel,
   copy,
@@ -312,10 +314,12 @@ function PairRows({
           />
           <Input
             aria-label={copy.valuePlaceholder}
+            autoComplete="off"
             className="min-w-0 flex-1"
             onChange={event => patch(row, { value: event.currentTarget.value })}
             placeholder={copy.valuePlaceholder}
             size="sm"
+            type={SECRET_KEY_RE.test(row.key) ? 'password' : 'text'}
             value={row.value}
           />
           <TrashButton label={copy.removeRow} onClick={() => onChange(rows.filter(other => other.id !== row.id))} />

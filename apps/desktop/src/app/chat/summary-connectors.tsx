@@ -6,7 +6,6 @@ import { useNavigate } from 'react-router'
 import { connectorsListQueryKey } from '@/app/capabilities/connectors/data/keys'
 import { listConnectors } from '@/app/capabilities/connectors/data/rpc'
 import { CAPABILITIES_ROUTE } from '@/app/routes'
-import { Codicon } from '@/components/ui/codicon'
 import { ConnectorLogo } from '@/components/ui/connector-logo'
 import { listMcpServers } from '@/hermes'
 import { useI18n } from '@/i18n'
@@ -17,7 +16,7 @@ import { $activeGatewayProfile } from '@/store/profile'
 const SHOWN = 3
 const STALE_MS = 5 * 60_000
 
-/** Claude's "Connectors" block: the accounts and MCP servers this profile has switched on, nothing else. */
+/** The accounts and MCP servers this profile has switched on; nothing connected, nothing drawn. */
 export function SummaryConnectors() {
   const { t } = useI18n()
   const navigate = useNavigate()
@@ -65,6 +64,10 @@ export function SummaryConnectors() {
       }))
   ]
 
+  if (!rows.length) {
+    return null
+  }
+
   const openConnectors = () => navigate(`${CAPABILITIES_ROUTE}?tab=connectors`)
 
   return (
@@ -86,12 +89,6 @@ export function SummaryConnectors() {
           type="button"
         >
           {expanded ? t.aroSidebar.showLess : t.aroSidebar.showMore(rows.length - SHOWN)}
-        </button>
-      )}
-      {rows.length === 0 && (hosted.isFetched || local.isFetched) && (
-        <button className="aro-summary-row" onClick={openConnectors} type="button">
-          <Codicon name="add" />
-          <span className="aro-summary-label">{t.aroSummary.addConnector}</span>
         </button>
       )}
     </div>

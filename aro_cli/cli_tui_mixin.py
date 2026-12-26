@@ -215,8 +215,10 @@ class CLITuiMixin:
 
         # Pre-wrap the mandatory content — command + choices must always render.
         cmd_wrapped = wrap(command, inner_text_width)
-        if not show_full and "view" in choices and len(cmd_wrapped) > 4:
-            cmd_wrapped = cmd_wrapped[:3] + wrap(
+        # A diff's first three rows are only its header; show the change itself before folding.
+        fold_at = 12 if "\n" in command else 4
+        if not show_full and "view" in choices and len(cmd_wrapped) > fold_at:
+            cmd_wrapped = cmd_wrapped[:fold_at - 1] + wrap(
                 t("cli.tui.approval_choose_full", label=t("cli.tui.approval_view")), inner_text_width)
         choice_labels = [
             f"{'❯' if i == selected else ' '} {_num_prefix(i)}. {_approval_choice_label(choice)}"
@@ -340,7 +342,7 @@ class CLITuiMixin:
         if self._command_running:
             return _state_fragment("class:prompt-working", self._command_spinner_frame())
         if self._agent_running:
-            return _state_fragment("class:prompt-working", "☤")
+            return _state_fragment("class:prompt-working", "◆")
         if self._voice_mode:
             return _state_fragment("class:voice-prompt", "🎤")
         return [("class:prompt", symbol)]
@@ -2281,42 +2283,42 @@ class CLITuiMixin:
             'prompt': '',
             'prompt-working': '#888888 italic',
             'hint': '#888888 italic',
-            'status-bar': 'bg:#1a1a2e #C0C0C0',
-            'status-bar-strong': 'bg:#1a1a2e #FFD700 bold',
-            'status-bar-dim': 'bg:#1a1a2e #8B8682',
-            'status-bar-good': 'bg:#1a1a2e #8FBC8F bold',
-            'status-bar-warn': 'bg:#1a1a2e #FFD700 bold',
-            'status-bar-bad': 'bg:#1a1a2e #FF8C00 bold',
-            'status-bar-critical': 'bg:#1a1a2e #FF6B6B bold',
-            'status-bar-yolo': 'bg:#1a1a2e #FF4444 bold',
-            'status-bar-session-title': 'bg:#FFD700 #1a1a2e bold',
-            'input-rule': '#CD7F32',
-            'image-badge': '#87CEEB bold',
-            'completion-menu': 'bg:#1a1a2e #FFF8DC',
-            'completion-menu.completion': 'bg:#1a1a2e #FFF8DC',
-            'completion-menu.completion.current': 'bg:#333355 #FFD700',
-            'completion-menu.meta.completion': 'bg:#1a1a2e #888888',
-            'completion-menu.meta.completion.current': 'bg:#333355 #FFBF00',
-            'clarify-border': '#CD7F32',
-            'clarify-title': '#FFD700 bold',
-            'clarify-question': '#FFF8DC bold',
+            'status-bar': 'bg:#18181B #8F8F98',
+            'status-bar-strong': 'bg:#18181B #FFFFFF bold',
+            'status-bar-dim': 'bg:#18181B #8F8F98',
+            'status-bar-good': 'bg:#18181B #4ADE80 bold',
+            'status-bar-warn': 'bg:#18181B #FBBF24 bold',
+            'status-bar-bad': 'bg:#18181B #FBBF24 bold',
+            'status-bar-critical': 'bg:#18181B #F87171 bold',
+            'status-bar-yolo': 'bg:#18181B #F87171 bold',
+            'status-bar-session-title': 'bg:#FFFFFF #18181B bold',
+            'input-rule': '#63636C',
+            'image-badge': '#60A5FA bold',
+            'completion-menu': 'bg:#18181B #E4E4E7',
+            'completion-menu.completion': 'bg:#18181B #E4E4E7',
+            'completion-menu.completion.current': 'bg:#303036 #FFFFFF',
+            'completion-menu.meta.completion': 'bg:#18181B #888888',
+            'completion-menu.meta.completion.current': 'bg:#303036 #D4D4D8',
+            'clarify-border': '#63636C',
+            'clarify-title': '#FFFFFF bold',
+            'clarify-question': '#E4E4E7 bold',
             'clarify-choice': '#AAAAAA',
-            'clarify-selected': '#FFD700 bold',
-            'clarify-active-other': '#FFD700 italic',
-            'clarify-answer': '#98FB98',
-            'clarify-countdown': '#CD7F32',
-            'sudo-prompt': '#FF6B6B bold',
-            'sudo-border': '#CD7F32',
-            'sudo-title': '#FF6B6B bold',
-            'sudo-text': '#FFF8DC',
-            'approval-border': '#CD7F32',
-            'approval-title': '#FF8C00 bold',
-            'approval-desc': '#FFF8DC bold',
+            'clarify-selected': '#FFFFFF bold',
+            'clarify-active-other': '#FFFFFF italic',
+            'clarify-answer': '#4ADE80',
+            'clarify-countdown': '#63636C',
+            'sudo-prompt': '#F87171 bold',
+            'sudo-border': '#63636C',
+            'sudo-title': '#F87171 bold',
+            'sudo-text': '#E4E4E7',
+            'approval-border': '#63636C',
+            'approval-title': '#FBBF24 bold',
+            'approval-desc': '#E4E4E7 bold',
             'approval-cmd': '#AAAAAA italic',
             'approval-choice': '#AAAAAA',
-            'approval-selected': '#FFD700 bold',
-            'voice-prompt': '#87CEEB',
-            'voice-recording': '#FF4444 bold',
-            'voice-processing': '#FFA500 italic',
-            'voice-status': 'bg:#1a1a2e #87CEEB',
-            'voice-status-recording': 'bg:#1a1a2e #FF4444 bold'}
+            'approval-selected': '#FFFFFF bold',
+            'voice-prompt': '#60A5FA',
+            'voice-recording': '#F87171 bold',
+            'voice-processing': '#FBBF24 italic',
+            'voice-status': 'bg:#18181B #60A5FA',
+            'voice-status-recording': 'bg:#18181B #F87171 bold'}

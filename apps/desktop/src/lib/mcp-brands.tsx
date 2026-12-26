@@ -1,14 +1,3 @@
-/**
- * Curated brand glyphs for MCP server names — extracted from the mcp-tab's
- * avatar (its `MCP_BRAND_ICONS`) the moment a second surface (the composer
- * suggestion pills / inline setup card) needed the same identity ladder.
- *
- * This is the first rung only. Everything below it — the endpoint's own
- * favicon, then the initial — lives in `components/ui/connector-logo`, which
- * is what a surface should render when it wants a mark rather than a glyph.
- * Either way we never ask a third-party favicon service: an MCP URL can be a
- * private host, and that lookup would leak the hostname off-box.
- */
 import {
   SiAirtable,
   SiAsana,
@@ -44,8 +33,20 @@ import {
   SiYoutube,
   SiZapier
 } from '@icons-pack/react-simple-icons'
-import { SlackLogo } from '@phosphor-icons/react'
 import type { ComponentType, SVGProps } from 'react'
+
+/**
+ * Curated brand glyphs for MCP server names — extracted from the mcp-tab's
+ * avatar (its `MCP_BRAND_ICONS`) the moment a second surface (the composer
+ * suggestion pills / inline setup card) needed the same identity ladder.
+ *
+ * This is the first rung only. Everything below it — the endpoint's own
+ * favicon, then the initial — lives in `components/ui/connector-logo`, which
+ * is what a surface should render when it wants a mark rather than a glyph.
+ * Either way we never ask a third-party favicon service: an MCP URL can be a
+ * private host, and that lookup would leak the hostname off-box.
+ */
+import { SlackLogo } from './icons'
 
 export interface McpBrand {
   Icon: ComponentType<SVGProps<SVGSVGElement>>

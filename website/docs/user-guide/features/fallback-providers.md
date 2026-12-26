@@ -29,7 +29,7 @@ olyqa fallback
 
 `olyqa fallback` reuses the provider picker from `olyqa model` — same provider list, same credential prompts, same validation. Use the subcommands `add`, `list` (alias `ls`), `remove` (alias `rm`), and `clear` to manage the chain. Changes persist under the top-level `fallback_providers:` list in `config.yaml`.
 
-If you'd rather edit the YAML directly, add a top-level `fallback_providers` list to `~/.aro/config.yaml`:
+If you'd rather edit the YAML directly, add a top-level `fallback_providers` list to `~/.olyqa/config.yaml`:
 
 ```yaml
 fallback_providers:

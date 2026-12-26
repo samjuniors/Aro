@@ -49,7 +49,7 @@ function OverviewRows({
       {items.map(item => (
         <button
           aria-label={`Open ${item.label}`}
-          className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-(--ui-row-hover-background) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+          className="flex w-full items-center gap-3 rounded-control px-2 py-2.5 text-start transition-colors hover:bg-(--ui-row-hover-background) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
           key={item.view + (item.page ?? '')}
           onClick={() => onOpen(item.view, item.page)}
           type="button"
@@ -111,19 +111,19 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
   const daily: OverviewDestination[] = [
     {
       label: t.settings.nav.accountsAndProviders,
-      description: 'Connect BYOK model providers (OpenAI, Anthropic, Gemini, OpenRouter, local) and API keys.',
+      description: t.aroSettingsGroups.accountsHint,
       icon: KeyRound,
       view: 'providers'
     },
     {
       label: t.settings.nav.billing,
-      description: 'OLYQA Free Beta plan status, local token usage estimates, and provider billing links.',
+      description: t.aroSettingsGroups.billingHint,
       icon: BarChart3,
       view: 'billing'
     },
     {
       label: t.settings.sections.workspace,
-      description: 'Choose where OLYQA works and which projects it discovers.',
+      description: t.aroSettingsGroups.workspaceHint,
       icon: FolderOpen,
       view: 'config:workspace',
       page: 'projects'
@@ -133,7 +133,7 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
   const personal: OverviewDestination[] = [
     {
       label: t.settings.sections.appearance,
-      description: 'Theme, typography, contrast and motion.',
+      description: t.aroSettingsGroups.appearanceHint,
       icon: Palette,
       view: 'config:appearance',
       page: 'theme'
@@ -141,15 +141,15 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
     {
       label: t.settings.subpages.appearancePet,
       description: pet.enabled
-        ? 'Customize your selected pet, voice control and shared OLYQA presence.'
-        : 'Choose the minimal presence or an optional pet; configure voice separately.',
+        ? t.aroSettingsGroups.petOnHint
+        : t.aroSettingsGroups.petOffHint,
       icon: PawPrint,
       view: 'config:appearance',
       page: 'pet'
     },
     {
       label: t.settings.nav.notifications,
-      description: 'Tune notifications without changing task behavior.',
+      description: t.aroSettingsGroups.notificationsHint,
       icon: Bell,
       view: 'notifications',
       page: 'alerts'
@@ -159,7 +159,7 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
   const deeper: OverviewDestination[] = [
     {
       label: t.settings.sections.memory,
-      description: 'Review persistence, retention and context controls.',
+      description: t.aroSettingsGroups.memoryHint,
       icon: Brain,
       view: 'config:memory',
       page: 'persistent'
@@ -168,7 +168,7 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
       ? [
         {
           label: t.settings.nav.providerLocalModels,
-          description: 'Configure local models available on this device.',
+          description: t.aroSettingsGroups.localModelsHint,
           icon: Cpu,
           view: 'providers' as SettingsView,
           page: 'local'
@@ -177,14 +177,14 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
       : []),
     {
       label: t.settings.sections.advanced,
-      description: 'Developer controls, diagnostics and optional execution tuning.',
+      description: t.aroSettingsGroups.advancedHint,
       icon: Wrench,
       view: 'config:advanced',
       page: 'desktop'
     },
     {
       label: t.settings.nav.about,
-      description: 'OLYQA version, updates and installation controls.',
+      description: t.aroSettingsGroups.aboutHint,
       icon: Info,
       view: 'about',
       page: 'updates'
@@ -194,9 +194,7 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
   return (
     <SettingsContent>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-(--ui-text-secondary)">
-          Manage your workspace, preferences, and connections.
-        </p>
+        <p className="text-(--ui-text-secondary)">{t.aroSettingsGroups.intro}</p>
         <MinimalThemeModeToggle />
       </div>
 

@@ -35,7 +35,7 @@ description: "在仓库中编写 SKILL.md"
 
 SKILL.md 可以存放在两个位置：
 
-1. **用户本地：** `~/.aro/skills/<maybe-category>/<name>/SKILL.md` — 个人使用，不共享。通过 `skill_manage(action='create')` 创建。
+1. **用户本地：** `~/.olyqa/skills/<maybe-category>/<name>/SKILL.md` — 个人使用，不共享。通过 `skill_manage(action='create')` 创建。
 2. **仓库内（本 skill 讨论此情况）：** `/home/bb/hermes-agent/skills/<category>/<name>/SKILL.md` — 已提交，随包一起发布。使用 `write_file` + `git add`。`skill_manage(action='create')` **不**针对此目录树。
 
 ## 使用时机
@@ -146,7 +146,7 @@ skills/<category>/<skill-name>/SKILL.md
 
 ## 交叉引用其他 Skill
 
-`metadata.hermes.related_skills` 在加载时会合并两个目录树（仓库内 `skills/` 和 `~/.aro/skills/`）。你**可以**从仓库内 skill 引用用户本地 skill，但对于全新克隆仓库的其他用户，该引用无法解析。仓库内 skill 优先只引用仓库内 skill。如果某个频繁被引用的 skill 仅存在于 `~/.aro/skills/`，请考虑将其提升到仓库中。
+`metadata.hermes.related_skills` 在加载时会合并两个目录树（仓库内 `skills/` 和 `~/.olyqa/skills/`）。你**可以**从仓库内 skill 引用用户本地 skill，但对于全新克隆仓库的其他用户，该引用无法解析。仓库内 skill 优先只引用仓库内 skill。如果某个频繁被引用的 skill 仅存在于 `~/.olyqa/skills/`，请考虑将其提升到仓库中。
 
 ## 编辑现有仓库内 Skill
 
@@ -157,7 +157,7 @@ skills/<category>/<skill-name>/SKILL.md
 
 ## 常见问题
 
-1. **对仓库内 skill 使用 `skill_manage(action='create')`。** 它会写入 `~/.aro/skills/`，而非仓库目录树。仓库内创建请使用 `write_file`。
+1. **对仓库内 skill 使用 `skill_manage(action='create')`。** 它会写入 `~/.olyqa/skills/`，而非仓库目录树。仓库内创建请使用 `write_file`。
 
 2. **`---` 前有前导空白。** 验证器检查 `content.startswith("---")`；任何前导空行或 BOM 都会导致验证失败。
 
@@ -173,7 +173,7 @@ skills/<category>/<skill-name>/SKILL.md
 
 ## 验证清单
 
-- [ ] 文件位于 `skills/<category>/<name>/SKILL.md`（不在 `~/.aro/skills/` 中）
+- [ ] 文件位于 `skills/<category>/<name>/SKILL.md`（不在 `~/.olyqa/skills/` 中）
 - [ ] Frontmatter 从字节 0 以 `---` 开头，以 `\n---\n` 结束
 - [ ] `name`、`description`、`version`、`author`、`license`、`metadata.hermes.{tags, related_skills}` 均已填写
 - [ ] Name ≤ 64 个字符，小写加连字符

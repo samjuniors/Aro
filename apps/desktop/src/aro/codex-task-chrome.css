@@ -13,7 +13,11 @@
 .aro-summary-section-title .codicon { font-size: var(--aro-text-xs); transition: transform 180ms ease-out; }
 .aro-summary-icon { display: grid; place-items: center; width: 24px; height: 24px; color: var(--aro-ink-3); border-radius: var(--aro-radius-control); }
 .aro-summary-icon:hover { color: var(--aro-ink); background: var(--aro-hover); }
-.aro-summary-empty { color: var(--aro-ink-3); padding-block: 8px; font-size: var(--aro-text-xs); }
+.aro-summary-empty { margin: 0; padding: 8px; color: var(--aro-ink-3); font-size: var(--aro-text-sm); }
+.aro-summary-section-heading .aro-summary-section-title { flex: 1; min-width: 0; }
+.aro-summary-count { padding-inline: 8px; color: var(--aro-ink-3); font-size: var(--aro-text-xs); font-variant-numeric: tabular-nums; }
+.aro-summary-meta { flex-shrink: 0; color: var(--aro-ink-3); font-size: var(--aro-text-xs); }
+.aro-summary-detail { max-height: 200px; margin: 2px 8px 6px; padding: 8px; overflow-y: auto; border-radius: var(--aro-radius-control); background: var(--aro-hover); color: var(--aro-ink-2); font-size: var(--aro-text-sm); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .aro-summary-muted { color: var(--aro-ink-3); }
 .aro-summary-disclosure { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 180ms ease-out, opacity 140ms ease-out; }
 .aro-summary-disclosure[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
@@ -33,13 +37,6 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-new-tab-menu] { order: 3; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='chat-header-actions'] > button { width: 28px; height: 28px; }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary {
-  padding: 12px;
-  width: min(300px, calc(100% - 16px));
-  border-radius: var(--aro-radius-overlay);
-  transition: opacity 180ms cubic-bezier(.16,1,.3,1), translate 180ms cubic-bezier(.16,1,.3,1), visibility 180ms;
-}
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary[aria-hidden='true'] { translate: 0 -6px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary > div:first-child { padding: 0 4px 4px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary > div:first-child > button { min-height: 24px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary > div:first-child > button > span:first-of-type { font-size: var(--aro-text-xs); font-weight: 400; color: var(--codex-muted); }

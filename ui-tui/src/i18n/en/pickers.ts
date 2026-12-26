@@ -149,6 +149,15 @@ export const pickersEn = {
         refresh: ' refresh · '
       }
     },
+    theme: {
+      title: 'Theme',
+      loading: 'loading themes…',
+      saving: 'saving…',
+      escHint: 'Esc cancel',
+      sampleRemoved: "- greet('world')",
+      sampleAdded: "+ greet('OLYQA')",
+      hint: '↑/↓ preview · Enter save · Esc keep current · /theme light|dark|auto sets mode'
+    },
     pet: {
       title: 'Pets',
       loading: 'loading pets…',

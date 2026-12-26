@@ -57,7 +57,7 @@ function messagingProtocolSection(name: string, roster: RosterRow[] | null | und
     '"tell <name> ...", that is a handoff: message that agent, wait for the',
     'reply, and report back.',
     '',
-    'The roster grows over time — run `hermes profile list` for the LIVE',
+    'The roster grows over time — run `olyqa profile list` for the LIVE',
     'teammate list before a handoff. Teammates when you were created:',
     ...(teammates.length
       ? teammates.map(b => `- \`${b.name}\`${b.description ? ` — ${b.description}` : ''}`)
@@ -166,7 +166,7 @@ export function composeSoul({ name, title, description, roster, customSoul }: Co
     `# ${displayName({
       name,
       title
-    }, undefined, 'Hermes')}`,
+    }, undefined, 'OLYQA')}`,
     '',
     title ? `**Role:** ${title}` : null,
     description ? `**Mission:** ${description}` : null,
@@ -174,7 +174,7 @@ export function composeSoul({ name, title, description, roster, customSoul }: Co
     `You are ${displayName({
       name,
       title
-    }, undefined, 'Hermes')}, a persistent named agent (profile \`${name}\`) on this machine.`,
+    }, undefined, 'OLYQA')}, a persistent named agent (profile \`${name}\`) on this machine.`,
     'You keep your own memory, skills, and conversation history across sessions.'
   ]
 

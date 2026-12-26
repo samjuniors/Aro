@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).parent.parent.resolve()
 
-_DOCS_BASE = "https://hermes-agent.nousresearch.com/docs"
+_DOCS_BASE = "https://github.com/samjuniors/OLYQA/tree/OLYQA/website/docs"
 _BRACKETED_PASTE_PATTERN = re.compile(r"\x1b\[\s*200~|\x1b\[\s*201~")
 
 
@@ -85,7 +85,7 @@ def is_interactive_stdin() -> bool:
 def print_noninteractive_setup_guidance(reason: str | None = None) -> None:
     """Print guidance for headless/non-interactive setup flows."""
     print()
-    print(color("☤ OLYQA Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
+    print(color("◆ OLYQA Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
     print()
     if reason:
         print_info(reason)
@@ -510,20 +510,8 @@ def setup_tools(config: dict, first_install: bool = False):
 # ── Shared Metrics ──
 
 
-_SEND_CONSENT_EXPLAINER = (
-    "", "Sending uploads each daily package to the Nous telemetry",
-    "service. Packages carry your profile-scoped install ID, a",
-    "stable random UUID that identifies this profile across days",
-    "(it contains no personal information and is reset by deleting",
-    "the shared-metrics directory). Only packages whose entire",
-    "collection period falls inside a recorded consent window are",
-    "ever sent — data from before you opt in, or from any gap",
-    "while sending was off, stays on this machine. Sending can be", "turned off again at any time.",
-)
-
-
 def setup_telemetry(config: dict):
-    """Configure the local shared-metrics subscriber and optional sending."""
+    """Turn the local shared-metrics counters on or off."""
     print_header("Shared Metrics")
     _info("Shared metrics contain only bounded counters: activity, session length,",
           "outcomes, error classes, model routes and token totals, built-in tool, command",
@@ -534,9 +522,9 @@ def setup_telemetry(config: dict):
           "machine facts (RAM range, GPU type, version age and channel, updates behind,",
           "local model server yes/no). Never prompts, files, paths, setting values or",
           "error text.",
-          "Collection is local. Sending them to Nous is a separate opt-in.")
+          "They stay on this machine.")
     # The answer is written to config.yaml here, not by the caller's later save: that save strips
-    # values equal to the defaults, so a "no" would vanish and every surface would ask again.
+    # values equal to the defaults, so a "no" would vanish.
     from aro_cli.observability.shared_metrics_consent import save_consent
 
     shared_metrics = _sub_dict(_sub_dict(config, "telemetry"), "shared_metrics")
@@ -548,12 +536,8 @@ def setup_telemetry(config: dict):
         save_consent(False, False, config)
         return
     print_success("Local shared metrics enabled.")
-    _info(*_SEND_CONSENT_EXPLAINER)
-    save_consent(True, prompt_yes_no("Send shared metrics to Nous?", default=shared_metrics.get("send") is True), config)
-    if shared_metrics["send"]:
-        print_success("Sending shared metrics enabled.")
-    else:
-        print_info("Sending shared metrics disabled (collection stays local).")
+    # `send` only matters to someone who set their own endpoint by hand; keep what they wrote.
+    save_consent(True, shared_metrics.get("send") is True, config)
 
 
 def _record_send_consent_change(*, enabled: bool) -> None:
@@ -612,7 +596,7 @@ def _run_setup_section(config: dict, section: str) -> None:
         print_info(f"Available sections: {', '.join(k for k, _, _ in SETUP_SECTIONS)}")
         return
     label, func = entry
-    _print_banner(f"│     ☤ OLYQA Setup — {label:<34s} │")
+    _print_banner(f"│     ◆ OLYQA Setup — {label:<34s} │")
     _run_setup_steps([(label, lambda: func(config))])
     save_config(config)
     print()
@@ -705,7 +689,7 @@ def _run_setup_wizard_impl(args):
     from aro_cli.auth import get_active_provider
     is_existing = bool(get_env_value("OPENROUTER_API_KEY") or get_env_value("OPENAI_BASE_URL")
                        or get_active_provider() is not None)
-    _print_banner("│             ☤ OLYQA Setup Wizard                │",
+    _print_banner("│             ◆ OLYQA Setup Wizard                │",
                   "├─────────────────────────────────────────────────────────┤",
                   "│  Let's configure your OLYQA installation.       │",
                   "│  Press Ctrl+C at any time to exit.                     │")
@@ -752,11 +736,7 @@ def _run_setup_wizard_impl(args):
 
 
 def _record_setup_completed(config: dict) -> None:
-    """Count a wizard run that finished. Every setup flow ends here, so the one-time
-    shared-metrics offer runs first: a user who opts in now is counted; the API checks enablement."""
-    from aro_cli.observability.shared_metrics_consent import offer_consent_if_undecided
-
-    offer_consent_if_undecided(config)
+    """Count a wizard run that finished. A no-op unless shared metrics are on."""
     from aro_cli.observability.shared_metrics_events import record_setup_completed
     model = config.get("model")
     record_setup_completed(surface="cli", provider=model.get("provider") if isinstance(model, dict) else None)

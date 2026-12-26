@@ -4,42 +4,6 @@ import { defineLocale, type TranslationOverrides } from './define-locale'
 import { introDe } from './intro-de'
 
 export const deOverrides = {
-  sharedMetrics: {
-    consentTitle: 'OLYQA verbessern helfen?',
-    consentBody:
-      'Geteilte Metriken enthalten nur begrenzte Zähler. Niemals Prompts, Dateien, Pfade oder Fehlertexte. Die Erfassung bleibt lokal. Das Senden an Nous ist eine separate Zustimmung.',
-    whatIsCollected: 'Was erfasst wird',
-    collectedIntro: 'Nur begrenzte Zähler:',
-    collectedActivity: 'Aktivität, Session-Länge, Ergebnisse und Fehlerklassen',
-    collectedModels: 'Modellrouten und Token-Summen',
-    collectedNames: 'Namen integrierter Tools, Befehle und Katalogeinträge',
-    collectedMilestones: 'Gruppierte Einrichtungszahlen',
-    collectedReliability:
-      'Update-Ergebnisse und -Dauer, Abstürze, Start- und Antwortzeiten, Zustand der Messaging-Plattformen',
-    collectedUsage:
-      'Wie OLYQA genutzt wird: Genauigkeit und Effizienz des Agenten (Treffer bei Bearbeitungen, Schleifen, Erholung nach Fehlern, Tokens und Tool-Aufrufe pro Aufgabe, Cache-Brüche), aktive Zeit pro Oberfläche und Desktop-Modus, welche App-Bereiche, Aktionen und Einstellungen genutzt, schnell geschlossen oder abgeschaltet werden, sowie Ergebnisse der Anbietereinrichtung',
-    collectedMachine:
-      'Grobe Gerätedaten: RAM-Bereich, GPU-Typ, Alter und Kanal der OLYQA-Version, Anzahl ausstehender Updates, ob ein lokaler Modellserver genutzt wird',
-    installId:
-      'Beim Senden wird jedes Tagespaket an den Nous-Telemetriedienst hochgeladen. Pakete tragen die Installations-ID dieses Profils: eine feste zufällige UUID ohne persönliche Daten, zurückgesetzt durch Löschen des Shared-Metrics-Ordners.',
-    consentWindow:
-      'Gesendet werden nur Pakete, deren gesamter Erfassungszeitraum in ein erfasstes Zustimmungsfenster fällt – Daten von vor Ihrer Zustimmung oder aus Lücken, in denen das Senden aus war, bleiben auf diesem Rechner. Das Senden lässt sich jederzeit wieder abschalten.',
-    readDocs: 'Alle Details lesen',
-    share: 'Erfassen und an Nous senden',
-    local: 'Nur lokal erfassen',
-    off: 'Nein, danke',
-    changeLater: 'Sie können das jederzeit unter Einstellungen → Sicherheit ändern.',
-    saveFailed: 'Ihre Auswahl konnte nicht gespeichert werden',
-    collectLabel: 'Nutzungsstatistiken erfassen',
-    collectDesc: 'Begrenzte Zähler auf diesem Gerät. Niemals Prompts, Dateien, Pfade oder Fehlertexte.',
-    sendLabel: 'Nutzungsstatistiken an Nous senden',
-    sendDesc:
-      'Jedes Tagespaket an den Nous-Telemetriedienst hochladen. Nur Daten aus einem Zustimmungsfenster werden gesendet. Erfordert aktive Erfassung.',
-    unavailable: 'Aktualisieren Sie das OLYQA-Backend, um diese Einstellung zu ändern.',
-    stripBody: 'Nur begrenzte Zähler, niemals Prompts oder Dateien.',
-    stripChoices: { share: 'An Nous senden', local: 'Nur lokal', off: 'Nein danke' },
-    stripDetails: 'Details'
-  },
   intro: introDe,
   connectors: {
     title: 'Verbinden Sie Ihre Apps',
@@ -649,7 +613,7 @@ export const deOverrides = {
       'Ihr Paket wurde privat hochgeladen. Teilen Sie den Link unten in Ihrem Support-Thread, damit das Team Ihre Logs sehen kann.',
     failedTitle: 'Hochladen fehlgeschlagen',
     failedHint:
-      'Sie können auch `hermes debug share --nous` im Terminal ausführen oder `hermes debug share --local`, um den Bericht ohne Hochladen auszugeben.',
+      'Sie können auch `olyqa debug share --nous` im Terminal ausführen oder `olyqa debug share --local`, um den Bericht ohne Hochladen auszugeben.',
     handoffLead: 'Diskussion hier fortsetzen:',
     links: {
       github: 'GitHub Issues',
@@ -2767,7 +2731,6 @@ export const deOverrides = {
           bulletSnapshot: 'Cookies und Anmeldungen werden in einen verwalteten Schnappschuss kopiert.',
           bulletLiveProfile: 'Ihr Live-Browserprofil wird nie direkt geöffnet.',
           bulletLocal: 'Nichts verlässt diesen Computer.',
-          dontShowAgain: 'Nicht mehr anzeigen',
           notNow: 'Jetzt nicht',
           enable: 'Mein Profil verwenden'
         }
@@ -3520,7 +3483,6 @@ export const deOverrides = {
     search: 'Webhooks suchen …',
     loading: 'Webhooks werden geladen …',
     loadFailed: 'Webhooks konnten nicht geladen werden',
-    subscriptions: (count: number) => `Abonnements (${count})`,
     hint: 'Änderungen an Abonnements werden heiß nachgeladen, sobald der Empfänger läuft. Deaktivierte Abonnements lehnen eingehende Events ab.',
     empty: 'Noch keine Webhook-Abonnements vorhanden.',
     disabledTitle: 'Webhook-Empfänger deaktiviert',
@@ -4032,6 +3994,9 @@ export const deOverrides = {
     unregister: 'Adapter abmelden'
   },
   aroShell: {
+    threads: 'Threads',
+    fullScreen: 'Vollbild',
+    exitFullScreen: 'Vollbild beenden · Esc',
     workspaceTools: 'Arbeitsbereich-Tools',
     newTab: 'Neuer Tab',
     closeNewTab: 'Neuen Tab schließen',
@@ -4087,17 +4052,27 @@ export const deOverrides = {
     closeTab: (title: string) => `${title || 'Tab'} schließen`
   },
   aroSummary: {
+    sources: 'Quellen',
+    agents: 'Agenten',
+    modifiedFiles: 'Geänderte Dateien',
+    pullRequests: 'Pull Requests',
+    sideQuestions: 'Nebenfragen',
+    artifacts: 'Artefakte',
+    documents: 'Dokumente',
+    links: 'Links',
+    uploads: 'Uploads',
+    customizeSections: 'Abschnitte anpassen',
+    openFailed: 'Diese Datei konnte nicht geöffnet werden',
+    agentCounts: (running, done) => `${running} laufend · ${done} fertig`,
     hide: 'Angeheftete Zusammenfassung ausblenden',
     show: 'Angeheftete Zusammenfassung anzeigen',
     taskSummary: 'Angeheftete Aufgabenzusammenfassung',
-    customize: 'Sichtbare Elemente der Zusammenfassung anpassen',
     expand: 'Zusammenfassung erweitern',
     collapse: 'Zusammenfassung einklappen',
     openTerminal: 'Terminal öffnen',
     viewContext: 'Sitzungskontext anzeigen',
     visibleInSummary: 'In der Zusammenfassung sichtbar',
     commitsChanges: 'Commits & Änderungen',
-    pullRequest: 'Pull Request',
     sourcesContext: 'Quellen & Kontext',
     backgroundTasks: 'Hintergrundaufgaben',
     goalsPlan: 'Ziele & Plan',
@@ -4105,9 +4080,19 @@ export const deOverrides = {
     changes: 'Änderungen',
     fleet: 'Flotte',
     viewSources: 'Quellen anzeigen',
-    addConnector: 'Connector hinzufügen'
+    empty: 'Noch keine Aktivität in dieser Aufgabe'
   },
   aroWorkStrip: {
+    pr: number => `Pull Request #${number}`,
+    checks: {
+      cancel: count => `${count} abgebrochen`,
+      fail: count => `${count} fehlgeschlagen`,
+      pass: count => `${count} bestanden`,
+      pending: count => `${count} laufend`,
+      skipping: count => `${count} übersprungen`
+    },
+    noChecks: 'Für diesen Pull Request liefen keine Prüfungen.',
+    openPr: 'Auf GitHub öffnen',
     ready: 'Bereit',
     working: 'Arbeitet',
     waiting: 'Wartet auf dich',
@@ -4115,7 +4100,19 @@ export const deOverrides = {
     cost: 'Sitzungskosten',
     review: 'Prüfen',
     audit: 'Audit',
-    details: 'Details'
+    details: 'Details',
+    activity: {
+      code: 'Bearbeitet Code',
+      delegate: 'Gibt Arbeit weiter',
+      files: 'Sucht',
+      image: 'Betrachtet ein Bild',
+      run: 'Führt einen Befehl aus',
+      tool: 'Nutzt ein Werkzeug',
+      web: 'Durchsucht das Web',
+      writing: 'Schreibt'
+    },
+    moods: ['Denkt nach', 'Tüftelt', 'Skizziert', 'Entwirrt', 'Gräbt', 'Webt', 'Poliert'],
+    runningTasks: count => `${count} laufende ${count === 1 ? 'Aufgabe' : 'Aufgaben'}`
   },
   aroHub: {
     hubAria: 'OLYQA-Skills-Hub',
@@ -4298,6 +4295,7 @@ export const deOverrides = {
     searchFilesAria: 'Projektdateien durchsuchen',
     searchFilesPh: 'Projektdateien durchsuchen…',
     clearSearch: 'Suche löschen',
+    noFilterMatches: 'Keine Dateien entsprechen diesem Filter.',
     noRepo: 'Kein Git-Repository',
     treeClean: 'Arbeitsbaum sauber',
     noSubagents: 'Keine aktiven Subagenten',
@@ -4315,6 +4313,14 @@ export const deOverrides = {
     local: 'Lokal'
   },
   aroAppearance: {
+    layoutDensityHint: 'Passt Zeilenhöhe (28 oder 34 px) und Abstände in Seitenleiste und Verlauf an.',
+    animationMotionHint: 'Den Bedienungshilfen des Systems folgen oder unnötige Animationen abschalten.',
+    ambientLayerHint: 'Ziehende Sterne hinter ruhenden Ansichten. Pausiert bei Akkubetrieb, schwacher GPU oder reduzierter Bewegung.',
+    comfortable: 'Komfortabel',
+    compact: 'Kompakt',
+    system: 'System',
+    reduced: 'Reduziert',
+    moreThemes: 'Weitere Designs und Importe',
     layoutDensity: 'Layout-Dichte',
     animationMotion: 'Animationsbewegung',
     ambientLayer: 'Raum-Ambiente-Ebene'
@@ -4366,6 +4372,7 @@ export const deOverrides = {
     bridgeDemoSuffix: ', um mit einem echten Modell zu arbeiten.',
     prBranchFilters: 'PR- und Branch-Filter',
     gitMergeStrategy: 'Bevorzugte Git-Merge-Strategie',
+    gitMergeStrategyHint: 'Standard beim Zusammenführen von Branches. Wird auf diesem Computer gespeichert, nicht im Projekt.',
     aroProfile: 'OLYQA-Profil',
     requestChanges: 'Änderungen anfordern',
     noRejectedHunks: 'Keine abgelehnten Blöcke markiert',
@@ -4407,6 +4414,18 @@ export const deOverrides = {
     embedTitle: (name: string) => `${name}-Einbettung`
   },
   aroSettingsGroups: {
+    accountsHint: 'Modellanbieter (OpenAI, Anthropic, Gemini, OpenRouter, lokal) und API-Schlüssel verbinden.',
+    billingHint: 'Status der kostenlosen OLYQA-Beta, geschätzter lokaler Token-Verbrauch und Links zur Anbieterabrechnung.',
+    workspaceHint: 'Festlegen, wo OLYQA arbeitet und welche Projekte es findet.',
+    appearanceHint: 'Design, Schrift, Kontrast und Bewegung.',
+    petOnHint: 'Gewähltes Haustier, Sprachsteuerung und gemeinsame OLYQA-Präsenz anpassen.',
+    petOffHint: 'Minimale Präsenz oder optionales Haustier wählen; Sprache separat einrichten.',
+    memoryHint: 'Speicherung, Aufbewahrung und Kontext prüfen.',
+    localModelsHint: 'Lokale Modelle auf diesem Gerät einrichten.',
+    advancedHint: 'Entwickleroptionen, Diagnose und optionale Ausführungseinstellungen.',
+    aboutHint: 'OLYQA-Version, Updates und Installation.',
+    intro: 'Arbeitsbereich, Einstellungen und Verbindungen verwalten.',
+    notificationsHint: 'Festlegen, wann OLYQA dich benachrichtigt.',
     startHere: 'Hier starten',
     makeAroYours: 'OLYQA personalisieren',
     exploreWhenNeeded: 'Bei Bedarf erkunden'
@@ -5163,9 +5182,9 @@ export const deOverrides = {
     versionDetailsDistributionDesktopMsix: 'Desktop-App (MSIX)',
     versionDetailsDistributionDesktopInstaller: 'Desktop-App (Installer)',
     versionDetailsDistributionSourceInstaller: 'Quellcode (Installationsskript)',
-    versionDetailsDistributionSourceInstallerDesktop: 'Quellcode (Installationsskript) + hermes desktop',
+    versionDetailsDistributionSourceInstallerDesktop: 'Quellcode (Installationsskript) + olyqa desktop',
     versionDetailsDistributionSource: 'Quellcode',
-    versionDetailsDistributionSourceDesktop: 'Quellcode + hermes desktop',
+    versionDetailsDistributionSourceDesktop: 'Quellcode + olyqa desktop',
     versionDetailsDistributionStore: 'Microsoft Store',
     versionDetailsRuntime: 'Laufzeit',
     versionDetailsRuntimeEmbedded: 'Eingebettete Laufzeit',
@@ -5343,7 +5362,7 @@ export const deOverrides = {
       'Geben Sie die URL Ihres Gateways ein. OLYQA Desktop erkennt, ob ein Token oder eine Browser-Anmeldung nötig ist.',
     remoteUrlTitle: 'Gateway-URL',
     remoteUrlDesc: 'Verwenden Sie die Basis-URL des OLYQA Gateways, bei Remote-Gateways einschließlich https://.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: 'Gateway-Authentifizierung wird erkannt...',
     probeError: 'Dieses OLYQA Gateway konnte nicht erreicht werden.',
     probeErrorDetails: 'Details',
@@ -5927,7 +5946,10 @@ export const deOverrides = {
       goForward: 'Vor',
       reload: 'Seite neu laden',
       address: 'Adresse',
-      addressPlaceholder: 'Adresse eingeben',
+      addressPlaceholder: 'Suchen oder URL eingeben',
+      stopLoading: 'Laden abbrechen',
+      devServers: 'Entwicklungsserver',
+      runServer: name => `Starten: ${name}`,
       blankPageBody: 'Geben Sie oben eine Adresse ein, um zu browsen, oder bitten Sie OLYQA, eine Seite zu öffnen.',
       browserOptions: "Browseroptionen",
       showFullUrl: "Vollständige URL anzeigen",
@@ -6334,7 +6356,7 @@ export const deOverrides = {
       reject: 'Ablehnen',
       alwaysTitle: 'Diesen Befehl immer erlauben?',
       alwaysDescription: pattern =>
-        `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.aro/config.yaml). OLYQA fragt bei solchen Befehlen nicht mehr nach – weder in dieser noch in zukünftigen Sessions.`,
+        `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.olyqa/config.yaml). OLYQA fragt bei solchen Befehlen nicht mehr nach – weder in dieser noch in zukünftigen Sessions.`,
       alwaysAllow: 'Immer erlauben'
     },
     clarify: {
@@ -6722,7 +6744,7 @@ export const deOverrides = {
       success: platform => `Übergeben an ${platform}. Jederzeit hier fortsetzen.`,
       systemNote: platform => `↻ Übergeben an ${platform} — jederzeit hier fortsetzen.`,
       failed: error => `Übergabe fehlgeschlagen: ${error}`,
-      timedOut: 'Zeitüberschreitung beim Warten auf das Gateway. Läuft `hermes gateway`?',
+      timedOut: 'Zeitüberschreitung beim Warten auf das Gateway. Läuft `olyqa gateway`?',
       startMessaging: 'Messaging starten'
     }
   },

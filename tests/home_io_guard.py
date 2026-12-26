@@ -86,6 +86,11 @@ class HomeIOGuard:
             # probe) reads no state; only its contents are guarded.
             if metadata and absolute in roots:
                 return
+            # Nor does the default-home probe for a pre-1.0.0 home (aro_constants'
+            # _LEGACY_HOME_MARKERS): it only asks whether ~/.aro/<marker> exists.
+            if metadata and os.path.dirname(absolute) in roots and os.path.basename(absolute) in (
+                    "config.yaml", ".env", "state.db", "hermes-agent"):
+                return
             # ``shutil.which`` stats/accesses ``<PATH entry>/<name>``. A developer shell puts
             # PM's tool store (~/.hermes/tools/...) on PATH; probing an executable there is
             # command lookup, not reading Hermes state. CI has no such entries.

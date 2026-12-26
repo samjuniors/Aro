@@ -22,7 +22,7 @@ Set `GOOGLE_API_KEY` or `GEMINI_API_KEY`. OLYQA checks both names for the `gemin
 
 ```bash
 # Add your Gemini API key
-echo "GOOGLE_API_KEY=..." >> ~/.aro/.env
+echo "GOOGLE_API_KEY=..." >> ~/.olyqa/.env
 
 # Select Gemini as your provider
 olyqa model
@@ -45,7 +45,7 @@ model:
 
 ## Configuration
 
-After running `olyqa model`, your `~/.aro/config.yaml` will contain:
+After running `olyqa model`, your `~/.olyqa/config.yaml` will contain:
 
 ```yaml
 model:
@@ -54,7 +54,7 @@ model:
   base_url: https://generativelanguage.googleapis.com/v1beta
 ```
 
-And in `~/.aro/.env`:
+And in `~/.olyqa/.env`:
 
 ```bash
 GOOGLE_API_KEY=...
@@ -135,7 +135,7 @@ Earlier OLYQA releases detected the `AQ.` prefix and rerouted such keys to
 automatic reroute is gone: with `GEMINI_BASE_URL` unset, every request — chat,
 `olyqa doctor`, TTS — now goes to the AI Studio host and a Vertex express key
 gets `403 PERMISSION_DENIED` there. Add `GEMINI_BASE_URL=https://aiplatform.googleapis.com`
-to `~/.aro/.env` (or set `base_url` on the provider) once and restart.
+to `~/.olyqa/.env` (or set `base_url` on the provider) once and restart.
 :::
 
 ## Available Models
@@ -238,7 +238,7 @@ The gateway reads `config.yaml` and uses the same Gemini provider configuration.
 
 ### "Gemini native client requires an API key"
 
-OLYQA could not find a usable API key. Add one of these to `~/.aro/.env`:
+OLYQA could not find a usable API key. Add one of these to `~/.olyqa/.env`:
 
 ```bash
 GOOGLE_API_KEY=...
@@ -264,7 +264,7 @@ The selected model is not available for your account, region, or key. Run `olyqa
 
 ### Gemma model is not shown in `olyqa model`
 
-OLYQA may hide low-throughput Gemma models from the picker by default. If you intentionally want to evaluate one, set the model ID directly in `~/.aro/config.yaml`.
+OLYQA may hide low-throughput Gemma models from the picker by default. If you intentionally want to evaluate one, set the model ID directly in `~/.olyqa/config.yaml`.
 
 ### "429 quota exceeded" on Gemma
 
@@ -272,7 +272,7 @@ Gemma models exposed through the Gemini API are useful for evaluation, but their
 
 ### OpenAI-compatible endpoint is configured
 
-Check `~/.aro/.env` for:
+Check `~/.olyqa/.env` for:
 
 ```bash
 GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/

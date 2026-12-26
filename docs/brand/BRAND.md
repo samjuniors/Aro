@@ -79,6 +79,8 @@ All three brand faces are free Google Fonts.
   - `olyqa-horizontal-{dark,light}-mono.svg` — single colour; the triangle is negative space
   - `olyqa-icon-*.svg` — the same four treatments for the mark alone
 - **Icon-only below 100 px** of width; use the horizontal lockup above that.
+- **Loading screen:** the desktop app shows the mono mark in soft grey with one light
+  sweep, on a faint pastel tint (`apps/desktop/index.html`). The only place the mark moves.
 - **Clear space:** at least the height of the letter O on all four sides.
 - **Never** stretch, rotate, add drop shadows or recolor the emblem.
 - **Canonical sources for generation:** `assets/olyqa-mark.svg` (two-colour mark
@@ -110,10 +112,12 @@ their pre-rebrand spelling so beta installs update in place and keep their data:
 | Desktop userData | `Aro`, `AroBeta`, … | Window state, local settings and credentials of existing installs |
 | Release artifacts | `Aro-<version>-…` | The update feed and install scripts expect these names |
 | CLI | `olyqa` (plus internal `hermes*` aliases) | Scripts and docs on users' machines |
-| Home dir | `~/.aro` | Sessions, memory, skills and config |
 | Env vars | `ARO_*` (with legacy `HERMES_*` fallbacks) | Existing configs |
 | MSIX org | `Samjuniors.Aro*` | Package family of existing installs |
 | Repo | `samjuniors/OLYQA` | Release and update URLs |
+
+The home dir moved to `~/.olyqa` (`%LOCALAPPDATA%\olyqa` on Windows) in 1.0.0; the installers copy
+the user data of a pre-1.0.0 `~/.aro` over once (`aro_migration.py`) and leave the old folder alone.
 
 Display names that did change: `OLYQA`, `OLYQA Light`, `OLYQA Agent` (desktop
 variants), Windows `OLYQA.exe`, macOS `OLYQA.app`.

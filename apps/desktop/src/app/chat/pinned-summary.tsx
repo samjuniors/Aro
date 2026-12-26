@@ -2,75 +2,27 @@ import { useStore } from '@nanostores/react'
 import { atom, map } from 'nanostores'
 import { useEffect, useId, useRef, useState } from 'react'
 
+import { SIDEBAR_COLLAPSE_MEDIA_QUERY } from '@/app/layout-constants'
+import { openWorkspaceBrowser } from '@/app/right-sidebar/launchpad'
 import { type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
 import { $titlebarActionsSlot, TitlebarSlot } from '@/app/shell/titlebar-slots'
-import {
-  IconChevronDown,
-  IconGit,
-  IconGlobe,
-  IconLayers,
-  IconList,
-  IconMore,
-  IconSummary,
-  IconTerminal
-} from '@/aro/Icons'
-import { $paneVisible, isPaneVisible } from '@/components/pane-shell/tree/store'
+import { IconChevronDown, IconSummary } from '@/aro/Icons'
+import { $paneVisible, isPaneVisible, revealTreePane } from '@/components/pane-shell/tree/store'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
+import { matchesQuery } from '@/hooks/use-media-query'
 import { useI18n } from '@/i18n'
 import { Codecs, persistentAtom } from '@/lib/persisted'
-import { readJson, writeJson } from '@/lib/storage'
 import { cn } from '@/lib/utils'
-import { $fileBrowserOpen, toggleRightSide } from '@/store/layout'
+import { $fileBrowserOpen, setFileBrowserOpen } from '@/store/layout'
 import { $paneStates } from '@/store/panes'
 
 import { PinnedSummaryContent, summaryHasWork } from './pinned-summary-content'
 import { usePinnedSummaryData } from './pinned-summary-data'
+import { $pinnedSummaryVisibilityPrefs } from './pinned-summary-prefs'
 import { $workChipData, HeaderWorkButtons } from './work-chips'
 
 const workspaceIsOpen = () => isPaneVisible('files') || $fileBrowserOpen.get()
-
-export interface PinnedSummaryVisibilityPreferences {
-  changes: boolean
-  pullRequest: boolean
-  sources: boolean
-  backgroundTasks: boolean
-  goals: boolean
-  fleet: boolean
-}
-
-export const DEFAULT_SUMMARY_PREFS: PinnedSummaryVisibilityPreferences = {
-  changes: true,
-  pullRequest: true,
-  sources: true,
-  backgroundTasks: true,
-  goals: true,
-  fleet: true
-}
-
-export const PINNED_SUMMARY_PREFS_KEY = 'aro.desktop.pinnedSummaryPrefs'
-
-export const $pinnedSummaryVisibilityPrefs = atom<PinnedSummaryVisibilityPreferences>(
-  readJson<PinnedSummaryVisibilityPreferences>(PINNED_SUMMARY_PREFS_KEY) ?? DEFAULT_SUMMARY_PREFS
-)
-
-export function setPinnedSummaryVisibilityPref<K extends keyof PinnedSummaryVisibilityPreferences>(
-  key: K,
-  value: boolean
-) {
-  const next = { ...$pinnedSummaryVisibilityPrefs.get(), [key]: value }
-  $pinnedSummaryVisibilityPrefs.set(next)
-  writeJson(PINNED_SUMMARY_PREFS_KEY, next)
-}
 
 /** Workspace panel width percentage of the screen (0 to 100). 0 when closed. */
 export const $workspacePanelPercentage = atom<number>(0)
@@ -196,7 +148,7 @@ export function isOverviewPanelVisible(
   return true
 }
 
-/** Chat width from which the summary docks as a column: the 280px rail plus a readable transcript. Narrower keeps the popover. */
+/** Chat width from which the summary docks as a column: the 280px rail plus a readable transcript. Narrower puts the card above the transcript. */
 export const SUMMARY_RAIL_FROM_PX = 960
 
 /** Docked, the rail is chrome like the sidebar: one remembered choice, not one per task. */
@@ -262,7 +214,9 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     return () => observer.disconnect()
   }, [])
 
-  const popoverOpen = (hasWork || busy || wanted) && isOverviewPanelVisible(
+  const relevant = hasWork || busy || wanted
+
+  const cardOpen = relevant && isOverviewPanelVisible(
     sessionKey,
     fileBrowserOpen,
     workspacePct,
@@ -271,7 +225,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     manualClosed[sessionKey] ?? false
   )
 
-  const open = rail ? railOpen : popoverOpen
+  const open = rail ? railOpen && relevant : cardOpen
 
   useEffect(() => {
     if (!fileBrowserOpen) {
@@ -329,13 +283,14 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
   }, [sessionKey, open])
 
   const handleToggle = () => {
+    $summaryWanted.setKey(sessionKey, true)
+
     if (rail) {
-      $summaryRailOpen.set(!railOpen)
+      $summaryRailOpen.set(!open)
 
       return
     }
 
-    $summaryWanted.setKey(sessionKey, true)
     const isWsOpen = fileBrowserOpen && workspacePct > 0
 
     if (open) {
@@ -359,10 +314,20 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
   }
 
   const openSection = (section: ContextSectionId) => {
-    openWorkspaceTab(section)
+    if (section !== 'browser') {
+      openWorkspaceTab(section)
+    }
 
-    if (!workspaceIsOpen()) {
-      toggleRightSide()
+    setFileBrowserOpen(true)
+
+    // Open is not in front: a browser page or file can hold the panel's place. Narrow windows slid it in above.
+    if (!matchesQuery(SIDEBAR_COLLAPSE_MEDIA_QUERY)) {
+      revealTreePane('files')
+    }
+
+    // After the panel is open, so the page docks inside it.
+    if (section === 'browser') {
+      openWorkspaceBrowser()
     }
   }
 
@@ -422,94 +387,6 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
               </span>
             )}
           </button>
-          <div className="flex items-center gap-0.5 shrink-0">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  aria-label={t.aroSummary.customize}
-                  className="text-aro-ink-4 hover:text-aro-ink"
-                  size="icon-xs"
-                  variant="ghost"
-                >
-                  <IconMore size={13} />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 p-1.5 shadow-aro-e3">
-                <DropdownMenuItem onSelect={() => openSection('terminal')}>
-                  <IconTerminal size={16} />{t.aroSummary.openTerminal}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => openSection('context')}>
-                  <IconGlobe size={16} />{t.aroSummary.viewContext}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel className="px-2 py-1 text-aro-xs font-medium text-aro-ink-4">
-                  {t.aroSummary.visibleInSummary}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator className="my-1 bg-aro-line-soft/60" />
-                <DropdownMenuCheckboxItem
-                  checked={visPrefs.changes}
-                  className="text-aro-xs text-aro-ink"
-                  onCheckedChange={v => setPinnedSummaryVisibilityPref('changes', Boolean(v))}
-                >
-                  <span className="flex items-center gap-2">
-                    <IconGit className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>{t.aroSummary.commitsChanges}</span>
-                  </span>
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={visPrefs.pullRequest}
-                  className="text-aro-xs text-aro-ink"
-                  onCheckedChange={v => setPinnedSummaryVisibilityPref('pullRequest', Boolean(v))}
-                >
-                  <span className="flex items-center gap-2">
-                    <IconGit className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>{t.aroSummary.pullRequest}</span>
-                  </span>
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={visPrefs.sources}
-                  className="text-aro-xs text-aro-ink"
-                  onCheckedChange={v => setPinnedSummaryVisibilityPref('sources', Boolean(v))}
-                >
-                  <span className="flex items-center gap-2">
-                    <IconGlobe className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>{t.aroSummary.sourcesContext}</span>
-                  </span>
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={visPrefs.backgroundTasks}
-                  className="text-aro-xs text-aro-ink"
-                  onCheckedChange={v => setPinnedSummaryVisibilityPref('backgroundTasks', Boolean(v))}
-                >
-                  <span className="flex items-center gap-2">
-                    <IconTerminal className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>{t.aroSummary.backgroundTasks}</span>
-                  </span>
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={visPrefs.goals}
-                  className="text-aro-xs text-aro-ink"
-                  onCheckedChange={v => setPinnedSummaryVisibilityPref('goals', Boolean(v))}
-                >
-                  <span className="flex items-center gap-2">
-                    <IconList className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>{t.aroSummary.goalsPlan}</span>
-                  </span>
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={visPrefs.fleet}
-                  className="text-aro-xs text-aro-ink"
-                  onCheckedChange={v => setPinnedSummaryVisibilityPref('fleet', Boolean(v))}
-                >
-                  <span className="flex items-center gap-2">
-                    <IconLayers className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>{t.aroSummary.fleetSubagents}</span>
-                  </span>
-                </DropdownMenuCheckboxItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-          </div>
         </div>
 
         <div className="aro-summary-disclosure" data-open={!isCollapsed} inert={isCollapsed}>

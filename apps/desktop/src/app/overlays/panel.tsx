@@ -6,7 +6,6 @@ import { Codicon } from '@/components/ui/codicon'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RowButton } from '@/components/ui/row-button'
 import { SearchField } from '@/components/ui/search-field'
-import { Tip } from '@/components/ui/tooltip'
 import { translateNow } from '@/i18n'
 import { cn } from '@/lib/utils'
 
@@ -373,17 +372,15 @@ export function PanelAddButton({
   onClick: () => void
 }) {
   return (
-    <Tip label={label}>
       <Button
-        aria-label={label}
-        className="h-7 w-full shrink-0 justify-center text-muted-foreground hover:bg-(--ui-row-hover-background) hover:text-foreground"
+        className="w-full shrink-0 justify-start text-(--ui-text-secondary)"
         onClick={onClick}
         size="sm"
         variant="ghost"
       >
         <Codicon name={icon} size="0.875rem" />
+        {label}
       </Button>
-    </Tip>
   )
 }
 

@@ -23,46 +23,54 @@
         width: 100%;
         height: 100%;
       }
-      .aro-preload-splash {
+      /* The loading screen. This splash and GatewayConnectingOverlay share these rules, so the
+         hand-over from one to the other is invisible. */
+      .olyqa-loading {
         position: fixed;
         inset: 0;
-        width: 100vw;
-        height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: inherit;
+        display: grid;
+        place-items: center;
+        /* Tints only: the theme's own background shows through. */
+        background-image:
+          radial-gradient(60% 55% at 0% 0%, light-dark(rgb(219 232 255 / 0.55), rgb(96 140 255 / 0.07)), transparent),
+          radial-gradient(70% 60% at 62% 0%, light-dark(rgb(214 242 240 / 0.6), rgb(74 222 128 / 0.05)), transparent),
+          radial-gradient(60% 60% at 100% 45%, light-dark(rgb(232 230 255 / 0.5), rgb(150 120 255 / 0.06)), transparent),
+          radial-gradient(75% 70% at 0% 70%, light-dark(rgb(255 236 221 / 0.6), rgb(255 160 100 / 0.05)), transparent),
+          radial-gradient(80% 60% at 70% 100%, light-dark(rgb(255 226 228 / 0.55), rgb(255 120 150 / 0.05)), transparent);
+      }
+      #aro-preload-splash {
         z-index: 99999;
         pointer-events: none;
       }
-      .transparent-window .aro-preload-splash {
-        display: none !important;
+      .transparent-window #aro-preload-splash {
+        display: none;
       }
-      @keyframes aro-ribbon-shimmer-sweep {
-        0% {
-          transform: translateX(-100%);
-        }
-        60%,
-        100% {
+      /* The one-colour OLYQA mark: its triangle is negative space (docs/brand/BRAND.md 6). */
+      .olyqa-loading-mark {
+        position: relative;
+        width: 56px;
+        height: 56px;
+        overflow: hidden;
+        background: light-dark(rgb(18 18 20 / 0.26), rgb(255 255 255 / 0.28));
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M41.54 52.11 L41.54 77.36 L58.32 87.45 L59.41 88 L60.23 87.59 L81.66 74.49 L81.66 52.11 L61.73 63.99 Z M38.54 25.78 L18.34 37.79 L18.34 63.44 L37.99 75.31 L38.27 75.31 L38.27 49.93 L58.32 37.79 Z M60.92 12 L41.68 23.73 L61.73 35.88 L61.73 60.03 L81.66 48.02 L81.66 24.28 L69.51 17.18 L61.73 12.27 Z'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+      /* Transform only, so the sweep stays smooth while the app bundle loads. It rests off the mark by
+         the same distance on both sides. */
+      .olyqa-loading-mark::before {
+        content: '';
+        position: absolute;
+        inset: -25% -50%;
+        background: linear-gradient(110deg, transparent 25%, light-dark(rgb(18 18 20 / 0.5), rgb(255 255 255 / 0.75)) 50%, transparent 75%);
+        transform: translateX(-100%);
+        animation: olyqa-loading-sweep 2s ease-in-out infinite;
+      }
+      @keyframes olyqa-loading-sweep {
+        to {
           transform: translateX(100%);
         }
       }
-      .olyqa-preload-bands {
-        fill: light-dark(#121214, #ffffff);
-      }
-      .olyqa-preload-signal {
-        fill: light-dark(#16a34a, #4ade80);
-      }
-      .aro-preload-mark-shimmer {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: aro-ribbon-shimmer-sweep 2.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        mix-blend-mode: screen;
-        pointer-events: none;
-      }
       @media (prefers-reduced-motion: reduce) {
-        .aro-preload-mark-shimmer {
-          animation: none;
+        .olyqa-loading-mark::before {
           display: none;
         }
       }
@@ -113,55 +121,8 @@
   </head>
   <body>
     <div id="root" class="scrollbar-dt">
-      <div class="aro-preload-splash" id="aro-preload-splash" data-glass-opaque="" role="status" aria-label="Loading OLYQA">
-        <svg
-          aria-hidden="true"
-          class="inline-block select-none overflow-visible"
-          focusable="false"
-          height="72"
-          role="presentation"
-          viewBox="0 0 100 100"
-          width="72"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <linearGradient
-              gradientUnits="userSpaceOnUse"
-              id="aro-preload-shimmer"
-              x1="0"
-              x2="100"
-              y1="0"
-              y2="0"
-            >
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
-              <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0" />
-              <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.6" />
-              <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.7" />
-              <stop offset="62%" stop-color="#FFFFFF" stop-opacity="0.25" />
-              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-            </linearGradient>
-
-            <!-- Mask: the sweep stays inside the OLYQA mark's bands -->
-            <mask id="aro-preload-mask">
-              <path d="M41.54 52.11 L41.54 77.36 L58.32 87.45 L59.41 88 L60.23 87.59 L81.66 74.49 L81.66 52.11 L61.73 63.99 Z M38.54 25.78 L18.34 37.79 L18.34 63.44 L37.99 75.31 L38.27 75.31 L38.27 49.93 L58.32 37.79 Z M60.92 12 L41.68 23.73 L61.73 35.88 L61.73 60.03 L81.66 48.02 L81.66 24.28 L69.51 17.18 L61.73 12.27 Z" fill="white" />
-            </mask>
-          </defs>
-
-          <!-- OLYQA mark: bands + signal triangle, coloured per colour scheme -->
-          <path class="olyqa-preload-bands" d="M41.54 52.11 L41.54 77.36 L58.32 87.45 L59.41 88 L60.23 87.59 L81.66 74.49 L81.66 52.11 L61.73 63.99 Z M38.54 25.78 L18.34 37.79 L18.34 63.44 L37.99 75.31 L38.27 75.31 L38.27 49.93 L58.32 37.79 Z M60.92 12 L41.68 23.73 L61.73 35.88 L61.73 60.03 L81.66 48.02 L81.66 24.28 L69.51 17.18 L61.73 12.27 Z" />
-          <path class="olyqa-preload-signal" d="M40.71 50.04 L60.30 38.18 L60.30 61.56 Z" />
-
-          <!-- Shimmer sweep: clipped to the bands via mask, animates across -->
-          <rect
-            class="aro-preload-mark-shimmer"
-            fill="url(#aro-preload-shimmer)"
-            height="100"
-            mask="url(#aro-preload-mask)"
-            width="100"
-            x="0"
-            y="0"
-          />
-        </svg>
+      <div class="olyqa-loading" id="aro-preload-splash" data-glass-opaque="" role="status" aria-label="Loading OLYQA">
+        <div class="olyqa-loading-mark"></div>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

@@ -67,6 +67,33 @@ export function richEightBitColorNumber(red: number, green: number, blue: number
   return 16 + 36 * Math.round(sixRed) + 6 * Math.round(sixGreen) + Math.round(sixBlue)
 }
 
+const isNeutral = (...rgb: [number, number, number]) => Math.max(...rgb) - Math.min(...rgb) < 12
+
+/**
+ * 256-color background for a hex fill. The 6×6×6 cube has no step between 0 and 95, so chalk rounds
+ * every dark tint to the same gray: a red and a green diff row look alike. Neutral fills go to the
+ * gray ramp; tinted ones keep their hue at the darkest (or lightest) cube step.
+ */
+export function eightBitFillNumber(red: number, green: number, blue: number): number {
+  const min = Math.min(red, green, blue)
+  const max = Math.max(red, green, blue)
+
+  if (isNeutral(red, green, blue)) {
+    const gray = Math.round(((red + green + blue) / 3 - 8) / 10)
+
+    return gray < 0 ? 16 : gray > 23 ? 231 : 232 + gray
+  }
+
+  if (max < 0x80 || min >= 0xc0) {
+    const low = max < 0x80 ? 0 : 4
+    const step = (channel: number) => (channel >= min + (max - min) * 0.6 ? low + 1 : low)
+
+    return 16 + 36 * step(red) + 6 * step(green) + step(blue)
+  }
+
+  return richEightBitColorNumber(red, green, blue)
+}
+
 /**
  * tmux parses truecolor SGR (\e[48;2;r;g;bm) into its cell buffer correctly,
  * but its client-side emitter only re-emits truecolor to the outer terminal if
@@ -169,6 +196,19 @@ export const colorize = (str: string, color: string | undefined, type: ColorType
   }
 
   if (color.startsWith('#')) {
+    if (chalk.level === 2 && HEX_REGEX.test(color)) {
+      const value = Number.parseInt(color.slice(1), 16)
+      const rgb = [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff] as const
+
+      if (type === 'background') {
+        return chalk.bgAnsi256(eightBitFillNumber(...rgb))(str)
+      }
+
+      if (isNeutral(...rgb)) {
+        return chalk.ansi256(eightBitFillNumber(...rgb))(str)
+      }
+    }
+
     if (HEX_REGEX.test(color) && CHALK_USES_RICH_EIGHT_BIT_DOWNGRADE) {
       const value = Number.parseInt(color.slice(1), 16)
       const red = (value >> 16) & 0xff

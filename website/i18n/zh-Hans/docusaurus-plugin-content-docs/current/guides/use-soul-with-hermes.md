@@ -44,7 +44,7 @@ description: "如何使用 SOUL.md 塑造 OLYQA 的默认风格，哪些内容�
 OLYQA 目前仅使用当前实例的全局 SOUL 文件：
 
 ```text
-~/.aro/SOUL.md
+~/.olyqa/SOUL.md
 ```
 
 如果你使用自定义主目录运行 OLYQA，路径变为：
@@ -212,13 +212,13 @@ How OLYQA should behave when ambiguity appears.
 ## 如何编辑
 
 ```bash
-nano ~/.aro/SOUL.md
+nano ~/.olyqa/SOUL.md
 ```
 
 或
 
 ```bash
-vim ~/.aro/SOUL.md
+vim ~/.olyqa/SOUL.md
 ```
 
 然后重启 OLYQA 或开启新会话。
@@ -238,7 +238,7 @@ vim ~/.aro/SOUL.md
 ### 我编辑了 SOUL.md，但 OLYQA 听起来还是一样
 
 检查：
-- 你编辑的是 `~/.aro/SOUL.md` 或 `$HERMES_HOME/SOUL.md`
+- 你编辑的是 `~/.olyqa/SOUL.md` 或 `$HERMES_HOME/SOUL.md`
 - 而不是某个仓库本地的 `SOUL.md`
 - 文件不为空
 - 编辑后已重启会话

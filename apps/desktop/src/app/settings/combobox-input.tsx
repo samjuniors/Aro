@@ -74,7 +74,7 @@ export function ComboboxInput({
   return (
     <Popover onOpenChange={openList} open={expanded}>
       <PopoverAnchor asChild>
-        <div className={cn('relative', className)} ref={anchorRef}>
+        <div className={cn('relative', className)} data-slot="combobox" ref={anchorRef}>
           <Input
             aria-autocomplete="list"
             aria-controls={expanded ? listId : undefined}

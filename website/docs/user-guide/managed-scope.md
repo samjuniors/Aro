@@ -13,7 +13,7 @@ shared API base URL, or `security.redact_secrets: true` across every user on a
 machine.
 
 When a managed scope is present, the values it specifies win over the user's
-`~/.aro/config.yaml`, `~/.aro/.env`, and even the shell environment — for
+`~/.olyqa/config.yaml`, `~/.olyqa/.env`, and even the shell environment — for
 exactly the keys it pins. Everything else stays fully user-controlled.
 
 :::note Different from a package-manager–locked install
@@ -29,8 +29,8 @@ Managed scope is read from a system-level directory, default `/etc/hermes`:
 
 ```text
 /etc/hermes/
-├── config.yaml     # managed config layer (wins over ~/.aro/config.yaml)
-└── .env            # managed env layer (wins over ~/.aro/.env + shell)
+├── config.yaml     # managed config layer (wins over ~/.olyqa/config.yaml)
+└── .env            # managed env layer (wins over ~/.olyqa/.env + shell)
 ```
 
 The directory and files are owned by `root` (directory mode `0755`, files
@@ -69,7 +69,7 @@ For the keys a managed layer specifies, the order is (highest wins):
 | Tier | config.yaml | .env |
 |---|---|---|
 | 1 | `/etc/hermes/config.yaml` (managed) | `/etc/hermes/.env` (managed) |
-| 2 | `~/.aro/config.yaml` (user) | `~/.aro/.env` (user) |
+| 2 | `~/.olyqa/config.yaml` (user) | `~/.olyqa/.env` (user) |
 | 3 | built-in defaults | pre-existing shell environment |
 
 Merging is **leaf-level**: pinning `model.default` does not freeze the rest of

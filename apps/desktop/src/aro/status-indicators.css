@@ -127,14 +127,17 @@
   30% { opacity: 1; }
 }
 
-/* Reduced motion: every loop stops on its static pattern (above). */
+/* Reduced motion: every loop stops on its static pattern (above). The attributes outrank the phase and tone rules. */
 @media (prefers-reduced-motion: reduce) {
-  .aro-status-dot, .aro-status-dot::after, .aro-phase-glyph, .aro-phase-glyph > i { animation: none !important; }
+  :root .aro-status-dot[data-tone],
+  :root .aro-status-dot[data-tone]::after,
+  :root .aro-phase-glyph[data-phase],
+  :root .aro-phase-glyph[data-phase] > i { animation: none; }
 }
 :root[data-motion='reduced'] .aro-status-dot,
 :root[data-motion='reduced'] .aro-status-dot::after,
 :root[data-motion='reduced'] .aro-phase-glyph,
-:root[data-motion='reduced'] .aro-phase-glyph > i { animation: none !important; }
+:root[data-motion='reduced'] .aro-phase-glyph > i { animation: none; }
 
 /* Hovering or focusing a task row lifts its dot a touch: the row is live under the pointer. */
 .session-list-row .aro-status-dot { transition: scale var(--aro-dur-fast) var(--aro-ease-out); }

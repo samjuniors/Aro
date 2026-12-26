@@ -83,7 +83,7 @@ export function useMcpProbes({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [servers])
+  }, [servers, scopeProfileKey])
 
   useEffect(() => {
     const epoch = profileEpoch.current

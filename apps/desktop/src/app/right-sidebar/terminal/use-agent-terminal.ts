@@ -63,6 +63,7 @@ export function useAgentTerminal({ active, id, procId }: { active: boolean; id: 
     let unregister = () => {}
 
     let unregisterReader = () => {}
+
     let unregisterClearer = () => {}
 
     const term = new Terminal({

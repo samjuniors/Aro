@@ -228,7 +228,7 @@ Be concise. This goes to the on-call channel." \
 
 **触发方式：** 定时（每 30 分钟）
 
-```python title="~/.aro/scripts/check-uptime.py"
+```python title="~/.olyqa/scripts/check-uptime.py"
 import urllib.request, json, time
 
 ENDPOINTS = [
@@ -261,7 +261,7 @@ else:
 ```bash
 olyqa cron create "every 30m" \
   "If the script reports OUTAGE DETECTED, summarize which services are down and suggest likely causes. If NO_ISSUES, respond with [SILENT]." \
-  --script ~/.aro/scripts/check-uptime.py \
+  --script ~/.olyqa/scripts/check-uptime.py \
   --name "Uptime monitor" \
   --deliver telegram
 ```
