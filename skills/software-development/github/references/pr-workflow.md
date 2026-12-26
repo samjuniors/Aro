@@ -246,8 +246,8 @@ RUN_ID=<run_id>
 curl -s -L \
   -H "Authorization: token $GITHUB_TOKEN" \
   https://api.github.com/repos/$OWNER/$REPO/actions/runs/$RUN_ID/logs \
-  -o ~/.aro/cache/scratch/ci-logs.zip
-cd ~/.aro/cache/scratch && unzip -o ci-logs.zip -d ci-logs && cat ci-logs/*.txt
+  -o ~/.olyqa/cache/scratch/ci-logs.zip
+cd ~/.olyqa/cache/scratch && unzip -o ci-logs.zip -d ci-logs && cat ci-logs/*.txt
 ```
 
 ### Step 2: Fix and Push

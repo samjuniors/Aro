@@ -1,15 +1,15 @@
 # 会话存储
 
-OLYQA 使用 SQLite 数据库（`~/.aro/state.db`）跨 CLI 和 gateway 会话持久化会话元数据、完整消息历史及模型配置。这替代了早期的逐会话 JSONL 文件方案。
+OLYQA 使用 SQLite 数据库（`~/.olyqa/state.db`）跨 CLI 和 gateway 会话持久化会话元数据、完整消息历史及模型配置。这替代了早期的逐会话 JSONL 文件方案。
 
 源文件：`hermes_state.py`
 
 ## OLYQA home 与 profile 隔离
 
 `get_hermes_home()` 是状态与配置的权威文件系统解析器。它依次使用上下文本地覆盖、`HERMES_HOME`
-环境变量，最后才是平台默认值（macOS 和 Linux 上为 `~/.aro`；Windows 上为
+环境变量，最后才是平台默认值（macOS 和 Linux 上为 `~/.olyqa`；Windows 上为
 `%LOCALAPPDATA%/aro`）。因此默认数据库始终是 `get_hermes_home() / "state.db"`，
-调用方不应硬编码 `~/.aro/state.db`。
+调用方不应硬编码 `~/.olyqa/state.db`。
 
 命名 profile 是相互隔离的目录：例如名为 `coder` 的 profile 使用
 `<默认 OLYQA 根目录>/profiles/coder/`，拥有自己的 `state.db`、配置、日志和其他 profile 级状态。
@@ -24,7 +24,7 @@ CLI 启动流程在导入 OLYQA 其余部分之前调用 `_apply_profile_overrid
 处于激活状态时也可能回退到默认 profile，因此子进程的启动方应显式传递 `HERMES_HOME`。
 
 `display_hermes_home()` 仅用于面向用户的文本：它在可能时把解析出的 home 格式化为相对用户主目录
-的形式（例如 `~/.aro/profiles/coder`），并不提供另一套解析规则。
+的形式（例如 `~/.olyqa/profiles/coder`），并不提供另一套解析规则。
 
 ### 测试隔离守卫
 
@@ -41,7 +41,7 @@ SQLite 副作用触及正在使用的安装。
 ## 架构概览
 
 ```
-~/.aro/state.db (SQLite, WAL mode)
+~/.olyqa/state.db (SQLite, WAL mode)
 ├── sessions              — 会话元数据、token 计数、计费信息
 ├── messages              — 每个会话的完整消息历史
 ├── messages_fts          — FTS5 虚拟表（content + tool_name + tool_calls）
@@ -211,7 +211,7 @@ _CHECKPOINT_EVERY_N_WRITES = 50
 ```python
 from hermes_state import SessionDB
 
-db = SessionDB()                           # 默认：~/.aro/state.db
+db = SessionDB()                           # 默认：~/.olyqa/state.db
 db = SessionDB(db_path=Path("/tmp/test.db"))  # 自定义路径
 ```
 
@@ -413,8 +413,8 @@ db.delete_session("sess_abc123")
 
 ## 数据库位置
 
-默认路径：`~/.aro/state.db`
+默认路径：`~/.olyqa/state.db`
 
-该路径由 `hermes_constants.get_hermes_home()` 推导，默认解析为 `~/.aro/`，或 `HERMES_HOME` 环境变量的值。
+该路径由 `hermes_constants.get_hermes_home()` 推导，默认解析为 `~/.olyqa/`，或 `HERMES_HOME` 环境变量的值。
 
 数据库文件、WAL 文件（`state.db-wal`）和共享内存文件（`state.db-shm`）均创建于同一目录。

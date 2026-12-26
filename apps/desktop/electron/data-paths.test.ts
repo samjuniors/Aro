@@ -24,7 +24,7 @@ test('default data roots append the suffix literally on each platform', (): void
     const home: string = platform === 'win32' ? 'C:\\Users\\test' : '/home/test'
     const local: string = paths.join(home, 'AppData', 'Local')
     const userData: string = paths.join(home, 'app-data', 'Hermes')
-    const base: string = platform === 'win32' ? paths.join(local, 'aro') : paths.join(home, '.aro')
+    const base: string = platform === 'win32' ? paths.join(local, 'olyqa') : paths.join(home, '.olyqa')
 
     for (const suffix of ['', '-asdfasdf', 'magic-test', ' spaced ']) {
       const env: NodeJS.ProcessEnv = { LOCALAPPDATA: local, HERMES_DATA_DIR_SUFFIX: suffix }
@@ -55,7 +55,7 @@ test('explicit homes and userData retain precedence, and suffixed Windows homes 
 
   const windowsHome: string = 'C:\\Users\\test'
   const windowsEnv: NodeJS.ProcessEnv = { HERMES_DATA_DIR_SUFFIX: 'magic-test' }
-  const expected: string = path.win32.join(windowsHome, 'AppData', 'Local', 'aromagic-test')
+  const expected: string = path.win32.join(windowsHome, 'AppData', 'Local', 'olyqamagic-test')
 
   assert.equal(
     resolveDesktopHermesHome({
@@ -83,7 +83,7 @@ test('a separate Hermes Agent install in ~/.hermes is never adopted as the OLYQA
 
   assert.equal(
     resolveDesktopHermesHome({ home: windowsHome, env, platform: 'win32', directoryExists: (dir: string): boolean => dir.endsWith('.hermes') }),
-    'C:\\Users\\test\\AppData\\Local\\aro'
+    'C:\\Users\\test\\AppData\\Local\\olyqa'
   )
 })
 
@@ -98,4 +98,14 @@ test('a home whose runtime is an upstream Hermes checkout is foreign; an OLYQA o
   assert.equal(isForeignHermesHome(home, target => aro.has(target)), false)
   assert.equal(isForeignHermesHome(home, () => false), false)
   assert.equal(isForeignHermesHome(undefined, () => true), false)
+})
+
+test('an updated pre-1.0.0 install keeps ~/.aro until ~/.olyqa exists', (): void => {
+  const home = '/home/test'
+  const legacyOnly = (candidate: string): boolean => candidate === '/home/test/.aro/config.yaml'
+  assert.equal(platformDefaultHermesHome(home, {}, 'linux', legacyOnly), '/home/test/.aro')
+
+  const both = (candidate: string): boolean => legacyOnly(candidate) || candidate === '/home/test/.olyqa'
+  assert.equal(platformDefaultHermesHome(home, {}, 'linux', both), '/home/test/.olyqa')
+  assert.equal(platformDefaultHermesHome(home, {}, 'linux', (): boolean => false), '/home/test/.olyqa')
 })

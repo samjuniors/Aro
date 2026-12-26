@@ -173,7 +173,7 @@ Older OLYQA versions used a per-tool `use_gateway: true` boolean to route throug
 
 ### Self-hosted gateway (advanced)
 
-Running your own Nous-compatible gateway? Override endpoints in `~/.aro/.env`:
+Running your own Nous-compatible gateway? Override endpoints in `~/.olyqa/.env`:
 
 ```bash
 TOOL_GATEWAY_DOMAIN=your-domain.example.com

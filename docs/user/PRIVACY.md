@@ -21,8 +21,8 @@ When you use OLYQA, your data only leaves your machine when you explicitly confi
 ---
 
 ## 3. Data Storage & Security
-- All conversations, subagent work-graphs, settings, and memory are stored locally in your user profile directory (`~/.aro`, or `%LOCALAPPDATA%\aro` on Windows).
-- On Windows, API keys are encrypted for your Windows account. On macOS and Linux they are stored in `~/.aro/.env`, protected by file permissions.
+- All conversations, subagent work-graphs, settings, and memory are stored locally in your user profile directory (`~/.olyqa`, or `%LOCALAPPDATA%\olyqa` on Windows).
+- On Windows, API keys are encrypted for your Windows account. On macOS and Linux they are stored in `~/.olyqa/.env`, protected by file permissions.
 - You can clear all local data at any time by deleting that folder.
 
 ---

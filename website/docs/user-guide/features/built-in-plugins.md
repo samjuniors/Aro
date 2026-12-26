@@ -7,7 +7,7 @@ description: "Plugins shipped with OLYQA that run automatically via lifecycle ho
 
 # Built-in Plugins
 
-OLYQA ships a small set of plugins bundled with the repository. They live under `<repo>/plugins/<name>/` and load automatically alongside user-installed plugins in `~/.aro/plugins/`. They use the same plugin surface as third-party plugins — hooks, tools, slash commands — just maintained in-tree.
+OLYQA ships a small set of plugins bundled with the repository. They live under `<repo>/plugins/<name>/` and load automatically alongside user-installed plugins in `~/.olyqa/plugins/`. They use the same plugin surface as third-party plugins — hooks, tools, slash commands — just maintained in-tree.
 
 See the [Plugins](./plugins.md) page for the general plugin system, and [Build an OLYQA Plugin](../../developer-guide/plugins/index.md) to write your own.
 
@@ -16,7 +16,7 @@ See the [Plugins](./plugins.md) page for the general plugin system, and [Build a
 The `PluginManager` scans four sources, in order:
 
 1. **Bundled** — `<repo>/plugins/<name>/` (what this page documents)
-2. **User** — `~/.aro/plugins/<name>/`
+2. **User** — `~/.olyqa/plugins/<name>/`
 3. **Project** — `./.hermes/plugins/<name>/` (requires `HERMES_ENABLE_PROJECT_PLUGINS=1`)
 4. **Pip entry points** — `hermes_agent.plugins`
 
@@ -32,7 +32,7 @@ Bundled plugins ship disabled. Discovery finds them (they appear in `olyqa plugi
 olyqa plugins enable disk-cleanup
 ```
 
-Or via `~/.aro/config.yaml`:
+Or via `~/.olyqa/config.yaml`:
 
 ```yaml
 plugins:
@@ -169,7 +169,7 @@ python olyqa plugins enable observability/langfuse
 ```
 
 Use `. .\activate.ps1` for PowerShell activation. Then put the credentials in
-the active home's `.env` (`$HERMES_HOME/.env`, normally `~/.aro/.env`):
+the active home's `.env` (`$HERMES_HOME/.env`, normally `~/.olyqa/.env`):
 
 ```bash
 HERMES_LANGFUSE_PUBLIC_KEY=pk-lf-...
@@ -284,7 +284,7 @@ Lets the agent **join, transcribe, and participate in Google Meet calls** — ta
 - A headless virtual participant that joins a Meet URL using browser automation
 - Live transcription derived from Meet's own live captions (the bot never decodes the meeting audio, so no STT billing — and captions are lossy and English-biased)
 - A `meet_join` / `meet_status` / `meet_transcript` / `meet_leave` / `meet_say` toolset the agent invokes to join calls, poll the live transcript, and act on what it heard
-- Post-meeting artifacts (transcript, status) saved under `~/.aro/workspace/meetings/<meeting_id>/`
+- Post-meeting artifacts (transcript, status) saved under `~/.olyqa/workspace/meetings/<meeting_id>/`
 
 **Setup:**
 
@@ -306,7 +306,7 @@ The agent kicks off the meeting join, streams the transcription back into its co
 
 **When to use it:** recurring standups where you want a bot to transcribe + summarize for async attendees; deposition-style interviews where you want structured notes; any case where you'd otherwise need Fireflies / Otter / Grain. When you'd rather not have an AI listening in — don't enable it.
 
-**Disabling:** `olyqa plugins disable google_meet`. Any saved transcripts stay in `~/.aro/workspace/meetings/` until you remove them.
+**Disabling:** `olyqa plugins disable google_meet`. Any saved transcripts stay in `~/.olyqa/workspace/meetings/` until you remove them.
 
 ### hermes-achievements
 
@@ -314,7 +314,7 @@ Adds a **Steam-style achievements tab to the dashboard** — 60+ collectible, ti
 
 **How it works:**
 
-- Scans your entire `~/.aro/state.db` session history on the dashboard backend
+- Scans your entire `~/.olyqa/state.db` session history on the dashboard backend
 - Per-session stats are cached by `(started_at, last_active)` fingerprint, so only new or changed sessions re-analyze on subsequent scans
 - First-ever scan runs in a background thread — the dashboard never blocks waiting for it, even on databases with thousands of sessions
 - Unlock state is persisted to `$HERMES_HOME/plugins/hermes-achievements/state.json`
@@ -357,13 +357,13 @@ Adds a **Steam-style achievements tab to the dashboard** — 60+ collectible, ti
 
 **Enabling:** Nothing to enable — `hermes-achievements` is a dashboard-only plugin (no lifecycle hooks, no model-visible tools). It auto-registers as a tab in `olyqa dashboard` on first launch. The `plugins.enabled` config only gates lifecycle/tool plugins; dashboard plugins are discovered purely via their `dashboard/manifest.json`.
 
-**Opting out:** Delete or rename `plugins/hermes-achievements/dashboard/manifest.json`, or override it with a user plugin of the same name in `~/.aro/plugins/hermes-achievements/` that ships no dashboard. The plugin's state files under `$HERMES_HOME/plugins/hermes-achievements/` survive — reinstalling preserves your unlock history.
+**Opting out:** Delete or rename `plugins/hermes-achievements/dashboard/manifest.json`, or override it with a user plugin of the same name in `~/.olyqa/plugins/hermes-achievements/` that ships no dashboard. The plugin's state files under `$HERMES_HOME/plugins/hermes-achievements/` survive — reinstalling preserves your unlock history.
 
 ## Adding a bundled plugin
 
 Bundled plugins are written exactly like any other OLYQA plugin — see [Build an OLYQA Plugin](../../developer-guide/plugins/index.md). The only differences are:
 
-- Directory lives at `<repo>/plugins/<name>/` instead of `~/.aro/plugins/<name>/`
+- Directory lives at `<repo>/plugins/<name>/` instead of `~/.olyqa/plugins/<name>/`
 - Manifest source is reported as `bundled` in `olyqa plugins list`
 - User plugins with the same name override the bundled version
 

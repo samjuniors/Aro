@@ -4083,6 +4083,16 @@ export const frOverrides = {
     addConnector: 'Ajouter un connecteur'
   },
   aroWorkStrip: {
+    pr: number => `Pull request n° ${number}`,
+    checks: {
+      cancel: count => `${count} annulées`,
+      fail: count => `${count} en échec`,
+      pass: count => `${count} réussies`,
+      pending: count => `${count} en cours`,
+      skipping: count => `${count} ignorées`
+    },
+    noChecks: "Aucune vérification n'a été lancée sur cette pull request.",
+    openPr: 'Ouvrir sur GitHub',
     ready: 'Prêt',
     working: 'En cours',
     waiting: 'En attente de vous',
@@ -6322,7 +6332,7 @@ export const frOverrides = {
       reject: 'Rejeter',
       alwaysTitle: 'Toujours autoriser cette commande ?',
       alwaysDescription: pattern =>
-        `Cela ajoute le motif « ${pattern} » à votre liste d'autorisation permanente (~/.aro/config.yaml). OLYQA ne redemandera plus pour ce type de commande — que ce soit dans cette session ou dans une session future.`,
+        `Cela ajoute le motif « ${pattern} » à votre liste d'autorisation permanente (~/.olyqa/config.yaml). OLYQA ne redemandera plus pour ce type de commande — que ce soit dans cette session ou dans une session future.`,
       alwaysAllow: 'Toujours autoriser'
     },
     clarify: {

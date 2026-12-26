@@ -112,7 +112,7 @@ This resolver is the main reason OLYQA can share auth/runtime logic between:
 
 ## AI Gateway
 
-Set `AI_GATEWAY_API_KEY` in `~/.aro/.env` and run with `--provider ai-gateway`. OLYQA fetches available models from the gateway's `/models` endpoint, filtering to language models with tool-use support.
+Set `AI_GATEWAY_API_KEY` in `~/.olyqa/.env` and run with `--provider ai-gateway`. OLYQA fetches available models from the gateway's `/models` endpoint, filtering to language models with tool-use support.
 
 ## OpenRouter, AI Gateway, and custom OpenAI-compatible base URLs
 

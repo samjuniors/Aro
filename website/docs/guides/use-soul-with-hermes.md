@@ -44,7 +44,7 @@ A good rule:
 OLYQA now uses only the global SOUL file for the current instance:
 
 ```text
-~/.aro/SOUL.md
+~/.olyqa/SOUL.md
 ```
 
 If you run OLYQA with a custom home directory, it becomes:
@@ -214,13 +214,13 @@ This is the most common mistake.
 ## How to edit it
 
 ```bash
-nano ~/.aro/SOUL.md
+nano ~/.olyqa/SOUL.md
 ```
 
 or
 
 ```bash
-vim ~/.aro/SOUL.md
+vim ~/.olyqa/SOUL.md
 ```
 
 Then restart OLYQA or start a new session.
@@ -240,7 +240,7 @@ That iterative approach works better than trying to design the perfect personali
 ### I edited SOUL.md but OLYQA still sounds the same
 
 Check:
-- you edited `~/.aro/SOUL.md` or `$HERMES_HOME/SOUL.md`
+- you edited `~/.olyqa/SOUL.md` or `$HERMES_HOME/SOUL.md`
 - not some repo-local `SOUL.md`
 - the file is not empty
 - your session was restarted after the edit

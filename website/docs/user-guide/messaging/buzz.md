@@ -18,7 +18,7 @@ Inbound messages arrive over a persistent NIP-42-authenticated Nostr WebSocket s
 
 ## Configure OLYQA
 
-You can configure Buzz two ways — the `gateway` block in `config.yaml` (canonical) or environment variables (which override it). The private key is a **secret** and always belongs in `~/.aro/.env`.
+You can configure Buzz two ways — the `gateway` block in `config.yaml` (canonical) or environment variables (which override it). The private key is a **secret** and always belongs in `~/.olyqa/.env`.
 
 ### Option A — config.yaml
 
@@ -39,7 +39,7 @@ gateway:
         allowed_users: []          # empty = allow all; hex pubkeys or npubs
 ```
 
-Plus, in `~/.aro/.env`:
+Plus, in `~/.olyqa/.env`:
 
 ```
 BUZZ_PRIVATE_KEY=nsec1...

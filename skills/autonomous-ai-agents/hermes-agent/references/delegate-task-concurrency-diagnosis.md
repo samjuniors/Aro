@@ -43,7 +43,7 @@ When a user says "delegate is capped at N":
 olyqa config get delegation.max_concurrent_children
 
 # 2. Did OLYQA's truncator or rejector actually fire?
-grep -E "Truncated.*delegate_task|Too many tasks" ~/.aro/logs/agent.log | tail
+grep -E "Truncated.*delegate_task|Too many tasks" ~/.olyqa/logs/agent.log | tail
 # If neither line appears, neither cap path executed.
 
 # 3. Confirm the resolver returns what config says (in venv with hermes on path)

@@ -724,6 +724,51 @@ async function reviewPrList(repoPath, ghBin, branches, numbers) {
   return { ghReady: true, prs }
 }
 
+// The current branch's PR and its CI checks. null = could not ask (offline, gh missing or signed out), so the
+// caller keeps what it had; `pr: null` = the branch has no PR. Mirrors web_git.review_pr_checks.
+async function reviewPrChecks(repoPath, ghBin) {
+  let cwd
+
+  try {
+    cwd = resolveRequestedPathForIpc(repoPath, { purpose: 'Review PR checks' })
+  } catch {
+    return null
+  }
+
+  const view = await runGh(['pr', 'view', '--json', PR_NODE_FIELDS.replaceAll(' ', ',')], cwd, ghBin)
+
+  if (!view.ok) {
+    return /no pull requests found/i.test(view.stderr) ? { checks: [], pr: null } : null
+  }
+
+  try {
+    const pr = prPayload(JSON.parse(view.stdout))
+
+    if (pr.state !== 'open') {
+      return { checks: [], pr }
+    }
+
+    // Exits 8 while checks run and 1 when one failed, with the list on stdout either way.
+    const res = await runGh(['pr', 'checks', String(pr.number), '--json', 'name,workflow,bucket,link'], cwd, ghBin)
+
+    if (!res.stdout.trim()) {
+      // "unknown flag": a gh too old for --json here still has a PR to show.
+      return /no checks reported|unknown flag/i.test(res.stderr) ? { checks: [], pr } : null
+    }
+
+    const checks = JSON.parse(res.stdout).map(check => ({
+      bucket: String(check.bucket || ''),
+      name: String(check.name || ''),
+      url: String(check.link || ''),
+      workflow: String(check.workflow || '')
+    }))
+
+    return { checks, pr }
+  } catch {
+    return null
+  }
+}
+
 // Create a PR for the current branch (pushing first so gh has a remote ref),
 // letting gh fill title/body from the commits. Returns the new PR url.
 async function reviewCreatePr(repoPath, gitBin, ghBin) {
@@ -862,6 +907,7 @@ export {
   reviewCreatePr,
   reviewDiff,
   reviewList,
+  reviewPrChecks,
   reviewPrList,
   reviewPush,
   reviewRevert,

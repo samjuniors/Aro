@@ -44,7 +44,7 @@ Multilingual trigger examples (not exhaustive):
 
 ## Prerequisites
 
-Before using the pipeline, verify these are set in `${HERMES_HOME:-~/.aro}/.env`:
+Before using the pipeline, verify these are set in `${HERMES_HOME:-~/.olyqa}/.env`:
 
 ```bash
 MSGRAPH_TENANT_ID=...

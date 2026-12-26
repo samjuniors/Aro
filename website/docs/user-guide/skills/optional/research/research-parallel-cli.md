@@ -187,7 +187,7 @@ Useful constraints:
 If you expect follow-up questions, save output:
 
 ```bash
-parallel-cli search "latest React 19 changes" --json -o ~/.aro/cache/scratch/react-19-search.json
+parallel-cli search "latest React 19 changes" --json -o ~/.olyqa/cache/scratch/react-19-search.json
 ```
 
 When summarizing results:
@@ -406,6 +406,6 @@ parallel-cli config auto-update-check off
 - Do not cite sources not present in the CLI output.
 - `login` may require PTY/browser interaction.
 - Prefer foreground execution for short tasks; do not overuse background processes.
-- For large result sets, save JSON to `~/.aro/cache/scratch/*.json` (the OLYQA scratch dir) instead of stuffing everything into context.
+- For large result sets, save JSON to `~/.olyqa/cache/scratch/*.json` (the OLYQA scratch dir) instead of stuffing everything into context.
 - Do not silently choose Parallel when OLYQA native tools are already sufficient.
 - Remember this is a vendor workflow that usually requires account auth and paid usage beyond the free tier.

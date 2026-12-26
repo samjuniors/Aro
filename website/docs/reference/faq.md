@@ -30,7 +30,7 @@ OLYQA works with any OpenAI-compatible API. Supported providers include:
 - **MiniMax** — global and China endpoints
 - **Local models** — via [Ollama](https://ollama.com/), [vLLM](https://docs.vllm.ai/), [llama.cpp](https://github.com/ggerganov/llama.cpp), [SGLang](https://github.com/sgl-project/sglang), or any OpenAI-compatible server
 
-Set your provider with `olyqa model` or by editing `~/.aro/.env`. See the [Environment Variables](./environment-variables.md) reference for all provider keys.
+Set your provider with `olyqa model` or by editing `~/.olyqa/.env`. See the [Environment Variables](./environment-variables.md) reference for all provider keys.
 
 ### Does it work on Windows/Android/my platform??
 See **[Platform Support](../getting-started/platform-support.md)** for the full platform availability matrix.
@@ -55,7 +55,7 @@ See:
 
 ### Is my data sent anywhere?
 
-API calls go **only to the LLM provider you configure** (e.g., OpenRouter, your local Ollama instance). OLYQA does not collect telemetry, usage data, or analytics. Your conversations, memory, and skills are stored locally in `~/.aro/`.
+API calls go **only to the LLM provider you configure** (e.g., OpenRouter, your local Ollama instance). OLYQA does not collect telemetry, usage data, or analytics. Your conversations, memory, and skills are stored locally in `~/.olyqa/`.
 
 ### Can I use it offline / with local models?
 
@@ -166,7 +166,7 @@ For a managed-install error, run `olyqa doctor` and use that installation's
 
 **Cause:** OLYQA builds a per-session environment snapshot by running `bash -l` once at startup. A bash login shell reads `/etc/profile`, `~/.bash_profile`, and `~/.profile`, but **does not source `~/.bashrc`** — so tools that install themselves there (`nvm`, `asdf`, `pyenv`, `cargo`, custom `PATH` exports) stay invisible to the snapshot. This most commonly happens when OLYQA runs under systemd or in a minimal shell where nothing has pre-loaded the interactive shell profile.
 
-**Solution:** OLYQA auto-sources `~/.bashrc` by default. If that's not enough — e.g. you're a zsh user whose PATH lives in `~/.zshrc`, or you init `nvm` from a standalone file — list the extra files to source in `~/.aro/config.yaml`:
+**Solution:** OLYQA auto-sources `~/.bashrc` by default. If that's not enough — e.g. you're a zsh user whose PATH lives in `~/.zshrc`, or you init `nvm` from a standalone file — list the extra files to source in `~/.olyqa/config.yaml`:
 
 ```yaml
 terminal:
@@ -298,7 +298,7 @@ olyqa config set OPENROUTER_API_KEY sk-or-v1-xxxxxxxxxxxx
 ```
 
 :::warning
-Make sure the key matches the provider. An OpenAI key won't work with OpenRouter and vice versa. Check `~/.aro/.env` for conflicting entries.
+Make sure the key matches the provider. An OpenAI key won't work with OpenRouter and vice versa. Check `~/.olyqa/.env` for conflicting entries.
 :::
 
 #### Model not available / model not found
@@ -353,7 +353,7 @@ Look at the CLI startup line — it shows the detected context length (e.g., `�
 To fix context detection, set it explicitly:
 
 ```yaml
-# In ~/.aro/config.yaml
+# In ~/.olyqa/config.yaml
 model:
   default: your-model-name
   context_length: 131072  # your model's actual context window
@@ -433,7 +433,7 @@ olyqa gateway status
 olyqa gateway start
 
 # Check logs for errors
-cat ~/.aro/logs/gateway.log | tail -50
+cat ~/.olyqa/logs/gateway.log | tail -50
 ```
 
 #### Messages not delivering
@@ -442,7 +442,7 @@ cat ~/.aro/logs/gateway.log | tail -50
 
 **Solution:**
 - Verify your bot token is valid with `olyqa gateway setup`
-- Check gateway logs: `cat ~/.aro/logs/gateway.log | tail -50`
+- Check gateway logs: `cat ~/.olyqa/logs/gateway.log | tail -50`
 - For webhook-based platforms (Slack, WhatsApp), ensure your server is publicly accessible
 
 #### Allowlist confusion — who can talk to the bot?
@@ -457,7 +457,7 @@ cat ~/.aro/logs/gateway.log | tail -50
 | **DM pairing** | First user to message in DM claims exclusive access |
 | **Open** | Anyone can interact (not recommended for production) |
 
-Configure in `~/.aro/config.yaml` under your gateway's settings. See the [Messaging docs](../user-guide/messaging/index.md).
+Configure in `~/.olyqa/config.yaml` under your gateway's settings. See the [Messaging docs](../user-guide/messaging/index.md).
 
 #### Gateway won't start
 
@@ -466,7 +466,7 @@ Configure in `~/.aro/config.yaml` under your gateway's settings. See the [Messag
 **Solution:**
 ```bash
 # Install core messaging gateway dependencies
-cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"  # Telegram, Discord, Slack, and shared gateway deps
+cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"  # Telegram, Discord, Slack, and shared gateway deps
 
 # Check for port conflicts
 lsof -i :8080
@@ -490,7 +490,7 @@ tmux new -s hermes 'olyqa gateway run'
 # Reattach later: tmux attach -t hermes
 
 # Option 3: Background via nohup
-nohup olyqa gateway run > ~/.aro/logs/gateway.log 2>&1 &
+nohup olyqa gateway run > ~/.olyqa/logs/gateway.log 2>&1 &
 ```
 
 If you want to try systemd anyway, make sure it's enabled:
@@ -592,7 +592,7 @@ olyqa chat --continue
 **Solution:**
 ```bash
 # Ensure MCP dependencies are installed (already included in standard install)
-cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
+cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 # For npm-based servers, ensure Node.js is available
 node --version
@@ -602,7 +602,7 @@ npx --version
 npx -y @modelcontextprotocol/server-filesystem /path/to/allowed/dir
 ```
 
-Verify your `~/.aro/config.yaml` MCP configuration:
+Verify your `~/.olyqa/config.yaml` MCP configuration:
 ```yaml
 mcp_servers:
   filesystem:
@@ -663,7 +663,7 @@ If an MCP server crashes mid-request, OLYQA will report a timeout. Check the ser
 
 ### How do profiles differ from just setting HERMES_HOME?
 
-Profiles are a managed layer on top of `HERMES_HOME`. You *could* manually set `HERMES_HOME=/some/path` before every command, but profiles handle all the plumbing for you: creating the directory structure, generating shell aliases (`hermes-work`), tracking the active profile in `~/.aro/active_profile`, and syncing skill updates across all profiles automatically. They also integrate with tab completion so you don't have to remember paths.
+Profiles are a managed layer on top of `HERMES_HOME`. You *could* manually set `HERMES_HOME=/some/path` before every command, but profiles handle all the plumbing for you: creating the directory structure, generating shell aliases (`hermes-work`), tracking the active profile in `~/.olyqa/active_profile`, and syncing skill updates across all profiles automatically. They also integrate with tab completion so you don't have to remember paths.
 
 ### Can two profiles share the same bot token?
 
@@ -682,7 +682,7 @@ This isolation is also the reason to never run two agents against the *same* pro
 
 ### How many profiles can I run?
 
-There is no hard limit. Each profile is a directory under `~/.aro/profiles/` that carries at least one identity file (`config.yaml`, `.env`, `SOUL.md`, `profile.yaml`, `auth.json` or `state.db`); a bare directory without one (a leftover from a log rotation or cron tick) is not a profile — it is not listed or served, `-p <name>` reports it as missing, and `olyqa profile create <name>` refuses to overwrite it until you move or remove it. The practical limit depends on your disk space and how many concurrent gateways your system can handle (each gateway is a lightweight Python process). Running dozens of profiles is fine; each idle profile uses no resources.
+There is no hard limit. Each profile is a directory under `~/.olyqa/profiles/` that carries at least one identity file (`config.yaml`, `.env`, `SOUL.md`, `profile.yaml`, `auth.json` or `state.db`); a bare directory without one (a leftover from a log rotation or cron tick) is not a profile — it is not listed or served, `-p <name>` reports it as missing, and `olyqa profile create <name>` refuses to overwrite it until you move or remove it. The practical limit depends on your disk space and how many concurrent gateways your system can handle (each gateway is a lightweight Python process). Running dozens of profiles is fine; each idle profile uses no resources.
 
 ---
 
@@ -692,7 +692,7 @@ There is no hard limit. Each profile is a directory under `~/.aro/profiles/` tha
 
 **Scenario:** You use GPT-5.4 as your daily driver, but Gemini or Grok writes better social media content. Manually switching models every time is tedious.
 
-**Solution: Delegation config.** OLYQA can route subagents to a different model automatically. Set this in `~/.aro/config.yaml`:
+**Solution: Delegation config.** OLYQA can route subagents to a different model automatically. Set this in `~/.olyqa/config.yaml`:
 
 ```yaml
 delegation:
@@ -866,7 +866,7 @@ SQLite sidecars regenerate locally. The exclusions do not remove `.env` or
 
 **Manual fallback (rsync):** If you prefer to copy files directly, exclude the code repo:
 ```bash
-rsync -av --exclude='hermes-agent' ~/.aro/ newmachine:~/.aro/
+rsync -av --exclude='hermes-agent' ~/.olyqa/ newmachine:~/.olyqa/
 ```
 
 :::tip

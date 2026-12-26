@@ -147,5 +147,5 @@ Plugin- and provider-supplied subcommands (e.g. `hermes photon setup`) only appe
 | Skills catalog | `olyqa skills browse` · [Skills catalog](https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/reference/skills-catalog.md) |
 | Provider setup | `olyqa model` · [Providers guide](https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/integrations/providers.md) |
 | Env variables | `olyqa config env-path` · [Env vars reference](https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/reference/environment-variables.md) |
-| Gateway logs | `~/.aro/logs/gateway.log` (or `olyqa logs`) |
+| Gateway logs | `~/.olyqa/logs/gateway.log` (or `olyqa logs`) |
 | Sessions | `olyqa sessions browse` (reads state.db) |

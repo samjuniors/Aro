@@ -12,7 +12,7 @@ olyqa gateway setup      # pick A2A, or:
 ```
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 gateway:
   platforms:
     a2a:
@@ -65,8 +65,8 @@ via `tasks/get`.
   cannot invoke operator slash commands.
 - Outbound text is scrubbed of credential-shaped strings.
 - Push callbacks are SSRF-guarded and HMAC-SHA256 signed (`X-A2A-Signature`).
-- Every exchange is logged to `~/.aro/a2a_audit.jsonl`.
-- Conversations persist to `~/.aro/a2a_conversations/` — they survive context
+- Every exchange is logged to `~/.olyqa/a2a_audit.jsonl`.
+- Conversations persist to `~/.olyqa/a2a_conversations/` — they survive context
   compaction and restarts (`a2a_history` recalls them).
 
 ## Env vars

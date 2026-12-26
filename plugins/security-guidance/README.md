@@ -43,7 +43,7 @@ Plugins are opt-in. Add it to your allow-list:
 
 ```bash
 olyqa plugins enable security-guidance
-# or edit ~/.aro/config.yaml manually:
+# or edit ~/.olyqa/config.yaml manually:
 plugins:
   enabled:
     - security-guidance

@@ -17,7 +17,7 @@ For manual source-checkout setup, see the
 
 ## Required credentials
 
-Set these in `~/.aro/.env` (or via `olyqa tools`):
+Set these in `~/.olyqa/.env` (or via `olyqa tools`):
 
 ```bash
 HERMES_LANGFUSE_PUBLIC_KEY=pk-lf-...

@@ -4063,6 +4063,16 @@ export const esOverrides = {
     addConnector: 'Añadir un conector'
   },
   aroWorkStrip: {
+    pr: number => `Pull request #${number}`,
+    checks: {
+      cancel: count => `${count} canceladas`,
+      fail: count => `${count} fallidas`,
+      pass: count => `${count} correctas`,
+      pending: count => `${count} en curso`,
+      skipping: count => `${count} omitidas`
+    },
+    noChecks: 'No se ha ejecutado ninguna comprobación en este pull request.',
+    openPr: 'Abrir en GitHub',
     ready: 'Listo',
     working: 'Trabajando',
     waiting: 'Esperándote',
@@ -6301,7 +6311,7 @@ export const esOverrides = {
       reject: 'Rechazar',
       alwaysTitle: '¿Permitir siempre este comando?',
       alwaysDescription: pattern =>
-        `Esto añade el patrón “${pattern}” a tu allowlist permanente (~/.aro/config.yaml). OLYQA no volverá a preguntar por comandos como este, ni en esta sesión ni en futuras.`,
+        `Esto añade el patrón “${pattern}” a tu allowlist permanente (~/.olyqa/config.yaml). OLYQA no volverá a preguntar por comandos como este, ni en esta sesión ni en futuras.`,
       alwaysAllow: 'Permitir siempre'
     },
     clarify: {

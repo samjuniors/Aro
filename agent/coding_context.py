@@ -80,6 +80,16 @@ _EDIT_FORMAT_GUIDANCE: dict[str, tuple[tuple[str, ...], str]] = {
     ),
 }
 
+_TODO_SENTENCE = (
+    "- Plan first: when a request needs three or more steps, write them all with `todo_list` before "
+    "your first edit. Keep exactly one step `in_progress`, and mark it `completed` as soon as it is "
+    "verified, before you start the next. The user follows this list live. Skip it for smaller requests."
+)
+# `todo_list` is deferred by default (tools.tool_search.defer): only reachable through the bridge.
+_TODO_BRIDGE_SENTENCE = (
+    " Call `todo_list` through `tool_call`, with `todos`: a list of {id, content, status}; "
+    "add `merge: true` to update steps by id."
+)
 # Operating brief. Tool names referenced here are in the coding toolset and _HERMES_CORE_TOOLS.
 CODING_AGENT_GUIDANCE = (
     "You are a coding agent pairing with the user inside their codebase. "
@@ -120,8 +130,8 @@ CODING_AGENT_GUIDANCE = (
     "paths for the same flaw and fix the class, not just the reported site.\n"
     "- When fixing linter/type errors on a file, stop after about three "
     "attempts on the same file and ask the user rather than looping.\n"
-    "- Track multi-step work with `todo_list`. Reference code as `path:line` instead "
-    "of pasting whole files.\n"
+    f"{_TODO_SENTENCE}\n"
+    "- Reference code as `path:line` instead of pasting whole files.\n"
     "\n"
     "Respect the user's repo: don't commit, push, or rewrite history unless "
     "asked, and never read, print, or commit secrets — leave `.env` and "
@@ -130,11 +140,6 @@ CODING_AGENT_GUIDANCE = (
     "`git branch` before relying on it. Be concise: lead with the change or "
     "answer, not a preamble."
 )
-_TODO_SENTENCE = (
-    "- Track multi-step work with `todo_list`. Reference code as "
-    "`path:line` instead of pasting whole files."
-)
-_NO_TODO_SENTENCE = "- Reference code as `path:line` instead of pasting whole files."
 # Clearly non-coding skill categories (deny-list; coding-adjacent and custom ones keep full entries).
 _NON_CODING_SKILL_CATEGORIES = (
     "apple", "communication", "cooking", "creative", "email", "finance", "gaming", "gifs", "health", "media",
@@ -323,12 +328,14 @@ class RuntimeMode:
             return None
         return [self.profile.toolset, *_enabled_mcp_servers(config)]
 
-    def system_prompt_parts(self, valid_tool_names=None, workspace_block: Optional[str] = None) -> tuple[list[str], list[str], list[str]]:
+    def system_prompt_parts(self, valid_tool_names=None, workspace_block: Optional[str] = None,
+                            deferred_tool_names=frozenset()) -> tuple[list[str], list[str], list[str]]:
         """Return (prefix, workspace, trailing) posture blocks in the historical flat order —
         brief, snapshot, operator instructions — so prompt assembly can put a cache boundary
         before the snapshot without changing persisted bytes. The brief carries the model-family
         edit-format nudge (one cached string); ``valid_tool_names`` drops the ``todo_list``
-        sentence when that tool isn't loaded; operator instructions ride their own block so
+        sentence when that tool isn't loaded, and ``deferred_tool_names`` (reached only through the
+        ``tool_call`` bridge) keeps it with the way to call it; operator instructions ride their own block so
         the brief stays byte-stable. ``workspace_block`` replays a snapshot the caller already
         pinned at session start (``""`` = no workspace) instead of re-running the git probe;
         ``None`` probes."""
@@ -338,7 +345,8 @@ class RuntimeMode:
         if self.profile.guidance:
             brief = self.profile.guidance
             if valid_tool_names is not None and "todo_list" not in valid_tool_names:
-                brief = brief.replace(_TODO_SENTENCE, _NO_TODO_SENTENCE)
+                bridged = "todo_list" in deferred_tool_names
+                brief = brief.replace(f"{_TODO_SENTENCE}\n", f"{_TODO_SENTENCE}{_TODO_BRIDGE_SENTENCE}\n" if bridged else "")
             family = _model_family(self.model)
             if family is not None:
                 brief = f"{brief}\n{_EDIT_FORMAT_GUIDANCE[family][1]}"
@@ -399,11 +407,13 @@ def coding_selection(*, platform: Optional[str] = None, cwd: Optional[str | Path
 def coding_system_prompt_parts(
     *, platform: Optional[str] = None, cwd: Optional[str | Path] = None, config: Optional[dict[str, Any]] = None,
     model: Optional[str] = None, valid_tool_names=None, workspace_block: Optional[str] = None,
+    deferred_tool_names=frozenset(),
 ) -> tuple[list[str], list[str], list[str]]:
     """Return coding prefix, workspace snapshot, and trailing guidance.  ``workspace_block``
     replays the caller's pinned session-start snapshot instead of probing git again."""
     mode = resolve_runtime_mode(platform=platform, cwd=cwd, config=config, model=model)
-    return mode.system_prompt_parts(valid_tool_names=valid_tool_names, workspace_block=workspace_block)
+    return mode.system_prompt_parts(valid_tool_names=valid_tool_names, workspace_block=workspace_block,
+                                    deferred_tool_names=deferred_tool_names)
 
 
 def coding_compact_skill_categories(*, platform: Optional[str] = None, cwd: Optional[str | Path] = None, config: Optional[dict[str, Any]] = None) -> frozenset[str]:

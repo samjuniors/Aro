@@ -4,12 +4,19 @@ This file records notable, user-facing changes to OLYQA.
 
 ## [Unreleased]
 
-Planned as 1.0.1. See the [draft release notes](docs/releases/v1.0.1.md).
+## [1.0.1] — 2026-12-26
+
+See the [1.0.1 release notes](docs/releases/v1.0.1.md).
 
 - Supported platforms are now stated in the README and docs: the command line and terminal UI on Windows, macOS and Linux, and the desktop app on Windows (unsigned) with a Linux preview. Web and mobile apps are planned.
 - Desktop: the right sidebar has a single Threads and Context tab row, and project details moved into Context.
 - Desktop: the agent's reasoning is collapsed by default and opens on click. Files read and commands run stay visible.
 - Desktop: refreshed the chat panel and sidebar layout, and fixed the setup logo, title bar mark and overlapping hints.
+- Desktop: the chat shows what the agent is doing, with a separate motion for thinking, running commands, searching and writing, and an icon for each kind of step.
+- Desktop: code projects show the branch's pull request and its checks above the composer.
+- Desktop: in code projects the agent writes its task list before it starts, and the composer suggests a next message.
+- Terminal UI: redesigned with neutral colours and a `/theme` picker that previews themes live, each in light and dark. The old look is the `classic` theme.
+- Setup no longer asks to collect and send usage data.
 - Terminal UI: press `a` on a past session in the session picker to archive it, as the desktop app already allows.
 - Security: the desktop app moved from Electron 40, which no longer gets security fixes, to Electron 44, and Python and JavaScript packages with known vulnerabilities were updated.
 - Command line: `olyqa connectors` lists, connects and removes Nous account connectors, which only the desktop app could manage before.
@@ -17,6 +24,7 @@ Planned as 1.0.1. See the [draft release notes](docs/releases/v1.0.1.md).
 - Fixed new Nous free accounts starting on a model that is no longer available.
 - Fixed a crash when several agents sent their first request at the same time.
 - Fixed quitting the desktop app sometimes leaving a background agent process running.
+- OLYQA's data folder is now `~/.olyqa` (`%LOCALAPPDATA%\olyqa` on Windows). The installer copies your settings, keys, sessions, memories, skills and profiles from an earlier `~/.aro` once and leaves `~/.aro` untouched.
 
 ## [1.0.0] — 2026-12-22
 

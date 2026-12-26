@@ -54,15 +54,15 @@ You MUST run `maintain-subscriptions` on a schedule. Pick one of these three opt
 
 #### Option 1: OLYQA cron (recommended if you already run the OLYQA gateway)
 
-OLYQA ships a built-in cron scheduler. The `--no-agent` mode runs a script as the job (rather than using an LLM), and `--script` must point at a file under `~/.aro/scripts/`. First create the script:
+OLYQA ships a built-in cron scheduler. The `--no-agent` mode runs a script as the job (rather than using an LLM), and `--script` must point at a file under `~/.olyqa/scripts/`. First create the script:
 
 ```bash
-mkdir -p ~/.aro/scripts
-cat > ~/.aro/scripts/maintain-teams-subscriptions.sh <<'EOF'
+mkdir -p ~/.olyqa/scripts
+cat > ~/.olyqa/scripts/maintain-teams-subscriptions.sh <<'EOF'
 #!/usr/bin/env bash
 exec hermes teams-pipeline maintain-subscriptions
 EOF
-chmod +x ~/.aro/scripts/maintain-teams-subscriptions.sh
+chmod +x ~/.olyqa/scripts/maintain-teams-subscriptions.sh
 ```
 
 Then register a script-only cron job that runs every 12 hours (gives 6x headroom against the 72h expiry window):
@@ -127,7 +127,7 @@ systemctl list-timers hermes-teams-pipeline-maintain.timer
 0 */12 * * * /usr/local/bin/hermes teams-pipeline maintain-subscriptions >> /var/log/hermes/teams-pipeline-maintain.log 2>&1
 ```
 
-Make sure the cron environment has the `MSGRAPH_*` credentials. Simplest fix: source `~/.aro/.env` at the top of a wrapper script that crontab calls.
+Make sure the cron environment has the `MSGRAPH_*` credentials. Simplest fix: source `~/.olyqa/.env` at the top of a wrapper script that crontab calls.
 
 #### Verifying renewal is working
 

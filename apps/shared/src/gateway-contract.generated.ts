@@ -3558,6 +3558,7 @@ export interface LlmOneshotParams {
   task?: string | null
   temperature?: number | null
   max_tokens?: number | null
+  reasoning?: boolean | null
   session_id?: string | null
 }
 export interface LlmOneshotResult {

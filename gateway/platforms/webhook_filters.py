@@ -31,7 +31,7 @@ def _resolve_profile_path(path_value: Any) -> Optional[Path]:
         return None
     from hermes_constants import get_hermes_home
     hermes_home = get_hermes_home()
-    for alias in ("~/.aro", "~/.hermes"):  # ~/.hermes: configs written before the rename
+    for alias in ("~/.olyqa", "~/.aro", "~/.hermes"):  # ~/.aro, ~/.hermes: configs written before the renames
         if raw == alias or raw.startswith(alias + "/"):
             return hermes_home / raw[len(alias) + 1:]
     path = Path(raw).expanduser()
@@ -45,7 +45,7 @@ def _resolve_script_path(script_value: Any) -> tuple[Optional[Path], Optional[st
     from hermes_constants import get_hermes_home
     scripts_root = (get_hermes_home() / "scripts").resolve()
     raw_text = os.path.expandvars(script_value.strip())
-    if raw_text in ("~/.aro", "~/.hermes") or raw_text.startswith(("~/.aro/", "~/.hermes/")):
+    if raw_text in ("~/.olyqa", "~/.aro", "~/.hermes") or raw_text.startswith(("~/.olyqa/", "~/.aro/", "~/.hermes/")):
         mapped = _resolve_profile_path(raw_text)
         candidate = mapped.resolve() if mapped is not None else scripts_root
     else:

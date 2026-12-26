@@ -542,6 +542,8 @@ declare global {
           commitContext: (repoPath: string) => Promise<{ diff: string; recent: string }>
           push: (repoPath: string) => Promise<{ ok: boolean }>
           shipInfo: (repoPath: string) => Promise<HermesReviewShipInfo>
+          /** The current branch's PR with its CI checks; null when GitHub could not be asked. */
+          prChecks: (repoPath: string) => Promise<HermesPrChecks | null>
           // The PR on each of the given branches — plus any known only by
           // number — for badging a list of sessions in one request instead of
           // one `pr view` per checkout.
@@ -1785,6 +1787,19 @@ export interface HermesBranchPullRequest {
   state: string
   title: string
   url: string
+}
+
+export interface HermesPrCheck {
+  /** gh's own grouping of a check's state. */
+  bucket: 'cancel' | 'fail' | 'pass' | 'pending' | 'skipping' | (string & {})
+  name: string
+  url: string
+  workflow: string
+}
+
+export interface HermesPrChecks {
+  checks: HermesPrCheck[]
+  pr: HermesBranchPullRequest | null
 }
 
 export interface HermesRepoPullRequests {

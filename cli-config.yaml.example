@@ -1,5 +1,5 @@
 # OLYQA CLI Configuration
-# Copy settings from this example into ~/.aro/config.yaml, or use
+# Copy settings from this example into ~/.olyqa/config.yaml, or use
 # `olyqa config set <section.key> <value>` to update the active profile.
 # This file configures CLI behavior; only documented secret environment
 # variables in .env take precedence over their corresponding settings.
@@ -467,7 +467,7 @@ terminal:
 #   # chosen docker_image expects to start as root.
 #   docker_run_as_host_user: true
 #   # Optional: explicitly forward selected env vars into Docker.
-#   # These values come from your current shell first, then ~/.aro/.env.
+#   # These values come from your current shell first, then ~/.olyqa/.env.
 #   # Warning: anything forwarded here is visible to commands run in the container.
 #   docker_forward_env:
 #     - "GITHUB_TOKEN"
@@ -1039,7 +1039,7 @@ group_sessions_per_user: true
 # =============================================================================
 # Session Storage Retention (state.db)
 # =============================================================================
-# ~/.aro/state.db keeps every session, message, and tool call, plus the
+# ~/.olyqa/state.db keeps every session, message, and tool call, plus the
 # FTS5 search indexes. Since #54189, auto-pruning is ON by default so the file
 # stays bounded: at CLI/gateway/cron startup (at most once per
 # min_interval_hours) OLYQA deletes ENDED sessions whose last activity is
@@ -1156,9 +1156,9 @@ skills:
   creation_nudge_interval: 15
 
   # External skill directories — share skills across tools/agents without
-  # copying them into ~/.aro/skills/.  Each path is expanded (~ and ${VAR})
+  # copying them into ~/.olyqa/skills/.  Each path is expanded (~ and ${VAR})
   # and resolved to an absolute path.  External dirs are read-only: skill
-  # creation always writes to ~/.aro/skills/.  Local skills take precedence
+  # creation always writes to ~/.olyqa/skills/.  Local skills take precedence
   # when names collide.
   # external_dirs:
   #   - ~/.agents/skills
@@ -1612,7 +1612,7 @@ platform_toolsets:
 # =============================================================================
 # Text-to-Speech
 # =============================================================================
-# TTS defaults to Edge TTS unless changed in ~/.aro/config.yaml.
+# TTS defaults to Edge TTS unless changed in ~/.olyqa/config.yaml.
 # Gemini TTS supports persona/director prompt files, and Gemini 3.1 Flash TTS
 # can use a hidden auxiliary rewrite pass to insert expressive square-bracket
 # audio tags into the TTS script without showing tags in chat.
@@ -1631,7 +1631,7 @@ platform_toolsets:
 #     model: "gemini-3.1-flash-tts-preview"
 #     voice: "Kore"
 #     audio_tags: false
-#     persona_prompt_file: ""  # e.g. ~/.aro/tts/radio-host.md
+#     persona_prompt_file: ""  # e.g. ~/.olyqa/tts/radio-host.md
 #   xai:
 #     voice_id: "eve"       # built-in or custom voice ID from xAI Console
 #     language: "en"        # BCP-47 code ("en", "pt-BR") or "auto"
@@ -1827,7 +1827,7 @@ delegation:
 #
 # Requires: hermes plugins install honcho (Plastic Labs' plugin from the catalog)
 # Config: ~/.honcho/config.json (shared with Claude Code, Cursor, etc.)
-# API key: HONCHO_API_KEY in ~/.aro/.env or ~/.honcho/config.json
+# API key: HONCHO_API_KEY in ~/.olyqa/.env or ~/.honcho/config.json
 #
 # Hermes-specific overrides (optional — most config comes from ~/.honcho/config.json):
 # honcho: {}
@@ -1846,7 +1846,7 @@ display:
   #   new:     Show a tool indicator only when the tool changes (skip repeats)
   #   all:     Show every tool call with a short preview (default)
   #   verbose: Full args, results, and debug logs (same as /verbose)
-  #   log:     Silent in chat; append every tool call to ~/.aro/logs/tool_calls.log (gateway only)
+  #   log:     Silent in chat; append every tool call to ~/.olyqa/logs/tool_calls.log (gateway only)
   # Toggle at runtime with /verbose in the CLI
   # Independent of show_reasoning: hiding reasoning never hides tool rows.
   # Answer-only (just the final response) is show_reasoning: false plus
@@ -1991,7 +1991,7 @@ display:
   #   sisyphus       — Earthy stone-and-moss theme
   #   charizard      — Fiery orange dragon theme
   #
-  # Custom skins: drop a YAML file in ~/.aro/skins/<name>.yaml
+  # Custom skins: drop a YAML file in ~/.olyqa/skins/<name>.yaml
   # Schema (all fields optional, missing values inherit from default):
   #
   #   name: my-theme
@@ -2078,7 +2078,7 @@ display:
 #   on_session_finalize, on_session_reset, subagent_stop
 #
 # First-use consent: each (event, command) pair prompts once on a TTY, then
-# is persisted to ~/.aro/shell-hooks-allowlist.json.  Non-interactive
+# is persisted to ~/.olyqa/shell-hooks-allowlist.json.  Non-interactive
 # runs (gateway, cron) need --accept-hooks, HERMES_ACCEPT_HOOKS=1, or the
 # hooks_auto_accept key below.
 #
@@ -2088,15 +2088,15 @@ display:
 # hooks:
 #   pre_tool_call:
 #     - matcher: "terminal"
-#       command: "~/.aro/agent-hooks/block-rm-rf.sh"
+#       command: "~/.olyqa/agent-hooks/block-rm-rf.sh"
 #       timeout: 10
 #   post_tool_call:
 #     - matcher: "write_file|patch"
-#       command: "~/.aro/agent-hooks/auto-format.sh"
+#       command: "~/.olyqa/agent-hooks/auto-format.sh"
 #   pre_llm_call:
-#     - command: "~/.aro/agent-hooks/inject-cwd-context.sh"
+#     - command: "~/.olyqa/agent-hooks/inject-cwd-context.sh"
 #   subagent_stop:
-#     - command: "~/.aro/agent-hooks/log-orchestration.sh"
+#     - command: "~/.olyqa/agent-hooks/log-orchestration.sh"
 #
 # hooks_auto_accept: false
 
@@ -2158,7 +2158,7 @@ updates:
   # Explicit `olyqa update --check` and `olyqa update` remain available.
   check: true
   # Create a full HERMES_HOME zip before every `olyqa update`.
-  # Backups land in ~/.aro/backups/ and can be restored with `olyqa import`.
+  # Backups land in ~/.olyqa/backups/ and can be restored with `olyqa import`.
   # Off by default because large homes can add minutes to every update.
   pre_update_backup: false
 
@@ -2191,7 +2191,7 @@ updates:
 # so a provisioned-but-not-populated secret can't shadow a valid entry here.
 #
 # Local dev / on-prem deploys should typically set these via config.yaml
-# (the ~/.aro/.env file is reserved for API keys and secrets).
+# (the ~/.olyqa/.env file is reserved for API keys and secrets).
 #
 # dashboard:
 #   oauth:
@@ -2253,14 +2253,14 @@ updates:
 #       # (PKCE-only) client — the common case.
 #       #
 #       # This is a CREDENTIAL: prefer setting HERMES_DASHBOARD_OIDC_CLIENT_SECRET
-#       # in ~/.aro/.env over putting it here in config.yaml.
+#       # in ~/.olyqa/.env over putting it here in config.yaml.
 #       #   client_secret: ""
 
 # =============================================================================
 # External secret sources
 # =============================================================================
 # Pull provider credentials from external secret managers at process startup
-# instead of storing them in ~/.aro/.env. Only the manager's bootstrap
+# instead of storing them in ~/.olyqa/.env. Only the manager's bootstrap
 # credential (e.g. BWS_ACCESS_TOKEN / OP_SERVICE_ACCOUNT_TOKEN) lives in .env
 # (or your shell / desktop session); everything else rotates centrally.
 # Failures never block startup — OLYQA warns once and continues with
@@ -2290,7 +2290,7 @@ updates:
 #       enabled: false
 #       max_stale_seconds: 0               # 0 disables stale fallback
 #     override_existing: true              # BSM values win over existing env
-#     auto_install: true                   # lazy-download bws into ~/.aro/bin
+#     auto_install: true                   # lazy-download bws into ~/.olyqa/bin
 #
 #   # ---- 1Password (op CLI) -------------------------------------------------
 #   onepassword:

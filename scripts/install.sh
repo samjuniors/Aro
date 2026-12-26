@@ -24,7 +24,7 @@ REPO_URL="${HERMES_REPO_URL:-https://github.com/samjuniors/OLYQA.git}"
 BRANCH="main"
 INSTALL_COMMIT=""
 INSTALL_DIR="${HERMES_INSTALL_DIR:-}"
-HERMES_HOME="${HERMES_HOME:-$HOME/.aro}"
+HERMES_HOME="${HERMES_HOME:-$HOME/.olyqa}"
 STAGE=""
 WANT_MANIFEST=false
 JSON=false
@@ -663,7 +663,19 @@ bootstrap_pm() {
     log_success "dependencies installed"
 }
 
+# OLYQA 1.0.0 moved its home from ~/.aro to ~/.olyqa. Copy the user's data over once,
+# before pm and the config stage write anything there; ~/.aro itself is left untouched.
+migrate_legacy_home() {
+    local boot_py
+    [ -d "$HOME/.aro" ] || return 0
+    bootstrap_python
+    run_logged --may-fail "Copying your data from ~/.aro" \
+        "$boot_py" -I -B "$INSTALL_DIR/aro_migration.py" "$HERMES_HOME" \
+        || log_warn "could not copy data from ~/.aro; it is still there"
+}
+
 stage_python_deps() {
+    migrate_legacy_home
     bootstrap_pm
 }
 

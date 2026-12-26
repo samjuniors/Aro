@@ -30,7 +30,7 @@ The `mcpServers` block in your `~/.claude.json` maps to `mcp_servers` in OLYQA's
 
 1. MCP support ships with the standard install — no extra step needed.
 
-2. Add an MCP server to `~/.aro/config.yaml`:
+2. Add an MCP server to `~/.olyqa/config.yaml`:
 
 ```yaml
 mcp_servers:
@@ -120,7 +120,7 @@ available. This change does not migrate existing connections to
 Catalog entries can require:
 
 - **API key** — OLYQA prompts at install time and writes the value to
-  `~/.aro/.env`. Non-secret values (base URLs) go to the same file.
+  `~/.olyqa/.env`. Non-secret values (base URLs) go to the same file.
 - **OAuth** (remote MCP) — written as `auth: oauth` in your config; the MCP
   client opens a browser on first connection.
 - **OAuth** (third-party provider like Google/GitHub) — OLYQA points you at
@@ -221,7 +221,7 @@ to install the latest OLYQA when you see that.
 
 Inside an entry's `transport.command`, `transport.args`, `transport.url`,
 and `headers`, `${VAR}` placeholders are resolved at server-connect time
-from environment variables (which include everything in `~/.aro/.env`).
+from environment variables (which include everything in `~/.olyqa/.env`).
 This is useful when a catalog entry wants to reference a value the user
 configured elsewhere — e.g. `${HOME}/foo` or `${MY_PROVIDER_TOKEN}`.
 
@@ -370,7 +370,7 @@ mcp_servers:
     auth: oauth
 ```
 
-On first connect, OLYQA prints an authorize URL, opens your browser when possible, and waits for the OAuth callback on a local loopback port. Tokens are cached at `~/.aro/mcp-tokens/<server>.json` with 0o600 perms; subsequent runs reuse them silently until refresh fails.
+On first connect, OLYQA prints an authorize URL, opens your browser when possible, and waits for the OAuth callback on a local loopback port. Tokens are cached at `~/.olyqa/mcp-tokens/<server>.json` with 0o600 perms; subsequent runs reuse them silently until refresh fails.
 
 Refresh tokens are bound to the authorization server that granted them: OLYQA records the discovered issuer alongside the cached tokens and, if a server's advertised authorization server ever changes (server migration, metadata edit, or hijack), the stored refresh token is dropped instead of being sent to the new issuer. The current access token keeps working until it expires, then a normal re-authorization runs against the new issuer.
 
@@ -418,7 +418,7 @@ mcp_servers:
 
 Then run `olyqa mcp login googledrive` — with the pre-registered client, OLYQA skips registration and runs the normal browser authorization flow.
 
-**Pitfall — config auto-reload race.** When you edit `~/.aro/config.yaml` from inside a running OLYQA session, the CLI auto-reloads MCP connections with a 30s timeout. That's not enough for an interactive OAuth flow. Add the entry, then run `olyqa mcp login <server>` from a fresh terminal — it waits the full 5 minutes for you to complete auth.
+**Pitfall — config auto-reload race.** When you edit `~/.olyqa/config.yaml` from inside a running OLYQA session, the CLI auto-reloads MCP connections with a 30s timeout. That's not enough for an interactive OAuth flow. Add the entry, then run `olyqa mcp login <server>` from a fresh terminal — it waits the full 5 minutes for you to complete auth.
 
 **Need longer than 5 minutes to approve?** Set `oauth.timeout` on the server entry (seconds). `olyqa mcp login`, the dashboard and Desktop re-auth all wait `oauth.timeout` + 15 s (or the entry's `connect_timeout`, whichever is longer); a login that still runs out of time reports `Connecting to MCP server '<name>' timed out after Ns` naming both knobs instead of a blank failure line.
 
@@ -478,7 +478,7 @@ An explicit entry in the server's `headers` mapping with the same name (any casi
 
 ## Basic configuration reference
 
-OLYQA reads MCP config from `~/.aro/config.yaml` under `mcp_servers`.
+OLYQA reads MCP config from `~/.olyqa/config.yaml` under `mcp_servers`.
 
 ### Common keys
 
@@ -870,7 +870,7 @@ Check:
 
 ```bash
 # Verify MCP deps are installed (already included in standard install)
-cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
+cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 node --version
 npx --version
@@ -1078,7 +1078,7 @@ olyqa mcp serve --verbose    # Debug logging on stderr
 
 ### How it works
 
-The MCP server reads conversation data directly from OLYQA's session store — `~/.aro/state.db` is the primary source, with `sessions.json` kept only as a legacy fallback. A background thread polls the database for new messages and maintains an in-memory event queue. For sending messages, it uses the same internal send engine (`tools/send_message_tool.py`) that powers cron delivery and the `olyqa send` CLI.
+The MCP server reads conversation data directly from OLYQA's session store — `~/.olyqa/state.db` is the primary source, with `sessions.json` kept only as a legacy fallback. A background thread polls the database for new messages and maintains an in-memory event queue. For sending messages, it uses the same internal send engine (`tools/send_message_tool.py`) that powers cron delivery and the `olyqa send` CLI.
 
 The gateway does NOT need to be running for read operations (listing conversations, reading history, polling events). It DOES need to be running for send operations, since the platform adapters need active connections.
 

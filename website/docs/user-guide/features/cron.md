@@ -25,7 +25,7 @@ All of this is available to OLYQA itself through the `cronjob_manage` tool, so y
 :::tip
 **Which model does a cron job run on?** Resolution at fire time is: per-job pin → `cron.model` in `config.yaml` → the main agent model from `olyqa model`.
 
-- **Per-job pin** — a job that carries its own model. Set it to a specific model via the dashboard, `olyqa cron create/edit --model … --provider …`, or by editing `~/.aro/cron/jobs.json`; or **lock in the current main model** with `olyqa cron create/edit --pin` (the agent's `cronjob_manage` tool can do this too with `pinned=true`, but only when you ask it to). `--unpin` (`pinned=false`) releases the lock. The agent cannot point a job at a *different* model — inference pins are user-owned.
+- **Per-job pin** — a job that carries its own model. Set it to a specific model via the dashboard, `olyqa cron create/edit --model … --provider …`, or by editing `~/.olyqa/cron/jobs.json`; or **lock in the current main model** with `olyqa cron create/edit --pin` (the agent's `cronjob_manage` tool can do this too with `pinned=true`, but only when you ask it to). `--unpin` (`pinned=false`) releases the lock. The agent cannot point a job at a *different* model — inference pins are user-owned.
 - **`cron.model` / `cron.model_provider`** — a cron-fleet default: every unpinned job runs on this model, independent of your chat model. Set it once (`olyqa config set cron.model <name>`) and switching your chat model with `olyqa model` or `/model` never touches your cron fleet.
 - **Main agent model** — when neither of the above is set, a job runs on whatever `olyqa model` / `/model` is set to **at the moment it fires**. Change your main model and every unpinned job follows on its next run.
 
@@ -354,7 +354,7 @@ For a named profile served by the default-profile multiplexer, `olyqa cron statu
 
 On each tick OLYQA:
 
-1. loads jobs from `~/.aro/cron/jobs.json`
+1. loads jobs from `~/.olyqa/cron/jobs.json`
 2. checks `next_run_at` against the current time
 3. starts a fresh `AIAgent` session for each due job
 4. optionally injects one or more attached skills into that fresh session
@@ -362,7 +362,7 @@ On each tick OLYQA:
 6. delivers the final response
 7. updates run metadata and the next scheduled time
 
-A file lock at `~/.aro/cron/.tick.lock` prevents overlapping scheduler ticks from double-running the same job batch.
+A file lock at `~/.olyqa/cron/.tick.lock` prevents overlapping scheduler ticks from double-running the same job batch.
 
 ### Restart-safe workers under systemd
 
@@ -382,7 +382,7 @@ The worker is the gateway's own interpreter running `python -m cron.scheduler`, 
 ### Execution history
 
 OLYQA records each claimed cron attempt in the profile-local
-`~/.aro/cron/executions.db` before executor or provider dispatch. Attempts
+`~/.olyqa/cron/executions.db` before executor or provider dispatch. Attempts
 move through `claimed`, `running`, and one immutable terminal state:
 `completed`, `failed`, or `unknown`. After restart — and before every manual
 `olyqa cron run` / `/cron run`, so a one-shot invocation with no scheduler
@@ -548,7 +548,7 @@ When scheduling jobs, you specify where the output goes:
 | Option | Description | Example |
 |--------|-------------|---------|
 | `"origin"` | Back to where the job was created | Default on messaging platforms |
-| `"local"` | Save to local files only (`~/.aro/cron/output/`) | Default on CLI |
+| `"local"` | Save to local files only (`~/.olyqa/cron/output/`) | Default on CLI |
 | `"telegram"` | Telegram home channel | Uses `TELEGRAM_HOME_CHANNEL` |
 | `"telegram:123456"` | Specific Telegram chat by ID | Direct delivery |
 | `"telegram:-100123:17585"` | Specific Telegram topic | `chat_id:thread_id` format |
@@ -646,7 +646,7 @@ Note: The agent cannot see this message, and therefore cannot respond to it.
 To deliver the raw agent output without the wrapper, set `cron.wrap_response` to `false`:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 cron:
   wrap_response: false
 ```
@@ -660,7 +660,7 @@ brief triggers a push even when the adapter's notification mode is `important`
 silent brief as "never delivered"). To restore silent deliveries:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 cron:
   delivery:
     notify: false   # default: true
@@ -700,7 +700,7 @@ Opt-in, **default off**. Enable globally in config, or per-job via the `cronjob`
 tool's `attach_to_session` (which overrides the global setting for that one job):
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 cron:
   mirror_delivery: false   # set true to make cron deliveries continuable
 ```
@@ -745,7 +745,7 @@ delivery. If you'd rather have a continuable job land **flat in the channel
 timeline** — no thread — set the Slack **continuable surface** to `in_channel`:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 slack:
   cron_continuable_surface: in_channel   # default: thread
   reply_in_thread: false                 # required pairing (see below)
@@ -797,7 +797,7 @@ not required (and is ignored) for DMs.
 
 ### Silent suppression
 
-If the agent's final response contains `[SILENT]`, delivery is suppressed entirely. The output is still saved locally for audit (in `~/.aro/cron/output/`), but no message is sent to the delivery target.
+If the agent's final response contains `[SILENT]`, delivery is suppressed entirely. The output is still saved locally for audit (in `~/.olyqa/cron/output/`), but no message is sent to the delivery target.
 
 This is useful for monitoring jobs that should only report when something is wrong:
 
@@ -822,7 +822,7 @@ The nightly export subagent exited with "disk full"; no report was produced.
 
 The run is then recorded as failed (`last_status`, failure streak, `olyqa cron runs` and `olyqa cron incidents`
 all reflect it) and the failure notice is delivered like any other failed run. The full response is still saved
-under `~/.aro/cron/output/` for triage. The marker is strict: mentioning or quoting `[CRON_FAILURE]` anywhere
+under `~/.olyqa/cron/output/` for triage. The marker is strict: mentioning or quoting `[CRON_FAILURE]` anywhere
 else in a report leaves the run successful. Script-only (`no_agent`) jobs ignore it — a script signals failure
 with a non-zero exit code.
 
@@ -831,7 +831,7 @@ with a non-zero exit code.
 Pre-run scripts (attached via the `script` parameter) have a default timeout of 3600 seconds (1 hour). This bounds the **script only** — skill-based / LLM-driven jobs run on a separate inactivity budget and are not capped by this value. If your scripts need a different limit, you can change it:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 cron:
   script_timeout_seconds: 1800   # 30 minutes
 ```
@@ -841,7 +841,7 @@ Or set the `HERMES_CRON_SCRIPT_TIMEOUT` environment variable. The resolution ord
 Cron also bounds post-run session and agent-resource cleanup. This happens after the LLM turn returns, so it is separate from the inactivity timeout. The default is 10 seconds per cleanup operation. If a storage or client finalizer stops returning, the scheduler logs an error, releases the job's in-flight guard, and allows later runs to dispatch instead of skipping that job forever.
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 cron:
   cleanup_timeout_seconds: 10
 ```
@@ -853,7 +853,7 @@ Set `cleanup_timeout_seconds: 0` only to restore the legacy unbounded cleanup be
 When a cron delivery includes media attachments (a generated PDF, TTS audio, an exported report) sent through a live gateway adapter, each attachment upload is bounded by a timeout — 300 seconds by default. Large files on slow uplinks can need more:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 cron:
   media_send_timeout_seconds: 600   # 10 minutes per attachment
 ```
@@ -865,7 +865,7 @@ Or set the `HERMES_CRON_MEDIA_SEND_TIMEOUT` environment variable. The resolution
 A `bot-chat` delivery runs a full agent turn in the target bot's chat, so its bound is minutes, not seconds — 600s by default:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 cron:
   bot_chat_delivery_timeout_seconds: 900
 ```
@@ -879,7 +879,7 @@ The cap bounds the bot's **turn** only. When that turn messages a teammate (`mes
 When the live gateway adapter cannot deliver (or no gateway is running), a target is sent through the platform's standalone sender. That send is bounded by a wall-clock timeout — 60 seconds by default — so a transport that is mid-reconnect cannot pin the job run (and a pending restart drain behind it) indefinitely:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 cron:
   standalone_send_timeout_seconds: 120
 ```
@@ -928,7 +928,7 @@ The `cronjob_manage` tool's schema exposes `no_agent` to OLYQA directly, so you 
 Ping me on Telegram if RAM is over 85%, every 5 minutes.
 ```
 
-OLYQA will write the check script to `~/.aro/scripts/` via `write_file`, then call:
+OLYQA will write the check script to `~/.olyqa/scripts/` via `write_file`, then call:
 
 ```python
 cronjob(action="create", schedule="every 5m",
@@ -948,7 +948,7 @@ Cron jobs run in isolated sessions with no memory of previous runs. But sometime
 # Job 1: Collect raw data
 cronjob(
     action="create",
-    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.aro/data/briefs/raw.md in markdown format with title, URL, and score.",
+    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.olyqa/data/briefs/raw.md in markdown format with title, URL, and score.",
     schedule="0 7 * * *",
     name="AI News Collector",
 )
@@ -957,7 +957,7 @@ cronjob(
 # Get Job 1's ID from: cronjob(action="list")
 cronjob(
     action="create",
-    prompt="Read ~/.aro/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.aro/data/briefs/ranked.md.",
+    prompt="Read ~/.olyqa/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.olyqa/data/briefs/ranked.md.",
     schedule="30 7 * * *",
     context_from="<job1_id>",
     name="AI News Triage",
@@ -966,7 +966,7 @@ cronjob(
 # Job 3: Ship — receives Job 2's output as context
 cronjob(
     action="create",
-    prompt="Read ~/.aro/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
+    prompt="Read ~/.olyqa/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
     schedule="0 8 * * *",
     context_from="<job2_id>",
     name="AI News Brief",
@@ -975,7 +975,7 @@ cronjob(
 
 **How it works:**
 
-- When Job 2 fires, OLYQA reads Job 1's most recent output from `~/.aro/cron/output/{job1_id}/*.md`
+- When Job 2 fires, OLYQA reads Job 1's most recent output from `~/.olyqa/cron/output/{job1_id}/*.md`
 - That output is prepended to Job 2's prompt automatically
 - Job 2 doesn't need to hardcode "read this file" — it receives the content as context
 - The chain can be any length: Job 1 → Job 2 → Job 3 → ...
@@ -1256,7 +1256,7 @@ The `wakeAgent` gate gives you a $0 way to decide whether a scheduled job should
 
 ```bash
 #!/usr/bin/env bash
-# ~/.aro/scripts/feed-changed.sh
+# ~/.olyqa/scripts/feed-changed.sh
 FEED="$HOME/data/feed.json"
 STATE="$HOME/.aro/scripts/.feed-changed.last"
 test -f "$FEED" || { echo '{"wakeAgent": false}'; exit 0; }
@@ -1281,9 +1281,9 @@ cronjob(action="create", name="process-feed",
 
 ```bash
 #!/usr/bin/env bash
-# ~/.aro/scripts/flag-ready.sh
-if test -f ~/.aro/cache/scratch/new-data-ready; then
-  rm -f ~/.aro/cache/scratch/new-data-ready
+# ~/.olyqa/scripts/flag-ready.sh
+if test -f ~/.olyqa/cache/scratch/new-data-ready; then
+  rm -f ~/.olyqa/cache/scratch/new-data-ready
   echo '{"wakeAgent": true}'
 else
   echo '{"wakeAgent": false}'
@@ -1301,7 +1301,7 @@ cronjob(action="create", name="nightly-analysis",
 
 ```python
 #!/usr/bin/env python
-# ~/.aro/scripts/new-rows.py
+# ~/.olyqa/scripts/new-rows.py
 import json, sqlite3
 conn = sqlite3.connect("/home/me/data/app.db")
 n = conn.execute(
@@ -1323,7 +1323,7 @@ cronjob(action="create", name="summarize-new-msgs",
 The same pattern works for any data source you can query from a script — Postgres, an HTTP API, your own state store — without baking a SQL evaluator into the cron subsystem.
 
 :::tip
-OLYQA's own `~/.aro/state.db` is an internal schema that changes between releases. Don't query it from a pre-run gate — point at your own database or feed instead.
+OLYQA's own `~/.olyqa/state.db` is an internal schema that changes between releases. Don't query it from a pre-run gate — point at your own database or feed instead.
 :::
 
 Credit: this recipe set was prompted by @iankar8's exploration in [#2654](https://github.com/NousResearch/hermes-agent/pull/2654), which proposed adding sql/file/command triggers as a parallel mechanism. The `script` + `wakeAgent` gate already covers all three cases at $0, so the work landed as documentation instead.
@@ -1343,7 +1343,7 @@ The referenced jobs' most recent completed outputs are injected above the prompt
 
 ## Job storage
 
-Jobs are stored in `~/.aro/cron/jobs.json`. Output from job runs is saved to `~/.aro/cron/output/{job_id}/{timestamp}.md`.
+Jobs are stored in `~/.olyqa/cron/jobs.json`. Output from job runs is saved to `~/.olyqa/cron/output/{job_id}/{timestamp}.md`.
 
 Job definitions are plain JSON on disk: they survive `olyqa update`, gateway restarts, and machine reboots. A job that was mid-run during a restart is marked `unknown` in the execution ledger — it is not automatically retried, but the job's next scheduled tick fires normally. See [Execution history](#execution-history) for details.
 

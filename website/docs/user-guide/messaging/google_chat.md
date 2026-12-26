@@ -66,7 +66,7 @@ Both are free for the volumes a personal bot generates.
 
 After creation, open the SA, go to **Keys → Add Key → Create new key → JSON** and
 download the file. Save it somewhere only OLYQA can read (e.g.,
-`~/.aro/google-chat-sa.json`, `chmod 600`).
+`~/.olyqa/google-chat-sa.json`, `chmod 600`).
 
 :::caution There is NO "Chat Bot Caller" role
 A common mistake is to search for a Chat-specific IAM role and grant it at the
@@ -146,7 +146,7 @@ self-message filtering.
 
 ## Step 9: Configure OLYQA
 
-Add the Google Chat section to `~/.aro/.env`:
+Add the Google Chat section to `~/.olyqa/.env`:
 
 ```bash
 # Required
@@ -209,7 +209,7 @@ tombstones.
 ### Customizing the working-state marker
 
 The marker text is configurable via `typing_status_text` in
-`~/.aro/config.yaml` — e.g. a kitten assistant named Ada:
+`~/.olyqa/config.yaml` — e.g. a kitten assistant named Ada:
 
 ```yaml
 platforms:
@@ -293,7 +293,7 @@ olyqa -p <profile> python -m plugins.platforms.google_chat.oauth \
 ```
 
 That writes the client secret into the active profile's OLYQA home (e.g.
-`~/.aro/google_chat_user_client_secret.json` for the default profile). The
+`~/.olyqa/google_chat_user_client_secret.json` for the default profile). The
 client secret is **profile-scoped, not shared across profiles** — each profile
 registers its own. This is deliberate: profiles are isolated auth boundaries, so
 two profiles can point at different Google OAuth apps / accounts. Register it
@@ -313,7 +313,7 @@ Each user runs the flow once, in their own DM with the bot:
    into chat as `/setup-files <PASTED_URL>`. The bot exchanges it for a
    refresh token.
 
-The token lands at `~/.aro/google_chat_user_tokens/<sanitized_email>.json`.
+The token lands at `~/.olyqa/google_chat_user_tokens/<sanitized_email>.json`.
 Subsequent file requests in that user's DM use *their* token, so the bot
 uploads as them and the message lands in their space.
 
@@ -330,7 +330,7 @@ on purpose.
 ### Multi-user behavior
 
 When the asker has no per-user token yet, the bot falls back to a legacy
-single-user token at `~/.aro/google_chat_user_token.json` (if present from
+single-user token at `~/.olyqa/google_chat_user_token.json` (if present from
 a pre-multi-user install). When neither is available, the bot posts a clear
 text notice telling the asker to run `/setup-files`.
 
@@ -425,6 +425,6 @@ The auth code is single-use and short-lived (typically a few minutes). Send
 - **User OAuth scope**: the per-user attachment flow requests *only*
   `chat.messages.create` — the minimum that covers `media.upload` plus the
   follow-up `messages.create`. Tokens are persisted as plain JSON at
-  `~/.aro/google_chat_user_tokens/<sanitized_email>.json` (filesystem
+  `~/.olyqa/google_chat_user_tokens/<sanitized_email>.json` (filesystem
   permissions are the protection — same model as the SA key file). Each
   token is owned by exactly one user; revoke is scoped to that user.

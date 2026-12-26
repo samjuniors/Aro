@@ -152,6 +152,11 @@ async def git_ship_info_route(path: str):
     return await _git_op(_web_git.review_ship_info, _git_path(path))
 
 
+@router.get("/api/git/review/pr-checks")
+async def git_pr_checks_route(path: str):
+    return await _git_op(_web_git.review_pr_checks, _git_path(path))
+
+
 @router.post("/api/git/review/pr-list")
 async def git_pr_list_route(body: GitPrListBody):
     return await _git_op(_web_git.review_pr_list, _git_path(body.path), body.branches, body.numbers)

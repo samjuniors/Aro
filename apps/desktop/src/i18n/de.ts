@@ -4072,6 +4072,16 @@ export const deOverrides = {
     addConnector: 'Connector hinzufügen'
   },
   aroWorkStrip: {
+    pr: number => `Pull Request #${number}`,
+    checks: {
+      cancel: count => `${count} abgebrochen`,
+      fail: count => `${count} fehlgeschlagen`,
+      pass: count => `${count} bestanden`,
+      pending: count => `${count} laufend`,
+      skipping: count => `${count} übersprungen`
+    },
+    noChecks: 'Für diesen Pull Request liefen keine Prüfungen.',
+    openPr: 'Auf GitHub öffnen',
     ready: 'Bereit',
     working: 'Arbeitet',
     waiting: 'Wartet auf dich',
@@ -6310,7 +6320,7 @@ export const deOverrides = {
       reject: 'Ablehnen',
       alwaysTitle: 'Diesen Befehl immer erlauben?',
       alwaysDescription: pattern =>
-        `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.aro/config.yaml). OLYQA fragt bei solchen Befehlen nicht mehr nach – weder in dieser noch in zukünftigen Sessions.`,
+        `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.olyqa/config.yaml). OLYQA fragt bei solchen Befehlen nicht mehr nach – weder in dieser noch in zukünftigen Sessions.`,
       alwaysAllow: 'Immer erlauben'
     },
     clarify: {

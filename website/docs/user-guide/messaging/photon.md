@@ -77,13 +77,13 @@ The setup, in order:
 6. **Runs `npm install`** inside the plugin's sidecar directory. On
    read-only / immutable install trees (hosted Docker images, Podman,
    Nix) the sidecar automatically falls back to a writable mirror under
-   `~/.aro/photon/sidecar`; set `PHOTON_SIDECAR_DIR` to pin an
+   `~/.olyqa/photon/sidecar`; set `PHOTON_SIDECAR_DIR` to pin an
    explicit location.
 
-Runtime credentials are written to `~/.aro/.env`
+Runtime credentials are written to `~/.olyqa/.env`
 (`PHOTON_PROJECT_ID` = the Spectrum project id, `PHOTON_PROJECT_SECRET`),
 the same place every other channel keeps its token. Management metadata
-(device token, dashboard project id) lives in `~/.aro/auth.json` under
+(device token, dashboard project id) lives in `~/.olyqa/auth.json` under
 `credential_pool.photon` / `credential_pool.photon_project`.
 
 ## Authorizing users
@@ -100,13 +100,13 @@ olyqa pairing approve photon <CODE>
 
 Use `olyqa pairing list` to see pending codes and approved users.
 
-**Pre-authorize specific numbers** (in `~/.aro/.env`):
+**Pre-authorize specific numbers** (in `~/.olyqa/.env`):
 
 ```bash
 PHOTON_ALLOWED_USERS=+15551234567,+15559876543
 ```
 
-**Open access** (dev only, in `~/.aro/.env`):
+**Open access** (dev only, in `~/.olyqa/.env`):
 
 ```bash
 PHOTON_ALLOW_ALL_USERS=true

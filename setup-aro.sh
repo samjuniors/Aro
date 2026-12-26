@@ -89,7 +89,7 @@ uv_version="$(pin version)"
 py_version="$(pin version python | cut -d+ -f1 | cut -d. -f1,2)"
 [ -n "$uv_version" ] || { echo -e "${RED}✗${NC} no uv pin in pm/lock.json" >&2; exit 1; }
 
-store="${ARO_RUNTIME_DIR:-${HERMES_RUNTIME_DIR:-$HOME/.aro/tools}}"
+store="${ARO_RUNTIME_DIR:-${HERMES_RUNTIME_DIR:-$HOME/.olyqa/tools}}"
 entry="$store/uv-$uv_version-$target"
 uv="$entry/uv"; [ "$os" = win32 ] && uv="$entry/uv.exe"
 
@@ -184,7 +184,7 @@ fi
 echo -e "${CYAN}→${NC} Setting up OLYQA commands..."
 bin_dir="$HOME/.local/bin"
 if [ "$os" = win32 ]; then
-    bin_dir="$(cygpath -am "${ARO_HOME:-${HERMES_HOME:-${LOCALAPPDATA:-$HOME/AppData/Local}/aro}}/bin")"
+    bin_dir="$(cygpath -am "${ARO_HOME:-${HERMES_HOME:-${LOCALAPPDATA:-$HOME/AppData/Local}/olyqa}}/bin")"
 fi
 if ! "$boot_py" -I -X utf8 aro_cli/_launchers.py "$bin_dir"; then
     echo -e "${RED}✗${NC} launcher publication failed" >&2
@@ -193,10 +193,10 @@ fi
 echo -e "${GREEN}✓${NC} Published OLYQA commands in $bin_dir"
 
 # ============================================================================
-# Seed bundled skills into ~/.aro/skills/
+# Seed bundled skills into ~/.olyqa/skills/
 # ============================================================================
 
-ARO_SKILLS_DIR="${ARO_HOME:-${HERMES_HOME:-$HOME/.aro}}/skills"
+ARO_SKILLS_DIR="${ARO_HOME:-${HERMES_HOME:-$HOME/.olyqa}}/skills"
 mkdir -p "$ARO_SKILLS_DIR"
 
 echo ""

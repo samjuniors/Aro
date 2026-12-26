@@ -3563,6 +3563,7 @@ export const en: Translations = {
   aroCompose: {
     chooseModel: 'Choose model',
     tabKey: 'Tab',
+    useNextStep: 'Use this suggestion',
     thinking: 'Thinking',
     thinkingLabel: (level: string) => `Thinking: ${level}`,
     levels: {
@@ -3756,6 +3757,16 @@ export const en: Translations = {
       `Context: ${used}k of ${max}k tokens used (${percent}%)`
   },
   aroWorkStrip: {
+    pr: (number: number) => `Pull request #${number}`,
+    checks: {
+      cancel: (count: number) => `${count} canceled`,
+      fail: (count: number) => `${count} failed`,
+      pass: (count: number) => `${count} passed`,
+      pending: (count: number) => `${count} running`,
+      skipping: (count: number) => `${count} skipped`
+    },
+    noChecks: 'No checks have run on this pull request.',
+    openPr: 'Open on GitHub',
     ready: 'Ready',
     working: 'Working',
     waiting: 'Waiting for you',
@@ -6231,7 +6242,7 @@ export const en: Translations = {
       reject: 'Deny',
       alwaysTitle: 'Always allow this command?',
       alwaysDescription: pattern =>
-        `This adds the “${pattern}” pattern to your permanent allowlist (~/.aro/config.yaml). OLYQA won’t ask again for commands like this — in this session or any future one.`,
+        `This adds the “${pattern}” pattern to your permanent allowlist (~/.olyqa/config.yaml). OLYQA won’t ask again for commands like this — in this session or any future one.`,
       alwaysAllow: 'Always allow'
     },
     clarify: {

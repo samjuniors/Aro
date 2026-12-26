@@ -177,14 +177,14 @@ HERMES_AGENT_HELP_GUIDANCE = (
     "your own features, tools, or capabilities, the `hermes-agent` skill has the actual commands and proven "
     "workflows — load it with skill_view(name='hermes-agent') before configuring, modifying, or troubleshooting "
     "OLYQA so you don't guess or invent workarounds. OLYQA's command is `olyqa` wherever that skill says `hermes`, "
-    "and its data folder is ~/.aro."
+    "and its data folder is ~/.olyqa."
 )
 
 # Variant for sessions without the skills toolset (e.g. Blank Slate): naming skill_view() there would dangle.
 HERMES_AGENT_HELP_GUIDANCE_NO_SKILLS = (
     "You run on OLYQA, which is built on Hermes Agent (by Nous Research). When the user needs help with OLYQA "
     "itself, `olyqa --help` and `olyqa doctor` are the authoritative references for its commands and setup; "
-    "its data folder is ~/.aro."
+    "its data folder is ~/.olyqa."
 )
 
 
