@@ -162,6 +162,7 @@ function runSetup(sshBin: string, ghBin: string, host: string, script: string): 
     const child = execFile(
       sshBin,
       [...codespaceSshArgs(host), '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=15', '--', host, 'bash -ls'],
+      // shortcut: on Windows this timeout leaves `gh` running; end the whole tree if installs ever hang.
       { env: ghEnv(ghBin), maxBuffer: 32 * 1024 * 1024, timeout: INSTALL_TIMEOUT_MS, windowsHide: true },
       (error, stdout, stderr) =>
         error ? reject(new Error(`${stderr}\n${stdout}`.trim().slice(-2000) || error.message)) : resolve(stdout)

@@ -29,7 +29,7 @@
  * rather than retrying in place.
  */
 
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import net from 'node:net'
@@ -39,6 +39,7 @@ import path from 'node:path'
 import { platformDefaultHermesHome } from './data-paths'
 import { CODESPACE_CONNECT_TIMEOUT_MS, codespaceSshArgs, isCodespaceHost } from './github-codespace'
 import { type ControlMasterHolders, sharedControlMasterHolders } from './ssh-control-master-holders'
+import { hiddenWindowsChildOptions } from './windows-child-options'
 
 const DEFAULT_CONNECT_TIMEOUT_MS = 15_000
 const DEFAULT_EXEC_TIMEOUT_MS = 20_000
@@ -503,6 +504,21 @@ function sshErrorMessage(kind, conn, stderr?) {
 // (null on a normal exit). On timeout the child is SIGKILLed and the promise
 // rejects with err.kind = TIMEOUT. `spawnFn` is injectable for tests; `command`
 // is the ssh client binary (resolveSshBinary; bare `ssh` by default).
+/** Windows ends only the named process, so the ProxyCommand (`gh` for a codespace) would stay connected without this. */
+function killSsh(child, signal?: NodeJS.Signals, platform = process.platform, exec: typeof execFileSync = execFileSync) {
+  if (platform === 'win32' && child.pid) {
+    try {
+      exec('taskkill', ['/PID', String(child.pid), '/T', '/F'], hiddenWindowsChildOptions({ stdio: 'ignore', timeout: 5_000 }))
+
+      return true
+    } catch {
+      // Already gone, or taskkill was refused: end at least ssh itself.
+    }
+  }
+
+  return child.kill(signal)
+}
+
 function runSsh(args, { timeoutMs, spawnFn = spawn, command = 'ssh', stdin = 'ignore', stdinData, signal }: any = {}) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
@@ -540,7 +556,7 @@ function runSsh(args, { timeoutMs, spawnFn = spawn, command = 'ssh', stdin = 'ig
       settled = true
 
       try {
-        child.kill('SIGKILL')
+        killSsh(child, 'SIGKILL')
       } catch {
         // already gone
       }
@@ -564,7 +580,7 @@ function runSsh(args, { timeoutMs, spawnFn = spawn, command = 'ssh', stdin = 'ig
       clearTimeout(timer)
 
       try {
-        child.kill('SIGKILL')
+        killSsh(child, 'SIGKILL')
       } catch {
         // already gone
       }
@@ -662,7 +678,7 @@ function stopTunnelChild(child, timeoutMs = 5_000) {
     child.once('error', onError)
 
     try {
-      if (!child.kill()) {
+      if (!killSsh(child)) {
         finish(new Error('SSH tunnel termination was refused.'))
       }
     } catch (error) {
@@ -1399,6 +1415,7 @@ export {
   DEFAULT_FORWARD_TIMEOUT_MS,
   forwardSpec,
   hostArgs,
+  killSsh,
   pickLocalPort,
   redactSecrets,
   REMOTE_PROBE_TIMEOUT_SECS,

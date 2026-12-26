@@ -21,6 +21,7 @@ import {
   createSshProbeConnection,
   forwardSpec,
   hostArgs,
+  killSsh,
   redactSecrets,
   REMOTE_PROBE_TIMEOUT_SECS,
   runSsh,
@@ -1348,6 +1349,18 @@ test('failed ControlMaster close disowns the master instead of retrying it', asy
   await conn.close()
   assert.equal(conn._opened, false)
   assert.equal(spawnFn.calls.length, 1)
+})
+
+test('on Windows, ending ssh also ends its proxy command', () => {
+  const calls: any[] = []
+  const child = { kill: signal => calls.push(['kill', signal]) > 0, pid: 42 }
+
+  assert.equal(killSsh(child, undefined, 'win32', ((cmd, args) => calls.push([cmd, ...args])) as any), true)
+  assert.deepEqual(calls, [['taskkill', '/PID', '42', '/T', '/F']])
+
+  const refused = (() => { throw new Error('gone') }) as any
+  assert.equal(killSsh(child, 'SIGKILL', 'win32', refused), true)
+  assert.deepEqual(calls[1], ['kill', 'SIGKILL'])
 })
 
 test('stopTunnelChild waits for process exit', async () => {
