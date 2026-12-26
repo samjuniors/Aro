@@ -276,7 +276,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
             }
 
             triggerHaptic('success')
-            notify({ kind: 'success', title: t.settings.config.imported })
+            notify({ kind: 'success', message: t.settings.config.imported })
             onConfigSaved?.()
           })
           .catch(err => notifyError(err, t.settings.config.autosaveFailed))
