@@ -340,13 +340,13 @@ def _print_nous_401_diagnostics(agent: Any, api_error: Exception) -> None:
             return
     except Exception:
         pass
-    if not _print_nous_entitlement_guidance(agent, "Nous model access"):
-        _plines(agent, "   Most likely: Portal OAuth expired, account out of credits, or agent key revoked.")
+    if not _print_nous_entitlement_guidance(agent, "External provider access"):
+        _plines(agent, "   Most likely: OAuth expired, account out of credits, or API key revoked.")
     _plines(
         agent,
         "   Troubleshooting:",
-        "     • Re-authenticate: olyqa auth add nous",
-        "     • Check credits / billing: https://portal.nousresearch.com",
+        "     • Re-authenticate: olyqa auth add <provider>",
+        "     • Check credits / billing in your provider account",
         f"     • Verify stored credentials: {display_hermes_home()}/auth.json",
         "     • Switch providers temporarily: /model <model> --provider openrouter",
     )
@@ -884,22 +884,22 @@ def _print_nonretryable_auth_guidance(
                 "   💡 xAI OAuth token was rejected (HTTP 401). To fix:",
                 "      re-authenticate with xAI Grok OAuth (SuperGrok / Premium+) from `olyqa model`.",
             )
-        else:  # nous
+        else:  # external portal OAuth
             _vlines(
                 agent,
-                "   💡 Nous Portal OAuth token was rejected (HTTP 401). Your token may be",
+                "   💡 External portal OAuth token was rejected (HTTP 401). Your token may be",
                 "      expired, revoked, or your account may be out of credits. To fix:",
-                "      1. Re-authenticate: olyqa portal",
-                "      2. Check your portal account: https://portal.nousresearch.com",
+                "      1. Re-authenticate via `olyqa model` or `olyqa setup`",
+                "      2. Check your provider account credits and billing",
             )
-            # ``:free`` is OpenRouter slug syntax; Nous Portal will reject the model
+            # ``:free`` is OpenRouter slug syntax; other portals will reject the model
             # name even after a successful re-auth.
             if isinstance(model, str) and model.endswith(":free"):
                 _vlines(
                     agent,
                     f"      ⚠️  Note: `{model}` looks like an OpenRouter slug (`:free` suffix).",
-                    "         Nous Portal won't recognize that model name. Either switch to a",
-                    f"         Nous catalog model, or run `/model openrouter:{model}` to use OpenRouter.",
+                    "         This provider won't recognize that model name. Either switch to a",
+                    f"         supported model, or run `/model openrouter:{model}` to use OpenRouter.",
                 )
         return
     _vlines(

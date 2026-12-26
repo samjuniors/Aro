@@ -465,11 +465,11 @@ export const esOverrides = {
         `Cierra la sesión guardada del navegador remoto y abre ${signInLabel}. Usa el gateway local para cambiar al backend incluido.`,
       signOutAndSignIn: 'Cerrar sesión e iniciar sesión',
       remoteFailureHint: 'Revisa la URL e inicia sesión en Configuración del gateway, o cambia al gateway local.',
-      cloudDownTitle: 'El agente de Nous Cloud no está disponible',
+      cloudDownTitle: 'El agente en la nube no está disponible',
       cloudDownDescription:
-        'El agente en la nube administrado por Nous al que se conecta este gateway devuelve un error de servidor. No se puede reiniciar desde aquí: revisa su estado, cambia al gateway local o pide ayuda.',
+        'El agente en la nube al que se conecta este gateway devuelve un error de servidor. No se puede reiniciar desde aquí: revisa su estado o cambia al gateway local.',
       cloudDownHint:
-        'Los botones de abajo abren el Nous Portal (estado y controles de la instancia) y nuestro Discord para obtener ayuda.',
+        'Cambia al gateway local o revisa la conexión en Configuración del gateway.',
       cloudDownCheckPortal: 'Ver el estado en el Portal',
       cloudDownDiscord: 'Pedir ayuda en Discord',
       hideRecentLogs: 'Ocultar registros recientes',
@@ -617,7 +617,7 @@ export const esOverrides = {
     handoffLead: 'Continúa la conversación en:',
     links: {
       github: 'Issues de GitHub',
-      portal: 'Soporte de Nous Portal',
+      portal: 'Soporte del proveedor',
       discord: 'Discord'
     }
   },
@@ -1865,7 +1865,7 @@ export const esOverrides = {
       cloudLoadingAgents: 'Cargando tus agentes…',
       cloudNoAgents: {
         before: 'No se encontraron agentes en esta cuenta. Crea uno en el ',
-        linkText: 'Portal de Nous',
+        linkText: 'portal de tu cuenta',
         after: ', y luego actualiza.'
       },
       cloudRefresh: 'Actualizar',
@@ -2633,14 +2633,14 @@ export const esOverrides = {
       activeBackend: 'Activo',
       activeBackendHint: 'Este es tu backend activo',
       useBackend: 'Usar este backend',
-      nousIncluded: 'Incluido con una suscripción de Nous: inicia sesión con tu cuenta de Nous para activarlo.',
-      nousAuthNeededTitle: 'Inicia sesión con tu cuenta de Nous',
+      nousIncluded: 'Incluido con una suscripción del proveedor externo: inicia sesión para activarlo.',
+      nousAuthNeededTitle: 'Inicia sesión con el proveedor',
       nousAuthNeededMessage: (provider: string) =>
-        `${provider} está guardado, pero solo funcionará cuando inicies sesión con tu cuenta de Nous.`,
+        `${provider} está guardado, pero solo funcionará cuando inicies sesión.`,
       nousAuthSignIn: 'Iniciar sesión',
-      nousAuthDoneTitle: 'Cuenta de Nous conectada',
+      nousAuthDoneTitle: 'Proveedor externo conectado',
       nousAuthDoneMessage: 'Los backends de tu suscripción ya están activos.',
-      nousAuthFailed: 'No se completó el inicio de sesión en Nous',
+      nousAuthFailed: 'No se completó el inicio de sesión',
       nousAuthFailedMessage: 'Vuelve a intentarlo.',
       nousAuthTryAgain: 'Reintentar',
       noApiKeyRequired: 'No se requiere clave API.',
@@ -4343,7 +4343,7 @@ export const esOverrides = {
     noSources: 'No hay fuentes adjuntas a este chat.',
     savedSecurity: 'Preferencias de seguridad guardadas',
     billedByPrefix: 'Las suscripciones, saldos y cargos de abajo los factura',
-    billedBySuffix: 'por la inferencia de Nous Portal, no OLYQA. Los créditos de Nous son créditos de un proveedor externo y nunca son créditos de OLYQA.',
+    billedBySuffix: 'por la inferencia del proveedor externo, no OLYQA. Los créditos externos nunca son créditos de OLYQA.',
     loadingMemoryProvider: 'Cargando ajustes del proveedor de memoria…',
     toggleThinking: 'Activar o desactivar el razonamiento',
     directResponseModel: 'Modelo de respuesta directa',
