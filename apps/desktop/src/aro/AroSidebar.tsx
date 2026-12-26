@@ -49,6 +49,7 @@ import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
 import { displayModelName } from '@/lib/model-status-label'
 import { cn } from '@/lib/utils'
@@ -1255,7 +1256,10 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
       <button className="sidebar-audit-header" onClick={() => setAuditDrawerOpen(!auditDrawerOpen)} type="button">
         <span>{auditDrawerOpen ? 'Fewer workspace tools' : 'More workspace tools'}</span>
         <span className="text-aro-xs text-aro-ink-4">
-          {cronJobs.length + messagingOpenIds.length + (connectionsRegistry?.connections?.length || 0)} items
+          {(() => {
+            const count = cronJobs.length + messagingOpenIds.length + (connectionsRegistry?.connections?.length || 0)
+            return `${count} ${count === 1 ? 'item' : 'items'}`
+          })()}
         </span>
       </button>
 
@@ -2003,7 +2007,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         >
           <IconSettings size={15} />
           <span className="rail-label">{t.aroUi.settings}</span>
-          <Kbd className="rail-kbd ml-auto">⌘,</Kbd>
+          <Kbd className="rail-kbd ml-auto">{formatCombo('mod+,')}</Kbd>
         </button>
 
         <p className="mt-2 px-1 text-aro-xs text-aro-ink-4">Code workspace · saved on this device</p>

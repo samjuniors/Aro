@@ -5329,7 +5329,7 @@ export const deOverrides = {
       'Geben Sie die URL Ihres Gateways ein. OLYQA Desktop erkennt, ob ein Token oder eine Browser-Anmeldung nötig ist.',
     remoteUrlTitle: 'Gateway-URL',
     remoteUrlDesc: 'Verwenden Sie die Basis-URL des OLYQA Gateways, bei Remote-Gateways einschließlich https://.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: 'Gateway-Authentifizierung wird erkannt...',
     probeError: 'Dieses OLYQA Gateway konnte nicht erreicht werden.',
     probeErrorDetails: 'Details',
