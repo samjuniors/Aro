@@ -137,7 +137,7 @@ describe('SessionHeader', () => {
     expect(screen.getByRole('complementary', { name: 'Pinned task summary' })).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Terminal' }))
     expect($rightSidebarSection.get()).toBe('terminal')
-    expect(toggleRightSide).toHaveBeenCalledTimes(1)
+    expect($fileBrowserOpen.get()).toBe(true)
   })
 
   it('respects hiding through task updates and session switches, with an explicit show action', () => {
